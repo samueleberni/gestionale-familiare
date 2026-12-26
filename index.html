@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F3F2FA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,8 @@
 <title>Gestionale Familiare</title>
 <style>
 :root{--bg:#F3F2FA;--card:#fff;--ink:#16141F;--muted:#8B88A0;--line:#EEEDF5;--pri:#7B5CFF;--red:#E5484D;--green:#16A34A;--r:20px;--sh:0 1px 2px rgba(30,20,80,.04),0 6px 20px rgba(60,40,140,.06)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit;color:inherit}
@@ -217,7 +218,7 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .gsel{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .gsel button{aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:var(--sh);font-weight:650}
 .gsel button.on{background:var(--pri);color:#fff}
-.in.tm{width:0;min-width:0;flex:1;font-size:15px;min-height:40px;padding:8px 10px;box-shadow:none;background:#F5F4FA}
+.in.tm{width:0;min-width:0;flex:1;font-size:16px;min-height:40px;padding:8px 10px;box-shadow:none;background:#F5F4FA}
 .slh span:not(.bn){flex:1;font-size:12.5px;font-weight:600;color:var(--muted)}
 .brow .bn{flex:0 0 84px}
 
@@ -250,7 +251,9 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 
 /* lista della spesa (v1.40) */
 .btn-ico{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--sh);font-size:22px;line-height:1;flex:none;color:var(--ink)}
-.addbar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:6px 6px 6px 14px;margin-bottom:8px}
+.addbar{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:8px;text-align:left}
+.addbar b{font-weight:600;color:#4B4861;font-size:16px}
+.btn-mini.ico{padding:7px 9px;font-size:14px}.btn-mini.ico.on{background:#FEF3C7;color:#B45309}
 .addbar>span{color:#16A34A;font-size:22px;font-weight:700}
 .addbar input{flex:1;min-width:0;border:0;outline:0;font-size:16px;padding:8px 0;background:none}
 .addbar button{background:#16A34A;color:#fff;border-radius:12px;padding:9px 12px;font-weight:650;font-size:14px}
@@ -282,7 +285,7 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .row.imp.off .imp-in{color:var(--muted);text-decoration:line-through}
 .impck{width:26px;height:26px;border-radius:8px;border:2px solid #C9C6D9;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
 .impck.on{background:#16A34A;border-color:#16A34A}
-.imp-in{flex:1;min-width:0;min-height:40px;padding:8px 10px;box-shadow:none;background:#F7F6FB;font-size:15px}
+.imp-in{flex:1;min-width:0;min-height:40px;padding:8px 10px;box-shadow:none;background:#F7F6FB;font-size:16px}
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 </style>
@@ -296,7 +299,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.40';
+const VERSIONE = 'v1.41';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -1440,6 +1443,7 @@ function righeDaOcr(pieno, ritaglio, larg) {
 const LISTA_ICONE = ['🛒', '🏠', '🪑', '🎁', '💊', '🐶', '🎉', '🧰', '👶', '🌿'];
 const luoghi = () => S.spesaSet.luoghi || [];
 const imparati = () => S.spesaSet.imparati || {};
+const luogoDef = () => (luoghi().some(l => l.id === S.spesaSet.luogoDef) ? S.spesaSet.luogoDef : null);
 const luogoNome = id => (luoghi().find(l => l.id === id) || {}).nome || '';
 const prodDi = id => S.prodotti.filter(p => p.listaId === id);
 const listaCorr = () => S.liste.find(l => l.id === S.listaId) || null;
@@ -1465,8 +1469,7 @@ function viewLista() {
   if (fl !== 'tutti') xs = xs.filter(p => fl === 'nessuno' ? !luogoNome(p.luogo) : p.luogo === fl);
   const da = xs.filter(p => !p.fatto), presi = xs.filter(p => p.fatto).sort((a, b) => (b.fattoIl || 0) - (a.fattoIl || 0));
   let h = `<header class="top"><div><h1>${L.icona || '🛒'} ${esc(L.nome)}</h1><p class="sub">${da.length ? `${da.length} da prendere` : 'Niente da prendere'}</p></div><button class="btn-ico" data-a="lista-opz" aria-label="Opzioni della lista">⋯</button></header>
-    <div class="addbar"><span>＋</span><input id="sp-add" placeholder="Aggiungi, es. latte 150 g" autocomplete="off" enterkeyhint="done" maxlength="80" value="${esc(S.addQ)}"><button data-a="sp-add-ok" aria-label="Aggiungi">Aggiungi</button></div>
-    <div id="sp-sugg">${htmlSuggProd(S.addQ)}</div>
+    <button class="addbar" data-a="nuovo-prod"><span>＋</span><b>Aggiungi un prodotto</b></button>
     <button class="btn-imp" data-a="importa">📷 Importa da screenshot del Bimby</button>`;
   if (luoghi().length) h += `<div class="chips scroll">${[['tutti', 'Tutti i luoghi'], ...luoghi().map(l => [l.id, '📍 ' + l.nome]), ['nessuno', 'Senza luogo']].map(([v, l]) => `<button class="chip ${fl === v ? 'on' : ''}" data-a="luogo-f" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
   if (!da.length && !presi.length) return h + `<div class="card empty">La lista è vuota.<br>Scrivi qui sopra cosa comprare o importa gli screenshot.</div>`;
@@ -1492,7 +1495,7 @@ function suggProd(q) {
 }
 function htmlSuggProd(q) {
   const xs = suggProd(q); if (!xs.length) return '';
-  return `<div class="card list sugg">${xs.map(p => { const r = repById(p.rep); return `<button class="row" data-a="sp-sugg" data-id="${p.id}"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${esc(p.nome)}</b><small>${r.nome}${luogoNome(p.luogo) ? ' · 📍 ' + esc(luogoNome(p.luogo)) : ''}</small></span><span class="plus">＋</span></button>`; }).join('')}</div>`;
+  return `<label class="fl">Già usati</label><div class="card list sugg">${xs.map(p => { const r = repById(p.rep); return `<button class="row" data-a="p-sugg" data-id="${p.id}"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${esc(p.nome)}</b><small>${r.nome}${luogoNome(p.luogo) ? ' · 📍 ' + esc(luogoNome(p.luogo)) : ''}</small></span><span class="plus">＋</span></button>`; }).join('')}</div>`;
 }
 /* Aggiunge prodotti alla lista: se c'è già lo stesso prodotto da prendere con la stessa unità, somma le quantità; se era tra i completati, lo rimette da prendere. */
 async function aggiungiProdotti(arr, listaId = S.listaId) {
@@ -1514,20 +1517,13 @@ async function aggiungiProdotti(arr, listaId = S.listaId) {
     const fatto = esist.find(p => p.fatto && p.k === k);
     if (fatto) { fatto.fatto = false; fatto.unita = unita; fatto.qta = qta; b.update(doc(db, 'prodotti', fatto.id), { fatto: false, fattoIl: null, qta, unita, creato: ora + i }); nuovi++; return; }
     const ref = doc(collection(db, 'prodotti'));
-    const rec = { listaId, nome: cap1(nome), qta, unita, rep: g.rep || 'nc', luogo: x.luogo ?? g.luogo ?? null, note: x.note || '', fatto: false, fattoIl: null, creato: ora + i, da: S.user.uid };
+    const rec = { listaId, nome: cap1(nome), qta, unita, rep: g.rep || 'nc', luogo: x.luogo !== undefined ? x.luogo : (g.luogo || luogoDef()), note: x.note || '', fatto: false, fattoIl: null, creato: ora + i, da: S.user.uid };
     b.set(ref, rec); esist.push({ id: ref.id, ...rec, k }); nuovi++;
   });
   await scrivi(b.commit());
   return { nuovi, sommati, gia };
 }
 const msgAgg = r => [r.nuovi && `${r.nuovi} aggiunt${r.nuovi === 1 ? 'o' : 'i'}`, r.sommati && `${r.sommati} sommat${r.sommati === 1 ? 'o' : 'i'} a quelli già in lista`, r.gia && `${r.gia} già in lista`].filter(Boolean).join(', ') || 'Niente da aggiungere';
-async function addVeloce(testo) {
-  const p = leggiProdotto(testo); if (!p.nome) return;
-  S.addQ = ''; const inp = $('#sp-add'); if (inp) inp.value = ''; $('#sp-sugg') && ($('#sp-sugg').innerHTML = '');
-  const r = await aggiungiProdotti([p]);
-  const nome = p.nome, rep = repById(indovinaRep(nome, imparati()).rep);
-  toast(r.nuovi ? `${nome} → ${rep.icona} ${rep.nome}` : msgAgg(r));
-}
 function toggleProd(id) {
   const p = S.prodotti.find(x => x.id === id); if (!p) return;
   scrivi(updateDoc(doc(db, 'prodotti', id), { fatto: !p.fatto, fattoIl: p.fatto ? null : Date.now() }));
@@ -1537,36 +1533,59 @@ const gridRep = () => [...REPARTI, REP_NC].map(r => `<button class="cg ${F.rep =
 const chipsLuogo = () => [[null, 'Nessuno'], ...luoghi().map(l => [l.id, '📍 ' + l.nome])].map(([v, l]) => `<button class="chip ${(F.luogo || null) === v ? 'on' : ''}" data-a="p-luogo" data-v="${v || ''}">${esc(l)}</button>`).join('') + `<button class="chip add" data-a="p-luogo-nuovo">＋ Nuovo luogo</button>`;
 const optUnita = u => [...new Set([...UNITA, ...(u ? [u] : [])])].map(x => `<option value="${x}" ${x === (u || 'pz') ? 'selected' : ''}>${({ pz: 'pezzi', g: 'grammi', kg: 'kg', ml: 'ml', l: 'litri', conf: 'confezioni' })[x] || x}</option>`).join('');
 function sheetProd(id) {
-  const p = S.prodotti.find(x => x.id === id); if (!p) return;
-  F = { kind: 'prod', id, rep: p.rep || 'nc', repManuale: false, luogo: p.luogo || null, k0: chiaveProd(p.nome) };
-  const qv = p.qta != null ? String(p.qta).replace('.', ',') : '';
-  openSheet(`${shHead('Prodotto')}
-    <label class="fl" for="p-nome">Nome</label><input id="p-nome" class="in" maxlength="80" value="${esc(p.nome)}" autocomplete="off">
-    <label class="fl" for="p-qta">Quantità</label><div class="qrow"><button class="qb" data-a="q-step" data-k="-1" aria-label="Meno">−</button><input id="p-qta" class="in" inputmode="decimal" placeholder="—" value="${qv}"><button class="qb" data-a="q-step" data-k="1" aria-label="Più">+</button><select id="p-un" class="in">${optUnita(p.unita)}</select></div>
-    <label class="fl">Reparto <small class="muted" id="p-auto"></small></label><div class="catgrid" id="p-reps">${gridRep()}</div>
+  const p = id ? S.prodotti.find(x => x.id === id) : null; if (id && !p) return;
+  const nuovo = !p;
+  F = { kind: 'prod', id: p?.id || null, nuovo, rep: p?.rep || 'nc', repManuale: false, luogo: nuovo ? luogoDef() : (p.luogo || null), luogoManuale: false };
+  const qv = p?.qta != null ? String(p.qta).replace('.', ',') : '';
+  openSheet(`${shHead(nuovo ? 'Nuovo prodotto' : 'Prodotto')}
+    <label class="fl" for="p-nome">Nome</label><input id="p-nome" class="in" maxlength="80" value="${esc(p?.nome || '')}" placeholder="Es. Latte, Pane, Detersivo" autocomplete="off" enterkeyhint="${nuovo ? 'next' : 'done'}">
+    <div id="p-sugg"></div>
+    <label class="fl" for="p-qta">Quantità <small class="muted">(facoltativa)</small></label><div class="qrow"><button class="qb" data-a="q-step" data-k="-1" aria-label="Meno">−</button><input id="p-qta" class="in" inputmode="decimal" placeholder="—" value="${qv}"><button class="qb" data-a="q-step" data-k="1" aria-label="Più">+</button><select id="p-un" class="in">${optUnita(p?.unita)}</select></div>
     <label class="fl">Luogo</label><div class="chips wrap" id="p-luoghi">${chipsLuogo()}</div>
-    ${S.liste.length > 1 ? `<label class="fl" for="p-lista">Lista</label><select id="p-lista" class="in">${S.liste.map(l => `<option value="${l.id}" ${l.id === p.listaId ? 'selected' : ''}>${l.icona || '🛒'} ${esc(l.nome)}</option>`).join('')}</select>` : ''}
-    <label class="fl" for="p-note">Note</label><textarea id="p-note" class="in ta" placeholder="Marca, formato, dove si trova…" maxlength="500">${esc(p.note || '')}</textarea>
+    <label class="fl">Reparto <small class="muted" id="p-auto">${nuovo ? '· scelto in automatico dal nome' : ''}</small></label><div class="catgrid" id="p-reps">${gridRep()}</div>
+    ${S.liste.length > 1 ? `<label class="fl" for="p-lista">Lista</label><select id="p-lista" class="in">${S.liste.map(l => `<option value="${l.id}" ${l.id === (p?.listaId || S.listaId) ? 'selected' : ''}>${l.icona || '🛒'} ${esc(l.nome)}</option>`).join('')}</select>` : ''}
+    <label class="fl" for="p-note">Note</label><textarea id="p-note" class="in ta" placeholder="Marca, formato, dove si trova…" maxlength="500">${esc(p?.note || '')}</textarea>
     <p class="note small">Se cambi reparto o luogo, l’app se lo ricorda: la prossima volta questo prodotto ci andrà da solo.</p>
-    <div class="sh-actions"><button class="btn-del" data-a="del-prod">Elimina</button><button class="btn-pri" data-a="salva-prod">Salva</button></div>`);
+    <div class="sh-actions">${nuovo ? '<button class="btn-sec" data-a="salva-prod" data-v="altro">Salva e aggiungi altro</button><button class="btn-pri" data-a="salva-prod">Aggiungi</button>' : '<button class="btn-del" data-a="del-prod">Elimina</button><button class="btn-pri" data-a="salva-prod">Salva</button>'}</div>`);
+  if (nuovo) setTimeout(() => $('#p-nome')?.focus(), 260);
 }
-function salvaProd() {
-  const p = S.prodotti.find(x => x.id === F.id); if (!p) return closeSheet();
-  const nome = cap1($('#p-nome').value.trim()); if (!nome) return toast('Scrivi il nome del prodotto');
-  const qs = $('#p-qta').value.trim(), qta = qs ? parseImp(qs) : null;
+/* Mentre si scrive il nome: reparto e luogo proposti (se non scelti a mano) e prodotti già usati. */
+function nomeProdCambiato() {
+  const v = $('#p-nome').value, g = indovinaRep(v, imparati());
+  if (!F.repManuale && g.rep !== F.rep) { F.rep = g.rep; $('#p-reps').innerHTML = gridRep(); if (!F.nuovo) $('#p-auto').textContent = '· aggiornato dal nome'; }
+  if (F.nuovo && !F.luogoManuale) { const l = g.luogo || luogoDef(); if (l !== F.luogo) { F.luogo = l; $('#p-luoghi').innerHTML = chipsLuogo(); } }
+  if (F.nuovo) $('#p-sugg').innerHTML = htmlSuggProd(v);
+}
+function salvaProd(altro) {
+  const p = F.nuovo ? null : S.prodotti.find(x => x.id === F.id); if (!F.nuovo && !p) return closeSheet();
+  let nome = $('#p-nome').value.trim(), qs = $('#p-qta').value.trim(), unita = $('#p-un').value;
+  if (!nome) return toast('Scrivi il nome del prodotto');
+  if (!qs) { const pp = leggiProdotto(nome); if (pp.qta != null && pp.nome) { nome = pp.nome; qs = String(pp.qta); unita = pp.unita; } }   // "latte 150 g" scritto nel nome
+  nome = cap1(nome);
+  const qta = qs ? parseImp(qs) : null;
   if (qs && (!isFinite(qta) || qta <= 0)) return toast('Quantità non valida');
-  const rec = { nome, qta: qs ? qta : null, unita: qs ? $('#p-un').value : null, rep: F.rep, luogo: F.luogo || null, note: $('#p-note').value.trim() };
-  if ($('#p-lista')) rec.listaId = $('#p-lista').value;
-  const b = writeBatch(db);
-  b.update(doc(db, 'prodotti', p.id), rec);
+  const rec = { nome, qta: qs ? qta : null, unita: qs ? unita : null, rep: F.rep, luogo: F.luogo || null, note: $('#p-note').value.trim() };
+  const listaId = $('#p-lista') ? $('#p-lista').value : (p?.listaId || S.listaId);
   /* Impara: reparto o luogo scelti a mano valgono per tutti i prodotti con lo stesso nome. */
+  const b = writeBatch(db);
   const k = chiaveProd(nome), g = indovinaRep(nome, {}), prima = imparati()[k];
-  const daImparare = F.repManuale || (F.luogo || null) !== (p.luogo || null) || (prima && (prima.rep !== F.rep || (prima.luogo || null) !== (F.luogo || null)));
-  if (k && daImparare && (F.rep !== g.rep || F.luogo || prima)) {
+  const daImparare = F.repManuale || F.luogoManuale || (prima && (prima.rep !== F.rep || (prima.luogo || null) !== (F.luogo || null)));
+  if (k && daImparare && (F.rep !== g.rep || (F.luogo && F.luogo !== luogoDef()) || prima)) {
     b.set(doc(db, 'impostazioni', 'spesa'), { imparati: { [k]: { rep: F.rep, luogo: F.luogo || null } } }, { merge: true });
-    S.prodotti.filter(x => x.id !== p.id && !x.fatto && chiaveProd(x.nome) === k && (x.rep !== F.rep || (!x.luogo && F.luogo))).forEach(x => b.update(doc(db, 'prodotti', x.id), { rep: F.rep, luogo: x.luogo || F.luogo || null }));
+    S.prodotti.filter(x => x.id !== F.id && !x.fatto && chiaveProd(x.nome) === k && (x.rep !== F.rep || (!x.luogo && F.luogo))).forEach(x => b.update(doc(db, 'prodotti', x.id), { rep: F.rep, luogo: x.luogo || F.luogo || null }));
   }
-  scrivi(b.commit()); closeSheet(); toast('Prodotto salvato');
+  if (!F.nuovo) {
+    b.update(doc(db, 'prodotti', p.id), { ...rec, listaId });
+    scrivi(b.commit()); closeSheet(); toast('Prodotto salvato'); return;
+  }
+  scrivi(b.commit());
+  aggiungiProdotti([rec], listaId).then(r => toast(r.nuovi ? `${nome} aggiunto` + (rec.luogo ? ' · 📍 ' + luogoNome(rec.luogo) : '') : msgAgg(r)));
+  if (!altro) return closeSheet();
+  /* Pronto per il prossimo: si svuota la scheda, il luogo torna quello predefinito. */
+  $('#p-nome').value = ''; $('#p-qta').value = ''; $('#p-un').value = 'pz'; $('#p-note').value = ''; $('#p-sugg').innerHTML = '';
+  F = { ...F, rep: 'nc', repManuale: false, luogo: luogoDef(), luogoManuale: false };
+  $('#p-reps').innerHTML = gridRep(); $('#p-luoghi').innerHTML = chipsLuogo(); $('#p-auto').textContent = '· scelto in automatico dal nome';
+  $('#sheet .sheet').scrollTop = 0; $('#p-nome').focus();
 }
 function nuovoLuogo(poi) {
   const n = (prompt('Nome del luogo (es. Conad, IKEA, Mercato):') || '').trim(); if (!n) return null;
@@ -1703,11 +1722,11 @@ function viewImpLista() {
   const imp = Object.entries(imparati()).sort((a, b) => a[0].localeCompare(b[0]));
   return header('Impostazioni', 'Luoghi, reparti e prodotti imparati.', '') +
     `<div class="sez"><h2>Luoghi</h2><button class="link" data-a="luogo-nuovo">+ Nuovo</button></div>
-    <div class="card list">${luoghi().map(l => `<div class="row"><span class="ic sm" style="background:${tint('#16A34A', .14)}">📍</span><span class="row-main"><b>${esc(l.nome)}</b></span><button class="btn-mini" data-a="luogo-ren" data-id="${l.id}">Rinomina</button><button class="btn-mini" data-a="luogo-del" data-id="${l.id}">Elimina</button></div>`).join('') || '<div class="empty">Nessun luogo. Aggiungi i negozi dove fate la spesa (Conad, IKEA…).</div>'}</div>
+    <div class="card list">${luoghi().map(l => { const def = l.id === luogoDef(); return `<div class="row"><span class="ic sm" style="background:${tint('#16A34A', .14)}">📍</span><span class="row-main"><b>${esc(l.nome)}</b><small>${def ? '⭐ Predefinito: i nuovi prodotti vanno qui' : 'Tocca ☆ per renderlo predefinito'}</small></span><button class="btn-mini ico ${def ? 'on' : ''}" data-a="luogo-def" data-id="${l.id}" aria-label="Luogo predefinito">${def ? '★' : '☆'}</button><button class="btn-mini ico" data-a="luogo-ren" data-id="${l.id}" aria-label="Rinomina">✏️</button><button class="btn-mini ico" data-a="luogo-del" data-id="${l.id}" aria-label="Elimina">🗑️</button></div>`; }).join('') || '<div class="empty">Nessun luogo. Aggiungi i negozi dove fate la spesa (Conad, IKEA…).</div>'}</div>
     <div class="sez"><h2>Prodotti imparati</h2>${imp.length ? `<small class="muted">${imp.length}</small>` : ''}</div>
     <div class="card list">${imp.map(([k, v]) => { const r = repById(v.rep); return `<div class="row"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${esc(cap1(k))}</b><small>${r.nome}${luogoNome(v.luogo) ? ' · 📍 ' + esc(luogoNome(v.luogo)) : ''}</small></span><button class="btn-mini" data-a="dimentica" data-k="${esc(k)}">Dimentica</button></div>`; }).join('') || '<div class="empty">Quando cambi a mano il reparto o il luogo di un prodotto, l’app lo impara e compare qui.</div>'}</div>
     <div class="sez"><h2>Reparti</h2></div><div class="card list">${[...REPARTI, REP_NC].map(r => `<div class="row"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${r.nome}</b><small>${r.parole.length ? 'Es. ' + r.parole.slice(0, 6).join(', ') + '…' : 'Quando il prodotto non viene riconosciuto'}</small></span></div>`).join('')}</div>
-    <p class="note small">I reparti sono nell’ordine del supermercato e sono fissi. Il reparto viene scelto in automatico anche se il nome contiene quantità o errori di battitura (es. “Latte 150g”).</p>`;
+    <p class="note small">Il luogo predefinito (⭐) viene messo da solo su ogni nuovo prodotto, anche importato; si cambia dalla scheda del prodotto. I reparti sono nell’ordine del supermercato e sono fissi. Il reparto viene scelto in automatico anche se il nome contiene quantità o errori di battitura (es. “Latte 150g”).</p>`;
 }
 
 /* ---------- eventi ---------- */
@@ -1742,17 +1761,18 @@ document.addEventListener('click', e => {
     }
     case 'lista-opz': sheetOpzLista(); break;
     case 'luogo-f': S.luogoF = d.v; render(); break;
-    case 'sp-add-ok': addVeloce($('#sp-add').value); break;
-    case 'sp-sugg': {
+    case 'nuovo-prod': sheetProd(null); break;
+    case 'p-sugg': {
       const p = S.prodotti.find(x => x.id === d.id); if (!p) break;
-      const q = leggiProdotto($('#sp-add').value);
-      S.addQ = ''; $('#sp-add').value = ''; $('#sp-sugg').innerHTML = '';
-      aggiungiProdotti([{ nome: p.nome, qta: q.qta, unita: q.unita, rep: p.rep, luogo: p.luogo || null }]).then(r => toast(r.nuovi ? `${p.nome} aggiunto` : msgAgg(r)));
-      break;
+      const q = leggiProdotto($('#p-nome').value);
+      $('#p-nome').value = p.nome; $('#p-sugg').innerHTML = '';
+      if (q.qta != null && !$('#p-qta').value) { $('#p-qta').value = String(q.qta).replace('.', ','); $('#p-un').innerHTML = optUnita(q.unita); }
+      F.rep = p.rep || 'nc'; F.repManuale = false; if (!F.luogoManuale) F.luogo = imparati()[chiaveProd(p.nome)]?.luogo || p.luogo || luogoDef();
+      $('#p-reps').innerHTML = gridRep(); $('#p-luoghi').innerHTML = chipsLuogo(); $('#p-qta').focus(); break;
     }
     case 'sp-fatto': toggleProd(d.id); break;
     case 'edit-prod': sheetProd(d.id); break;
-    case 'salva-prod': salvaProd(); break;
+    case 'salva-prod': salvaProd(d.v === 'altro'); break;
     case 'del-prod': scrivi(deleteDoc(doc(db, 'prodotti', F.id))); closeSheet(); toast('Prodotto eliminato'); break;
     case 'q-step': {
       const inp = $('#p-qta'), u = $('#p-un').value, st = u === 'g' || u === 'ml' ? 50 : u === 'kg' || u === 'l' ? .5 : 1;
@@ -1760,14 +1780,15 @@ document.addEventListener('click', e => {
       v = Math.max(0, Math.round((v + st * +d.k) * 1000) / 1000); inp.value = v ? String(v).replace('.', ',') : ''; break;
     }
     case 'p-rep': F.rep = d.id; F.repManuale = true; $('#p-auto').textContent = ''; $('#p-reps').innerHTML = gridRep(); break;
-    case 'p-luogo': F.luogo = d.v || null; $('#p-luoghi').innerHTML = chipsLuogo(); break;
-    case 'p-luogo-nuovo': nuovoLuogo(id => { F.luogo = id; $('#p-luoghi').innerHTML = chipsLuogo(); }); break;
+    case 'p-luogo': F.luogo = d.v || null; F.luogoManuale = true; $('#p-luoghi').innerHTML = chipsLuogo(); break;
+    case 'p-luogo-nuovo': nuovoLuogo(id => { F.luogo = id; F.luogoManuale = true; $('#p-luoghi').innerHTML = chipsLuogo(); }); break;
     case 'spunte': { const L = listaCorr(); if (!L) break; const on = d.v === '1'; batchSu(prodDi(L.id).filter(p => !!p.fatto !== on), (b, r) => b.update(r, { fatto: on, fattoIl: on ? Date.now() : null })); closeSheet(); toast(on ? 'Tutti spuntati' : 'Spunte rimosse'); break; }
     case 'cancella-presi': { const L = listaCorr(); if (!L) break; const xs = prodDi(L.id).filter(p => p.fatto); if (!xs.length) break; batchSu(xs, (b, r) => b.delete(r)); closeSheet(); toast(`${xs.length} completat${xs.length === 1 ? 'o cancellato' : 'i cancellati'}`); break; }
     case 'importa': sheetImporta(F.kind === 'imp' ? F.righe : []); break;
     case 'imp-sel': { const x = F.righe[+d.i]; x.sel = !x.sel; mostraRevisione(); break; }
     case 'imp-ok': confermaImport(); break;
     case 'luogo-nuovo': nuovoLuogo(); render(); break;
+    case 'luogo-def': { const v = luogoDef() === d.id ? null : d.id; S.spesaSet = { ...S.spesaSet, luogoDef: v }; scrivi(setDoc(doc(db, 'impostazioni', 'spesa'), { luogoDef: v }, { merge: true })); render(); toast(v ? `${luogoNome(v)} è il luogo predefinito` : 'Nessun luogo predefinito'); break; }
     case 'luogo-ren': {
       const l = luoghi().find(x => x.id === d.id); if (!l) break;
       const n = (prompt('Nuovo nome del luogo:', l.nome) || '').trim(); if (!n) break;
@@ -1777,7 +1798,7 @@ document.addEventListener('click', e => {
       const l = luoghi().find(x => x.id === d.id); if (!l || !confirm(`Eliminare il luogo “${l.nome}”? I prodotti restano, senza luogo.`)) break;
       const b = writeBatch(db);
       const imp = Object.fromEntries(Object.entries(imparati()).map(([k, v]) => [k, v.luogo === l.id ? { ...v, luogo: null } : v]));
-      b.set(doc(db, 'impostazioni', 'spesa'), { luoghi: luoghi().filter(x => x.id !== l.id), imparati: imp }, { merge: true });
+      b.set(doc(db, 'impostazioni', 'spesa'), { luoghi: luoghi().filter(x => x.id !== l.id), imparati: imp, ...(luogoDef() === l.id ? { luogoDef: null } : {}) }, { merge: true });
       S.prodotti.filter(p => p.luogo === l.id).forEach(p => b.update(doc(db, 'prodotti', p.id), { luogo: null }));
       scrivi(b.commit()); if (S.luogoF === l.id) S.luogoF = 'tutti'; break;
     }
@@ -1856,9 +1877,8 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'sp-add') { S.addQ = e.target.value; $('#sp-sugg').innerHTML = htmlSuggProd(S.addQ); }
-  else if (e.target.dataset && e.target.dataset.imp !== undefined) { const i = +e.target.dataset.imp; F.righe[i].testo = e.target.value; const r = repById(indovinaRep(leggiProdotto(e.target.value).nome, imparati()).rep); const el = $('#imp-r' + i); if (el) { el.textContent = r.icona; el.title = r.nome; } }
-  else if (e.target.id === 'p-nome' && F.kind === 'prod' && !F.repManuale) { const g = indovinaRep(e.target.value, imparati()); if (g.rep !== F.rep) { F.rep = g.rep; $('#p-reps').innerHTML = gridRep(); $('#p-auto').textContent = '· aggiornato dal nome'; } }
+  if (e.target.dataset && e.target.dataset.imp !== undefined) { const i = +e.target.dataset.imp; F.righe[i].testo = e.target.value; const r = repById(indovinaRep(leggiProdotto(e.target.value).nome, imparati()).rep); const el = $('#imp-r' + i); if (el) { el.textContent = r.icona; el.title = r.nome; } }
+  else if (e.target.id === 'p-nome' && F.kind === 'prod') nomeProdCambiato();
   else if (e.target.id === 'cerca') { S.cerca = e.target.value; $('#movlist').innerHTML = listaMov(); }
   else if (e.target.dataset && e.target.dataset.bud !== undefined) totBudget();
   else if (e.target.id === 'e-tit' && (F.kind === 'evt' || F.kind === 'todo')) {
@@ -1876,7 +1896,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeSheet();
-  else if (e.key === 'Enter' && e.target.id === 'sp-add') { e.preventDefault(); addVeloce(e.target.value); }
+  else if (e.key === 'Enter' && e.target.id === 'p-nome' && F.nuovo) { e.preventDefault(); $('#p-qta').focus(); }
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
