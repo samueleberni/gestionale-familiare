@@ -299,7 +299,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.41';
+const VERSIONE = 'v1.42';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -1401,7 +1401,12 @@ const RIGHE_UI = /^(lista della spesa|per categoria|per ricetta|articoli che hai
 const REP_COOKIDOO = /(verdure|erbe fresche|frutta|cereali|legumi secchi|bevande|liquidi|alcolici|latte e latticini|latticini|uova|carne|pesce|panetteria|prodotti da forno|spezie|condimenti|dolci|surgelati|conserve|pasta|riso|farine|altro|varie|salse|frutta secca|olio)/i;
 /* Pulisce una riga letta: toglie i simboli dove c'era l'icona del prodotto e la casella, e corregge "1808" in "180 g". */
 function pulisciRiga(t) {
-  let s = String(t || '').replace(/[|“”"«»©®°™§¢£€]/g, ' ').replace(/\s+/g, ' ').trim();
+  let s = String(t || '').replace(/[“”"«»©®°™§¢£€]/g, ' ').replace(/\s+/g, ' ').trim();
+  /* Nel carattere del Bimby l'1 sembra una L o una I: "L pizzico di pepe" → "1 pizzico di pepe", "l0 g" → "10 g". */
+  s = s.replace(/^[lLI|!]{2,3}(?=\s*(g|gr|kg|ml|cl|l)\s)/, w => '1'.repeat(w.length)).replace(/^[lLI|!i](?=\s+\S+\s+(di|d['’])\s)/, '1').replace(/^[lLI|!i](?=\s+(g|gr|kg|ml|cl|l)\s)/, '1')
+    .replace(/^[lLI|!]?\d*[lLI|!O]\d*[lLI|!O\d]*(?=\s|g\b|$)/, w => /\d/.test(w) ? w.replace(/[lLI|!]/g, '1').replace(/O/g, '0') : w)
+    .replace(/^[lLI|!i](?=\s+(pizzico|pizzichi|spicchio|cucchiaio|cucchiaino|foglia|rametto|mazzetto|bustina|vasetto|confezione|pacco|cubetto|fetta|bicchiere|tazza|gambo|costa|scatola|barattolo|lattina|bottiglia|limone|cipolla|uovo|tuorlo|albume|carota|zucchina|patata|melanzana|peperone|mela|pera|arancia|banana|cespo)\b)/i, '1');
+  s = s.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
   let toks = s.split(' ');
   const iDig = toks.findIndex(w => /^\d/.test(w));
   if (iDig > 0 && iDig <= 3 && toks.slice(0, iDig).every(w => w.length <= 3)) toks = toks.slice(iDig);
@@ -1418,13 +1423,20 @@ function righeDaOcr(pieno, ritaglio, larg) {
   const yStop = (pieno.find(l => /articoli che hai/i.test(l.text)) || {}).y0 ?? Infinity;
   const out = [];
   if (cookidoo && ritaglio) {
-    const rl = ritaglio.w;
-    for (const l of ritaglio.lines) {
-      if (l.y0 >= yStop - 5) continue;
+    const rl = ritaglio.w, ls = ritaglio.lines.filter(l => l.y0 < yStop - 5).sort((a, b) => a.y0 - b.y0);
+    /* Ogni prodotto del Bimby sta nel suo riquadro, ben distanziato dagli altri: una riga attaccata a quella sopra
+       e senza quantità all'inizio è il nome che va a capo, e si unisce al prodotto precedente. */
+    let prec = null, iProd = null;
+    for (const l of ls) {
+      const t = pulisciRiga(l.text), h = Math.max(12, l.y1 - l.y0, prec ? prec.y1 - prec.y0 : 0);
+      const attaccata = prec && l.y0 - prec.y1 < h * .9;
+      if (attaccata && iProd != null && t && !/^(\d|½|¼|¾)/.test(t) && /[a-zàèéìòù]{2}/i.test(t) && l.x0 >= rl * .02 && l.x0 < rl * .8) {
+        out[iProd].testo += ' ' + t; out[iProd].dubbio = out[iProd].dubbio || l.conf < 55; prec = l; continue;
+      }
+      prec = l; iProd = null;
       if (l.x0 < rl * .025 || l.x0 > rl * .2) continue;   // titoli dei reparti (tagliati a sinistra) e titoli delle ricette (più a destra)
-      const t = pulisciRiga(l.text);
       if (!t || l.conf < 45 || RIGHE_UI.test(t) || !/[a-zàèéìòù]{3}/i.test(t)) continue;
-      out.push({ testo: t, dubbio: l.conf < 65 });
+      out.push({ testo: t, dubbio: l.conf < 65 }); iProd = out.length - 1;
     }
     return { cookidoo, righe: out };
   }
@@ -1666,7 +1678,7 @@ async function avviaOcr(files) {
     let fase = '';
     worker = await Tesseract.createWorker('ita', 1, { logger: m => { if (m.status === 'recognizing text' && fase) msg(fase, m.progress); else if (!fase && m.progress != null) msg('Preparo il lettore di testo…', m.progress); } });
     const righe = [...F.righe], visti = new Set(righe.map(x => norm(x.testo).replace(/\s+/g, ' ')));
-    const conv = dt => (dt.lines || []).map(l => ({ text: l.text, conf: l.confidence, x0: l.bbox.x0, y0: l.bbox.y0 }));
+    const conv = dt => (dt.lines || []).map(l => ({ text: l.text, conf: l.confidence, x0: l.bbox.x0, y0: l.bbox.y0, y1: l.bbox.y1 }));
     for (let i = 0; i < files.length; i++) {
       fase = `Leggo lo screenshot ${i + 1} di ${files.length}…`; msg(fase, 0);
       const c = await immagineCanvas(files[i]);
