@@ -163,6 +163,63 @@ input{font:inherit;color:inherit}
 @keyframes sp{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,20px);background:#1E1B2E;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.nav button{font-size:10.5px}
+.cal-tit{position:relative;font-size:27px;font-weight:750;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cal-tit span{color:var(--pri)}.cal-tit i{font-style:normal;color:var(--pri);font-size:24px}
+.cal-tit input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.chips.scroll{overflow-x:auto;scrollbar-width:none}.chips.wrap{flex-wrap:wrap;margin:0}
+.chip{white-space:nowrap}
+.wk{display:grid;grid-template-columns:24px repeat(7,1fr) 24px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:8px 2px;margin-bottom:8px}
+.wk-a{font-size:24px;color:var(--muted);height:48px}
+.wkd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0}
+.wkd small{color:var(--muted);font-size:12px}
+.wkd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:650}
+.wkd.oggi b{color:var(--pri)}
+.wkd.on b{background:var(--pri);color:#fff}
+.dots{display:flex;gap:2px;height:7px}.dots i{width:7px;height:7px;border-radius:50%}
+.oggi-btn{display:block;margin:0 auto 8px}
+.tl{padding:10px 6px 10px 0}
+.tlr,.tlp,.tlg{display:grid;grid-template-columns:46px 62px 1fr 42px;align-items:center}
+.tt{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;font-size:12px;color:var(--muted);text-align:right;padding:6px 2px 6px 0;font-variant-numeric:tabular-nums}
+.tlp .tt{justify-content:center}.tt.b{font-weight:750;color:var(--ink);justify-content:center}
+.ln{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.ln:before{content:"";position:absolute;left:calc(50% - 1.5px);top:0;bottom:0;width:3px;background:#E3E0EF}
+.tlr:first-child .ln:before,.tlp:first-child .ln:before{top:50%}
+.tlr:last-child .ln:before,.tlp:last-child .ln:before{bottom:50%}
+.tlg{min-height:52px}.tlg .ln:before{background:none;border-left:3px dashed #E3E0EF;width:0}
+.tlg.now .ln:before{border-color:var(--pri)}
+.tlg.now .ln:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--pri);position:relative;box-shadow:0 0 0 4px #EEE9FF}
+.gt{grid-column:3/5;color:var(--muted);font-size:13.5px;padding:0 6px}.gt i{font-style:normal;font-weight:700;font-size:12px}.gt b{color:var(--pri)}
+.tlg.now .gt{color:var(--ink)}
+.tlr{min-height:var(--h)}
+.pill{position:relative;width:50px;height:calc(var(--h) - 8px);border-radius:25px;display:grid;place-items:center;font-size:21px;box-shadow:0 3px 10px rgba(30,20,80,.12)}
+.dot-p{position:relative;width:46px;height:46px;border-radius:50%;font-size:20px;display:grid;place-items:center;margin:6px 0;box-shadow:0 3px 10px rgba(30,20,80,.12)}
+.tx{text-align:left;display:flex;flex-direction:column;gap:1px;padding:6px 6px;min-width:0}
+.tx small{color:var(--muted);font-size:12.5px}.tx b{font-size:16px;font-weight:650;overflow:hidden;text-overflow:ellipsis}
+.rip{font-style:normal;color:var(--pri)}.rim{color:var(--pri);font-weight:700}
+.chi{font-style:normal;font-size:11.5px;font-weight:600;color:#4B3AA8;background:#EEE9FF;border-radius:6px;padding:0 6px;align-self:flex-start;margin-top:2px}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--pri);color:#fff;font-weight:800;font-size:15px;justify-self:center}
+.chk.on{background:var(--pri)}
+.fatto .tx b{text-decoration:line-through;color:var(--muted)}.fatto .pill,.fatto .dot-p{opacity:.55}
+.wv{display:grid;grid-template-columns:34px 1fr;padding:0 4px 0 0;overflow:hidden}
+.wore{position:relative}.wore span{position:absolute;right:4px;transform:translateY(-50%);font-size:11px;color:var(--muted);font-weight:600}.wore sup{font-size:7px}
+.wgrid{display:grid;grid-template-columns:repeat(7,1fr);background:repeating-linear-gradient(#fff 0 0)}
+.wcol{position:relative;border-left:1px solid var(--line);cursor:pointer}
+.wcol.sel{background:#F8F6FF}
+.wline{position:absolute;left:calc(50% - 1.5px);width:3px;border-radius:2px;background:linear-gradient(#F59E8B,#5B8DEF)}
+.wpt{position:absolute;left:calc(50% - 13px);width:26px;height:26px;border-radius:50%;font-size:13px;display:grid;place-items:center;z-index:4;box-shadow:0 0 0 2px #fff}
+.wev{position:absolute;border-radius:14px;display:grid;place-items:center;font-size:15px;z-index:3;box-shadow:0 2px 6px rgba(30,20,80,.15);overflow:hidden}
+.wev.fatto{opacity:.5}
+.wnow{position:absolute;left:0;right:0;height:2px;background:var(--pri);z-index:4}
+.wnow:before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238B88A0' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+.gsel{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.gsel button{aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:var(--sh);font-weight:650}
+.gsel button.on{background:var(--pri);color:#fff}
+.in.tm{width:0;min-width:0;flex:1;font-size:15px;min-height:40px;padding:8px 10px;box-shadow:none;background:#F5F4FA}
+.slh span:not(.bn){flex:1;font-size:12.5px;font-weight:600;color:var(--muted)}
+.brow .bn{flex:0 0 84px}
 </style>
 </head>
 <body>
@@ -172,9 +229,9 @@ input{font:inherit;color:inherit}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.00';
+const VERSIONE = 'v1.10';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -221,6 +278,7 @@ const ICON = {
   pie: `<svg ${SV}><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.6A9 9 0 0 1 20.4 9H15z"/></svg>`,
   list: `<svg ${SV}><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>`,
   rep: `<svg ${SV}><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+  cal: `<svg ${SV}><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg>`,
   gear: `<svg ${SV}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`
 };
 
@@ -254,9 +312,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], mese: meseOggi(), view: 'budget', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false } };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, mese: meseOggi(), view: 'budget', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false } };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
-const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti'];
+const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
 function stopAll() { Object.values(unsub).forEach(f => { try { f(); } catch (e) {} }); unsub = {}; }
 const errData = e => toast('Errore di lettura: ' + (e.code || e.message));
@@ -265,7 +323,7 @@ const catById = id => S.cats.find(c => c.id === id) || { id, nome: 'Senza catego
 /* ---------- autenticazione ---------- */
 onAuthStateChanged(auth, user => {
   stopAll(); closeSheet(true);
-  S.user = user; S.profilo = null; S.cats = []; S.movs = []; S.ric = []; S.utenti = []; S.budget = {};
+  S.user = user; S.profilo = null; S.cats = []; S.movs = []; S.ric = []; S.utenti = []; S.budget = {}; S.eventi = []; S.calSet = {};
   S.pronto = { cats: false, movs: false };
   if (!user) { renderLogin(); return; }
   renderSplash();
@@ -365,9 +423,9 @@ function startData() {
     if (!snap.metadata.fromCache) scheduleGen();
   }, errData);
   subMovs();
-  if (S.profilo.ruolo === 'admin') {
-    unsub.utenti = onSnapshot(collection(db, 'utenti'), snap => { S.utenti = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, errData);
-  }
+  unsub.utenti = onSnapshot(collection(db, 'utenti'), snap => { S.utenti = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, errData);
+  unsub.eventi = onSnapshot(collection(db, 'eventi'), snap => { S.eventi = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, errData);
+  unsub.calset = onSnapshot(doc(db, 'impostazioni', 'calendario'), snap => { S.calSet = snap.exists() ? snap.data() : {}; render(); }, errData);
 }
 function subMovs() {
   if (unsub.movs) unsub.movs();
@@ -436,11 +494,12 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const body = S.view === 'budget' ? viewBudget(k) : S.view === 'movimenti' ? viewMovimenti(k) : S.view === 'fisse' ? viewFisse() : viewImpostazioni();
+  const body = S.view === 'budget' ? viewBudget(k) : S.view === 'movimenti' ? viewMovimenti(k) : S.view === 'calendario' ? viewCalendario() : S.view === 'fisse' ? viewFisse() : viewImpostazioni();
   $('#app').innerHTML = `<div class="page">${body}</div>${navBar()}`;
+  if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
 }
 function navBar() {
-  const it = [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['impostazioni', 'Impostazioni', ICON.gear]];
+  const it = [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['calendario', 'Calendario', ICON.cal], ['fisse', 'Fisse', ICON.rep], ['impostazioni', 'Impostazioni', ICON.gear]];
   const n = S.profilo.ruolo === 'admin' ? S.utenti.filter(u => u.stato === 'in_attesa').length : 0;
   return `<nav class="nav">${it.map(([v, l, i]) => `<button class="${S.view === v ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span>${v === 'impostazioni' && n ? `<i class="dot">${n}</i>` : ''}</button>`).join('')}</nav>`;
 }
@@ -546,8 +605,9 @@ function viewFisse() {
 }
 function viewImpostazioni() {
   const adm = S.profilo.ruolo === 'admin';
-  let h = header('Impostazioni', 'Categorie, budget e accessi.', '') +
-    `<div class="sez"><h2>Budget</h2></div><div class="card list"><button class="row" data-a="apri-budget"><span class="ic" style="background:${tint('#7B5CFF', .14)}">🎯</span><span class="row-main"><b>Budget di ${labelMese(S.mese)}</b><small>Imposta gli importi o copiali dal mese precedente</small></span><span class="chev-r">›</span></button></div>`;
+  let h = header('Impostazioni', 'Categorie, budget, calendario e accessi.', '') +
+    `<div class="sez"><h2>Budget</h2></div><div class="card list"><button class="row" data-a="apri-budget"><span class="ic" style="background:${tint('#7B5CFF', .14)}">🎯</span><span class="row-main"><b>Budget di ${labelMese(S.mese)}</b><small>Imposta gli importi o copiali dal mese precedente</small></span><span class="chev-r">›</span></button></div>
+    <div class="sez"><h2>Calendario</h2></div><div class="card list"><button class="row" data-a="apri-sl"><span class="ic" style="background:${tint(SV_COL, .2)}">⏰</span><span class="row-main"><b>Sveglia e buonanotte</b><small>Orari della famiglia, giorno per giorno</small></span><span class="chev-r">›</span></button></div>`;
   for (const tipo of ['uscita', 'entrata']) {
     const xs = S.cats.filter(c => c.tipo === tipo);
     h += `<div class="sez"><h2>Categorie ${tipo === 'uscita' ? 'di spesa' : 'di entrata'}</h2><button class="link" data-a="nuova-cat" data-tipo="${tipo}">+ Nuova</button></div>
@@ -725,6 +785,312 @@ function salvaRic() {
   closeSheet(); toast('Voce fissa salvata');
 }
 
+/* ---------- calendario ---------- */
+const SV_COL = '#F59E8B', LU_COL = '#5B8DEF';
+const MESI_MIN = MESI.map(m => m.toLowerCase());
+const GIORNI_LUNGHI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const GSET = [1, 2, 3, 4, 5, 6, 0];
+const CAL_CATS = [
+  ['lavoro','Lavoro','💻','#3B82F6',['lavoro','ufficio','riunione','meeting','turno','call','smart']],
+  ['casa','Casa','🧹','#8B5CF6',['pulizie','pulire','lavatrice','faccende','stirare','bucato','giardino','aspirapolvere','riordino']],
+  ['commissioni','Commissioni','🛒','#22C55E',['spesa','posta','banca','farmacia','commissioni','supermercato','conad','coop','esselunga','lidl']],
+  ['pasti','Pasti','🍽️','#F97316',['pranzo','cena','colazione','aperitivo','merenda','tagliatelle','pizza','ristorante','brunch','grigliata']],
+  ['sport','Sport','🏃','#14B8A6',['palestra','corsa','calcio','piscina','bici','allenamento','yoga','padel','tennis','camminata','partita']],
+  ['salute','Salute','❤️','#EC4899',['medico','dentista','visita','esami','analisi','fisioterapia','ospedale','vaccino','pediatra']],
+  ['famiglia','Famiglia','👨‍👩‍👧','#6366F1',['scuola','nonni','compleanno','famiglia','bimbi','figli','asilo','nonna','nonno']],
+  ['chiesa','Chiesa','✝️','#E5484D',['messa','parrocchia','catechismo','chiesa','rosario','oratorio','preghiera']],
+  ['svago','Svago','🎬','#EAB308',['film','cinema','uscita','amici','teatro','concerto','serie','festa','giochi','tv']],
+  ['studio','Studio','📚','#1E40AF',['studio','studiare','corso','lezione','esame','libro','lettura','compiti']],
+  ['viaggi','Viaggi','🚗','#64748B',['viaggio','treno','partenza','aereo','volo','vacanza','gita','trasferta','ritorno']],
+  ['altro','Altro','📌','#9CA3AF',[]]
+].map(([id, nome, icona, colore, parole]) => ({ id, nome, icona, colore, parole }));
+const calCat = id => CAL_CATS.find(c => c.id === id) || CAL_CATS[CAL_CATS.length - 1];
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function indovinaCat(titolo) {
+  const parole = norm(titolo).split(/[^a-z0-9]+/).filter(Boolean);
+  for (const c of CAL_CATS) if (c.parole.some(k => parole.some(w => w.startsWith(k)))) return c.id;
+  return 'altro';
+}
+const FREQ = [['nessuna','Non si ripete'],['giorno','Ogni giorno'],['feriali','Dal lunedì al venerdì'],['settimana','Ogni settimana, nei giorni scelti'],['mese','Ogni mese, stesso giorno'],['anno','Ogni anno']];
+const DEF_SV = ['09:00','07:00','07:00','07:00','07:00','07:00','09:00'], DEF_LU = ['23:00','23:00','23:00','23:00','23:00','23:00','23:00'];
+const PAUSE = ['Tempo ben utilizzato!', 'L’intervallo è finito. E adesso?', 'Un intervallo ben speso.', 'Una pausa meritata.'];
+
+const dDate = s => { const [y, m, g] = s.split('-').map(Number); return new Date(y, m - 1, g); };
+const dStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addG = (s, k) => { const d = dDate(s); d.setDate(d.getDate() + k); return dStr(d); };
+const diffG = (a, b) => Math.round((dDate(b) - dDate(a)) / 86400000);
+const dow = s => dDate(s).getDay();
+const lunedi = s => addG(s, -((dow(s) + 6) % 7));
+const toMin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hhmm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+const durLbl = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h e ${r} min` : `${h} h`) : `${r} min`; };
+const svOf = s => (S.calSet.sveglia || DEF_SV)[dow(s)] || '';
+const luOf = s => (S.calSet.luna || DEF_LU)[dow(s)] || '';
+const nomeUtente = id => { const u = S.utenti.find(x => x.id === id); return u ? (u.nome || u.email) : '—'; };
+const famiglia = () => S.utenti.filter(u => u.stato === 'abilitato').sort((a, b) => (a.nome || a.email).localeCompare(b.nome || b.email));
+const isSerie = ev => ev.freq && ev.freq !== 'nessuna';
+
+/* Una serie è una sola regola: data di inizio, frequenza, fine ed eccezioni (giorni tolti). */
+function cade(ev, s) {
+  if (!ev.data || s < ev.data) return false;
+  if (!isSerie(ev)) return s === ev.data;
+  if (ev.finoAl && s > ev.finoAl) return false;
+  if ((ev.eccezioni || []).includes(s)) return false;
+  const w = dow(s);
+  switch (ev.freq) {
+    case 'giorno': return true;
+    case 'feriali': return w >= 1 && w <= 5;
+    case 'settimana': return (ev.giorni && ev.giorni.length ? ev.giorni : [dow(ev.data)]).includes(w);
+    case 'mese': return s.slice(8) === ev.data.slice(8);
+    case 'anno': return s.slice(5) === ev.data.slice(5);
+  }
+  return false;
+}
+function fineDaVolte(rule, n) {
+  const r = { ...rule, finoAl: null, eccezioni: [] };
+  let s = r.data, c = 0;
+  for (let i = 0; i < 40000; i++, s = addG(s, 1)) if (cade(r, s) && ++c >= n) return s;
+  return s;
+}
+const visibile = ev => S.calChi === 'tutti' || ev.perChi === 'tutti' || ev.perChi === S.calChi;
+const eventiDel = s => S.eventi.filter(ev => visibile(ev) && cade(ev, s)).map(ev => ({ ev, d: s, ini: toMin(ev.inizio), fin: toMin(ev.fine) })).sort((a, b) => a.ini - b.ini || a.fin - b.fin);
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const fattoOcc = (ev, s) => (ev.fatti || []).includes(s);
+
+function viewCalendario() {
+  const g = S.calGiorno, [y, m, gg] = g.split('-').map(Number), giorno = S.calVista === 'giorno';
+  const tit = giorno ? `${gg} ${MESI_MIN[m - 1]} <span>${y}</span>` : `${MESI_MIN[m - 1]} <span>${y}</span>`;
+  let h = `<header class="top"><label class="cal-tit">${tit} <i>›</i><input type="date" id="cal-date" value="${g}" aria-label="Scegli il giorno"></label><button class="btn-plus" data-a="nuovo-evt" aria-label="Nuova attività">+</button></header>
+    <div class="seg">${[['giorno', 'Giorno'], ['settimana', 'Settimana']].map(([v, l]) => `<button class="${S.calVista === v ? 'on' : ''}" data-a="cal-vista" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const fam = famiglia();
+  if (fam.length > 1) h += `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
+  h += striscia();
+  if (g !== oggi()) h += `<button class="link oggi-btn" data-a="cal-oggi">Torna a oggi</button>`;
+  return h + (giorno ? vistaGiorno(g) : vistaSettimana(g));
+}
+function striscia() {
+  const l = lunedi(S.calGiorno), t = oggi();
+  let h = `<div class="wk"><button class="wk-a" data-a="cal-sett" data-k="-7" aria-label="Settimana precedente">‹</button>`;
+  for (let i = 0; i < 7; i++) {
+    const s = addG(l, i), cols = [...new Set(eventiDel(s).map(o => calCat(o.ev.catId).colore))].slice(0, 4);
+    h += `<button class="wkd ${s === S.calGiorno ? 'on' : ''} ${s === t ? 'oggi' : ''}" data-a="cal-giorno" data-v="${s}"><small>${GIORNI[dow(s)].toLowerCase()}</small><b>${+s.slice(8)}</b><span class="dots">${cols.map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`;
+  }
+  return h + `<button class="wk-a" data-a="cal-sett" data-k="7" aria-label="Settimana successiva">›</button></div>`;
+}
+function vistaGiorno(s) {
+  const t = oggi(), now = s === t ? nowMin() : s < t ? 1e9 : -1;
+  const sv = toMin(svOf(s)), luRaw = toMin(luOf(s));
+  const items = eventiDel(s).map(o => ({ ...o, k: 'evt' }));
+  if (sv != null) items.push({ k: 'sv', ini: sv, fin: sv });
+  if (luRaw != null) { const lu = sv != null && luRaw <= sv ? luRaw + 1440 : luRaw; items.push({ k: 'lu', ini: lu, fin: lu }); }
+  items.sort((a, b) => a.ini - b.ini || (a.k === 'sv' ? -1 : b.k === 'sv' ? 1 : a.k === 'lu' ? 1 : b.k === 'lu' ? -1 : 0));
+  if (!items.length) return `<div class="card empty">Nessuna attività.</div>`;
+  let h = '', end = null, np = 0;
+  for (const it of items) {
+    if (end != null && it.ini - end >= 5) {
+      const gap = it.ini - end;
+      if (now >= end && now < it.ini) h += `<div class="tlg qui now"><span class="tt b">${hhmm(now)}</span><span class="ln"></span><span class="gt">⏱ Tempo libero: ancora <b>${durLbl(it.ini - now)}</b></span></div>`;
+      else if (now >= it.ini) h += `<div class="tlg"><span class="tt"></span><span class="ln"></span><span class="gt"><i>z<sup>z</sup></i> ${PAUSE[np++ % PAUSE.length]}</span></div>`;
+      else h += `<div class="tlg fut"><span class="tt"></span><span class="ln"></span><span class="gt"><i>z<sup>z</sup></i> Tempo libero: ${durLbl(gap)}</span></div>`;
+    }
+    h += it.k === 'evt' ? rigaEvt(it, now) : rigaPunto(it, s, now);
+    end = end == null ? it.fin : Math.max(end, it.fin);
+  }
+  return `<div class="tl card">${h}</div>`;
+}
+function rigaEvt(o, now) {
+  const { ev, d, ini, fin } = o, c = calCat(ev.catId), dur = Math.max(fin - ini, 0), f = fattoOcc(ev, d);
+  const inCorso = now >= ini && now < fin, hgt = Math.max(58, Math.min(240, Math.round(dur * 0.9)));
+  const pct = inCorso ? Math.round((now - ini) / dur * 100) : 0, rim = fin - now;
+  const bg = inCorso ? `linear-gradient(${c.colore} ${pct}%, #DCD9E8 ${pct}%)` : c.colore;
+  const sub = inCorso ? `<span class="rim">${Math.floor(rim / 60)}:${pad(rim % 60)} rimasti</span>` : `${ev.inizio}–${ev.fine} (${durLbl(dur)})`;
+  return `<div class="tlr ${inCorso ? 'qui' : ''} ${f ? 'fatto' : ''}" style="--h:${hgt}px">
+    <span class="tt"><span>${ev.inizio}</span><span>${ev.fine}</span></span>
+    <span class="ln"><button class="pill" style="background:${bg}" data-a="edit-evt" data-id="${ev.id}" data-d="${d}" aria-label="${esc(ev.titolo)}">${c.icona}</button></span>
+    <button class="tx" data-a="edit-evt" data-id="${ev.id}" data-d="${d}"><small>${sub}${isSerie(ev) || ev.serieId ? ' <i class="rip">↻</i>' : ''}</small><b>${esc(ev.titolo)}</b>${ev.perChi && ev.perChi !== 'tutti' ? `<em class="chi">${esc(nomeUtente(ev.perChi))}</em>` : ''}</button>
+    <button class="chk ${f ? 'on' : ''}" data-a="cal-fatto" data-id="${ev.id}" data-d="${d}" aria-label="Segna come fatto">${f ? '✓' : ''}</button></div>`;
+}
+function rigaPunto(it, s, now) {
+  const sv = it.k === 'sv', f = (S.calSet[sv ? 'svegliaFatta' : 'lunaFatta'] || []).includes(s), ora = hhmm(it.ini);
+  return `<div class="tlp ${f ? 'fatto' : ''}"><span class="tt"><span>${ora}</span></span>
+    <span class="ln"><button class="dot-p" style="background:${sv ? SV_COL : LU_COL}" data-a="apri-sl">${sv ? '⏰' : '🌙'}</button></span>
+    <button class="tx" data-a="apri-sl"><small>${ora}</small><b>${sv ? 'Ora di alzarsi' : 'Buonanotte'}</b></button>
+    <button class="chk ${f ? 'on' : ''}" data-a="sl-fatto" data-k="${sv ? 'svegliaFatta' : 'lunaFatta'}" data-d="${s}" aria-label="Segna come fatto">${f ? '✓' : ''}</button></div>`;
+}
+function vistaSettimana(g) {
+  const l = lunedi(g), giorni = [...Array(7)].map((_, i) => addG(l, i)), t = oggi();
+  const dati = giorni.map(s => {
+    const sv = toMin(svOf(s)), luR = toMin(luOf(s)), lu = luR == null ? null : (sv != null && luR <= sv ? luR + 1440 : luR);
+    return { s, sv, lu, evs: eventiDel(s) };
+  });
+  let a = Infinity, b = -Infinity;
+  dati.forEach(x => { if (x.sv != null) a = Math.min(a, x.sv); if (x.lu != null) b = Math.max(b, x.lu); x.evs.forEach(o => { a = Math.min(a, o.ini); b = Math.max(b, o.fin); }); });
+  if (a === Infinity) { a = 420; b = 1380; }
+  a = Math.floor(a / 60) * 60; b = Math.min(Math.ceil(b / 60) * 60, 1500); if (b - a < 360) b = a + 360;
+  const SC = 0.85, H = Math.round((b - a) * SC) + 30, y = m => Math.round((m - a) * SC) + 14;
+  let ore = '';
+  for (let m = a; m <= b; m += 60) ore += `<span style="top:${y(m)}px">${pad((m / 60) % 24)}<sup>00</sup></span>`;
+  let cols = '';
+  for (const x of dati) {
+    let c = '';
+    if (x.sv != null && x.lu != null) c += `<i class="wline" style="top:${y(x.sv)}px;height:${y(x.lu) - y(x.sv)}px"></i>`;
+    if (x.sv != null) c += `<button class="wpt" style="top:${y(x.sv) - 13}px;background:${SV_COL}" data-a="apri-sl">⏰</button>`;
+    if (x.lu != null) c += `<button class="wpt" style="top:${y(x.lu) - 13}px;background:${LU_COL}" data-a="apri-sl">🌙</button>`;
+    let cl = [], clEnd = -1;
+    const flush = () => { const n = Math.max(...cl.map(o => o.lane)) + 1; cl.forEach(o => o.n = n); cl = []; };
+    const lanes = [];
+    for (const o of x.evs) {
+      if (o.ini >= clEnd && cl.length) { flush(); lanes.length = 0; }
+      let ln = lanes.findIndex(e => e <= o.ini); if (ln < 0) { ln = lanes.length; lanes.push(0); }
+      lanes[ln] = o.fin; o.lane = ln; cl.push(o); clEnd = Math.max(clEnd, o.fin);
+    }
+    if (cl.length) flush();
+    for (const o of x.evs) {
+      const cc = calCat(o.ev.catId), hh = Math.max(24, y(o.fin) - y(o.ini));
+      c += `<button class="wev ${fattoOcc(o.ev, x.s) ? 'fatto' : ''}" style="top:${y(o.ini)}px;height:${hh}px;left:calc(${o.lane / o.n * 100}% + 2px);width:calc(${100 / o.n}% - 4px);background:${cc.colore}" data-a="edit-evt" data-id="${o.ev.id}" data-d="${x.s}" title="${esc(o.ev.titolo)} ${o.ev.inizio}–${o.ev.fine}">${hh >= 24 ? cc.icona : ''}</button>`;
+    }
+    if (x.s === t) { const n = nowMin(); if (n >= a && n <= b) c += `<i class="wnow qui" style="top:${y(n)}px"></i>`; }
+    cols += `<div class="wcol ${x.s === S.calGiorno ? 'sel' : ''}" data-a="cal-giorno-sett" data-v="${x.s}">${c}</div>`;
+  }
+  return `<div class="wv card"><div class="wore" style="height:${H}px">${ore}</div><div class="wgrid" style="height:${H}px">${cols}</div></div>
+    <p class="note small">Tocca una colonna per aprire quel giorno, o un’attività per modificarla.</p>`;
+}
+
+/* ----- scheda attività ----- */
+const gridCal = () => CAL_CATS.map(c => `<button class="cg ${F.catId === c.id ? 'on' : ''}" style="--cc:${c.colore};--ct:${tint(c.colore, .14)}" data-a="e-cat" data-id="${c.id}"><span>${c.icona}</span>${c.nome}</button>`).join('');
+const chiChips = () => [['tutti', 'Tutti'], ...famiglia().map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${F.perChi === v ? 'on' : ''}" data-a="e-chi" data-v="${v}">${esc(l)}</button>`).join('');
+function ripHtml() {
+  if (F.freq === 'nessuna') return '';
+  let h = '';
+  if (F.freq === 'settimana') h += `<label class="fl">Nei giorni</label><div class="gsel">${GSET.map(w => `<button class="${F.giorni.has(w) ? 'on' : ''}" data-a="e-g" data-v="${w}">${GIORNI[w].slice(0, 1)}</button>`).join('')}</div>`;
+  h += `<div class="two"><div><label class="fl" for="e-fine">Fine</label><select id="e-fine" class="in">${[['mai', 'Mai'], ['data', 'Fino al giorno'], ['volte', 'Dopo un numero di volte']].map(([v, l]) => `<option value="${v}" ${F.fineTipo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div>`;
+  if (F.fineTipo === 'data') h += `<label class="fl" for="e-fino">Ultimo giorno</label><input id="e-fino" class="in" type="date" value="${F.finoAl || ''}">`;
+  if (F.fineTipo === 'volte') h += `<label class="fl" for="e-volte">Quante volte</label><input id="e-volte" class="in" type="number" min="1" max="999" inputmode="numeric" value="${F.volte || 10}">`;
+  return h + `</div></div>`;
+}
+function leggiRip() { const fi = $('#e-fino'), vo = $('#e-volte'); if (fi) F.finoAl = fi.value; if (vo) F.volte = parseInt(vo.value, 10) || ''; }
+function sheetEvt(id, occ) {
+  const ev = id ? S.eventi.find(x => x.id === id) : null;
+  if (id && !ev) return;
+  const d0 = occ || ev?.data || S.calGiorno;
+  let ini = '09:00', fin = '10:00';
+  if (!ev && d0 === oggi()) { const n = Math.min(Math.ceil((nowMin() + 1) / 60) * 60, 1380); ini = hhmm(n); fin = hhmm(n + 60); }
+  F = { kind: 'evt', id: ev?.id || null, occ: d0, serie: !!ev && isSerie(ev), catId: ev?.catId || 'altro', catManuale: !!ev, perChi: ev?.perChi || 'tutti',
+    freq: ev?.freq || 'nessuna', giorni: new Set(ev?.giorni?.length ? ev.giorni : [dow(d0)]), fineTipo: ev?.fineTipo || 'mai', finoAl: ev?.fineTipo === 'data' ? ev.finoAl : '', volte: ev?.volte || '' };
+  openSheet(`${shHead(ev ? 'Modifica attività' : 'Nuova attività')}
+    <label class="fl" for="e-tit">Titolo</label><input id="e-tit" class="in" placeholder="Es. Lavoro, Messa, Palestra…" maxlength="60" value="${esc(ev?.titolo || '')}" autocomplete="off">
+    <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· scelta in automatico dal titolo'}</small></label><div class="catgrid" id="e-cats">${gridCal()}</div>
+    <label class="fl">Per chi</label><div class="chips wrap" id="e-chi">${chiChips()}</div>
+    <label class="fl" for="e-data">Giorno</label><input id="e-data" class="in" type="date" value="${d0}">
+    <div class="two"><div><label class="fl" for="e-ini">Dalle</label><input id="e-ini" class="in" type="time" value="${ev?.inizio || ini}"></div><div><label class="fl" for="e-fin">Alle</label><input id="e-fin" class="in" type="time" value="${ev?.fine || fin}"></div></div>
+    <label class="fl" for="e-freq">Ripeti</label><select id="e-freq" class="in">${FREQ.map(([v, l]) => `<option value="${v}" ${F.freq === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div id="e-rip">${ripHtml()}</div>
+    ${F.serie ? '<p class="note small">Fa parte di una serie: quando salvi o elimini ti chiedo se vale solo per questo giorno, anche per i successivi o per tutta la serie.</p>' : ''}
+    ${ev?.serieId && !F.serie ? '<p class="note small">Evento della serie modificato a parte: le modifiche valgono solo per questo giorno.</p>' : ''}
+    <div class="sh-actions">${ev ? '<button class="btn-del" data-a="del-evt">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-evt">Salva</button></div>`);
+  if (!ev) setTimeout(() => $('#e-tit')?.focus(), 260);
+}
+function leggiEvt() {
+  leggiRip();
+  const data = $('#e-data').value, inizio = $('#e-ini').value, fine = $('#e-fin').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return 'Giorno non valido';
+  if (!inizio || !fine) return 'Indica l’orario di inizio e di fine';
+  if (toMin(fine) <= toMin(inizio)) return 'L’orario di fine deve essere dopo l’inizio';
+  const r = { titolo: $('#e-tit').value.trim() || calCat(F.catId).nome, catId: F.catId, perChi: F.perChi, data, inizio, fine, freq: F.freq, giorni: [], fineTipo: 'mai', finoAl: null, volte: null };
+  if (F.freq !== 'nessuna') {
+    if (F.freq === 'settimana') { r.giorni = [...F.giorni].sort(); if (!r.giorni.length) return 'Scegli almeno un giorno della settimana'; }
+    r.fineTipo = F.fineTipo;
+    if (F.fineTipo === 'data') { if (!F.finoAl || F.finoAl < data) return 'L’ultimo giorno deve essere dopo l’inizio'; r.finoAl = F.finoAl; }
+    if (F.fineTipo === 'volte') { const n = +F.volte; if (!(n >= 1 && n <= 999)) return 'Il numero di volte deve essere tra 1 e 999'; r.volte = n; r.finoAl = fineDaVolte(r, n); }
+  }
+  return r;
+}
+const regolaCambiata = (ev, r) => ev.freq !== r.freq || ev.fineTipo !== r.fineTipo || (r.fineTipo === 'data' && ev.finoAl !== r.finoAl) || (r.fineTipo === 'volte' && ev.volte !== r.volte) || (r.freq === 'settimana' && (ev.giorni || []).join() !== r.giorni.join());
+const sposta = (xs, k) => (xs || []).map(s => addG(s, k));
+function salvaEvt() {
+  const r = leggiEvt();
+  if (typeof r === 'string') return toast(r);
+  if (!F.id) { scrivi(addDoc(collection(db, 'eventi'), { ...r, eccezioni: [], fatti: [], creato: Date.now() })); closeSheet(); toast('Attività salvata'); return; }
+  const ev = S.eventi.find(x => x.id === F.id); if (!ev) return closeSheet();
+  if (!F.serie) {
+    const k = diffG(ev.data, r.data);
+    scrivi(updateDoc(doc(db, 'eventi', F.id), { ...r, fatti: isSerie(r) ? [] : sposta(ev.fatti, k), eccezioni: [] }));
+    closeSheet(); toast('Attività aggiornata'); return;
+  }
+  F.pending = r;
+  scelta('salva', !regolaCambiata(ev, r));
+}
+function scelta(az, conSolo) {
+  const row = (v, t, s) => `<button class="row" data-a="scope" data-az="${az}" data-v="${v}"><span class="row-main"><b>${t}</b><small>${s}</small></span><span class="chev-r">›</span></button>`;
+  openSheet(`${shHead(az === 'salva' ? 'Salva attività ricorrente' : 'Elimina attività ricorrente')}
+    <div class="card list">${conSolo ? row('solo', 'Solo questo evento', labelData(F.occ)) : ''}${row('succ', 'Questo e i successivi', 'Da ' + labelData(F.occ) + ' in poi')}${row('tutti', 'Tutti gli eventi della serie', 'Anche quelli passati')}</div>
+    <button class="btn-sec full" data-a="chiudi">Annulla</button>`);
+}
+function applicaScelta(az, v) {
+  const ev = S.eventi.find(x => x.id === F.id); if (!ev) return closeSheet();
+  const occ = F.occ, b = writeBatch(db), ref = doc(db, 'eventi', ev.id);
+  if (v === 'succ' && occ <= ev.data) v = 'tutti';
+  if (az === 'elimina') {
+    if (v === 'solo') b.update(ref, { eccezioni: arrayUnion(occ), fatti: arrayRemove(occ) });
+    else if (v === 'succ') b.update(ref, { finoAl: addG(occ, -1), fineTipo: 'data', volte: null, eccezioni: (ev.eccezioni || []).filter(s => s < occ), fatti: (ev.fatti || []).filter(s => s < occ) });
+    else { b.delete(ref); S.eventi.filter(x => x.serieId === ev.id).forEach(x => b.delete(doc(db, 'eventi', x.id))); }
+    scrivi(b.commit()); closeSheet(); toast(v === 'solo' ? 'Evento eliminato' : 'Eventi eliminati'); return;
+  }
+  const r = F.pending, k = diffG(occ, r.data), cambiata = regolaCambiata(ev, r);
+  if (v === 'solo') {
+    b.update(ref, { eccezioni: arrayUnion(occ), fatti: arrayRemove(occ) });
+    b.set(doc(collection(db, 'eventi')), { ...r, freq: 'nessuna', giorni: [], fineTipo: 'mai', finoAl: null, volte: null, eccezioni: [], fatti: fattoOcc(ev, occ) ? [r.data] : [], serieId: ev.id, dataOrig: occ, creato: Date.now() });
+  } else {
+    const fineInv = !cambiata && ev.finoAl ? { fineTipo: 'data', finoAl: addG(ev.finoAl, k), volte: null } : {};
+    if (v === 'succ') {
+      b.update(ref, { finoAl: addG(occ, -1), fineTipo: 'data', volte: null, eccezioni: (ev.eccezioni || []).filter(s => s < occ), fatti: (ev.fatti || []).filter(s => s < occ) });
+      b.set(doc(collection(db, 'eventi')), { ...r, ...fineInv, eccezioni: sposta((ev.eccezioni || []).filter(s => s >= occ), k), fatti: sposta((ev.fatti || []).filter(s => s >= occ), k), creato: Date.now() });
+    } else {
+      const start = addG(ev.data, k), nuovo = { ...r, data: start };
+      if (cambiata && r.fineTipo === 'volte') nuovo.finoAl = fineDaVolte(nuovo, r.volte);
+      if (!cambiata && ev.fineTipo === 'volte') Object.assign(nuovo, { fineTipo: 'volte', volte: ev.volte, finoAl: ev.finoAl ? addG(ev.finoAl, k) : null });
+      else Object.assign(nuovo, fineInv);
+      b.update(ref, { ...nuovo, eccezioni: sposta(ev.eccezioni, k), fatti: sposta(ev.fatti, k) });
+    }
+  }
+  scrivi(b.commit()); closeSheet(); toast('Attività aggiornata');
+}
+function eliminaEvt() {
+  const ev = S.eventi.find(x => x.id === F.id); if (!ev) return closeSheet();
+  if (F.serie) return scelta('elimina', true);
+  if (!confirm('Eliminare questa attività?')) return;
+  scrivi(deleteDoc(doc(db, 'eventi', ev.id))); closeSheet(); toast('Attività eliminata');
+}
+function toggleFatto(id, d) {
+  const ev = S.eventi.find(x => x.id === id); if (!ev) return;
+  const on = fattoOcc(ev, d);
+  ev.fatti = on ? ev.fatti.filter(s => s !== d) : [...(ev.fatti || []), d]; render();
+  scrivi(updateDoc(doc(db, 'eventi', id), { fatti: on ? arrayRemove(d) : arrayUnion(d) }));
+}
+function toggleSl(k, d) {
+  const on = (S.calSet[k] || []).includes(d);
+  S.calSet = { ...S.calSet, [k]: on ? S.calSet[k].filter(s => s !== d) : [...(S.calSet[k] || []), d] }; render();
+  scrivi(setDoc(doc(db, 'impostazioni', 'calendario'), { [k]: on ? arrayRemove(d) : arrayUnion(d) }, { merge: true }));
+}
+function sheetSl() {
+  F = { kind: 'sl' };
+  const sv = S.calSet.sveglia || DEF_SV, lu = S.calSet.luna || DEF_LU;
+  openSheet(`${shHead('Sveglia e buonanotte')}
+    <p class="note small">Valgono per tutta la famiglia. Lascia vuoto un orario se quel giorno non serve.</p>
+    <div class="card list"><div class="brow slh"><span class="bn"></span><span>⏰ Sveglia</span><span>🌙 Buonanotte</span></div>
+    ${GSET.map(w => `<div class="brow"><span class="bn">${GIORNI_LUNGHI[w]}</span><input class="in tm" type="time" data-sv="${w}" value="${sv[w] || ''}"><input class="in tm" type="time" data-lu="${w}" value="${lu[w] || ''}"></div>`).join('')}</div>
+    <button class="btn-sec full" data-a="sl-copia">Copia gli orari del lunedì su tutti i feriali</button>
+    <div class="sh-actions"><button class="btn-pri" data-a="salva-sl">Salva</button></div>`);
+}
+function salvaSl() {
+  const sv = [...DEF_SV], lu = [...DEF_LU];
+  document.querySelectorAll('[data-sv]').forEach(i => sv[+i.dataset.sv] = i.value);
+  document.querySelectorAll('[data-lu]').forEach(i => lu[+i.dataset.lu] = i.value);
+  scrivi(setDoc(doc(db, 'impostazioni', 'calendario'), { sveglia: sv, luna: lu }, { merge: true }));
+  closeSheet(); toast('Orari salvati');
+}
+setInterval(() => { if (S.view === 'calendario' && $('#sheet').hidden && document.visibilityState === 'visible') render(); }, 30000);
+
 /* ---------- eventi ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a]'); if (!t) return;
@@ -738,7 +1104,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'esci': signOut(auth); break;
-    case 'vai': S.view = d.v; window.scrollTo(0, 0); render(); break;
+    case 'vai': S.view = d.v; window.scrollTo(0, 0); if (d.v === 'calendario') { S.calScroll = true; } render(); break;
     case 'tab': S.tab = d.v; render(); break;
     case 'mese': cambiaMese(addMese(S.mese, +d.k)); break;
     case 'mese-oggi': if (S.mese !== meseOggi()) cambiaMese(meseOggi()); break;
@@ -771,12 +1137,38 @@ document.addEventListener('click', e => {
     case 'edit-ric': sheetRic(d.id); break;
     case 'salva-ric': salvaRic(); break;
     case 'del-ric': if (confirm('Eliminare questa voce fissa? I movimenti già creati restano.')) { scrivi(deleteDoc(doc(db, 'ricorrenti', F.id))); closeSheet(); toast('Voce fissa eliminata'); } break;
+    case 'cal-vista': S.calVista = d.v; S.calScroll = true; render(); break;
+    case 'cal-chi': S.calChi = d.v; render(); break;
+    case 'cal-giorno': S.calGiorno = d.v; render(); break;
+    case 'cal-giorno-sett': S.calGiorno = d.v; S.calVista = 'giorno'; S.calScroll = true; window.scrollTo(0, 0); render(); break;
+    case 'cal-sett': S.calGiorno = addG(S.calGiorno, +d.k); render(); break;
+    case 'cal-oggi': S.calGiorno = oggi(); S.calScroll = true; render(); break;
+    case 'cal-fatto': toggleFatto(d.id, d.d); break;
+    case 'sl-fatto': toggleSl(d.k, d.d); break;
+    case 'nuovo-evt': sheetEvt(null); break;
+    case 'edit-evt': sheetEvt(d.id, d.d); break;
+    case 'salva-evt': salvaEvt(); break;
+    case 'del-evt': eliminaEvt(); break;
+    case 'scope': applicaScelta(d.az, d.v); break;
+    case 'e-cat': F.catId = d.id; F.catManuale = true; $('#e-auto').textContent = ''; $('#e-cats').innerHTML = gridCal(); break;
+    case 'e-chi': F.perChi = d.v; $('#e-chi').innerHTML = chiChips(); break;
+    case 'e-g': { const w = +d.v; F.giorni.has(w) ? F.giorni.delete(w) : F.giorni.add(w); t.classList.toggle('on', F.giorni.has(w)); break; }
+    case 'apri-sl': sheetSl(); break;
+    case 'salva-sl': salvaSl(); break;
+    case 'sl-copia': { const sv = $('[data-sv="1"]').value, lu = $('[data-lu="1"]').value; [2, 3, 4, 5].forEach(w => { $(`[data-sv="${w}"]`).value = sv; $(`[data-lu="${w}"]`).value = lu; }); toast('Copiato: controlla e premi Salva'); break; }
     case 'utente': scrivi(updateDoc(doc(db, 'utenti', d.id), { stato: d.v })); toast(d.v === 'abilitato' ? 'Utente abilitato' : 'Utente disabilitato'); break;
   }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'cerca') { S.cerca = e.target.value; $('#movlist').innerHTML = listaMov(); }
   else if (e.target.dataset && e.target.dataset.bud !== undefined) totBudget();
+  else if (e.target.id === 'e-tit' && F.kind === 'evt' && !F.catManuale) { const c = indovinaCat(e.target.value); if (c !== F.catId) { F.catId = c; $('#e-cats').innerHTML = gridCal(); } }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'cal-date' && e.target.value) { S.calGiorno = e.target.value; render(); }
+  else if (id === 'e-freq') { leggiRip(); F.freq = e.target.value; if (F.freq === 'settimana' && !F.giorni.size) F.giorni.add(dow($('#e-data').value || S.calGiorno)); $('#e-rip').innerHTML = ripHtml(); }
+  else if (id === 'e-fine') { leggiRip(); F.fineTipo = e.target.value; $('#e-rip').innerHTML = ripHtml(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
