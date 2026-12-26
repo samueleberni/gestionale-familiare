@@ -220,6 +220,13 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .in.tm{width:0;min-width:0;flex:1;font-size:15px;min-height:40px;padding:8px 10px;box-shadow:none;background:#F5F4FA}
 .slh span:not(.bn){flex:1;font-size:12.5px;font-weight:600;color:var(--muted)}
 .brow .bn{flex:0 0 84px}
+
+.nav{padding:5px}.nav button{font-size:10px;padding:7px 0;letter-spacing:-.01em}.nav svg{width:22px;height:22px}
+.row.todo .row-main small{order:-1}
+.btn-cal{width:38px;height:38px;border-radius:50%;background:#EEE9FF;color:var(--pri);font-size:24px;line-height:1;flex:none}
+.in.ta{min-height:90px;resize:vertical;font:inherit;font-size:16px}
+.mt{margin-top:14px}
+.sh-actions .btn-sec{box-shadow:none;background:#EEE9FF}
 </style>
 </head>
 <body>
@@ -231,7 +238,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.10';
+const VERSIONE = 'v1.20';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -279,6 +286,7 @@ const ICON = {
   list: `<svg ${SV}><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>`,
   rep: `<svg ${SV}><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
   cal: `<svg ${SV}><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg>`,
+  todo: `<svg ${SV}><path d="M3.5 6.5l2 2 3.5-4M3.5 15.5l2 2 3.5-4"/><path d="M12 7h9M12 16h9"/></svg>`,
   gear: `<svg ${SV}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`
 };
 
@@ -494,12 +502,12 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const body = S.view === 'budget' ? viewBudget(k) : S.view === 'movimenti' ? viewMovimenti(k) : S.view === 'calendario' ? viewCalendario() : S.view === 'fisse' ? viewFisse() : viewImpostazioni();
+  const body = S.view === 'budget' ? viewBudget(k) : S.view === 'movimenti' ? viewMovimenti(k) : S.view === 'calendario' ? viewCalendario() : S.view === 'todo' ? viewTodo() : S.view === 'fisse' ? viewFisse() : viewImpostazioni();
   $('#app').innerHTML = `<div class="page">${body}</div>${navBar()}`;
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
 }
 function navBar() {
-  const it = [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['calendario', 'Calendario', ICON.cal], ['fisse', 'Fisse', ICON.rep], ['impostazioni', 'Impostazioni', ICON.gear]];
+  const it = [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['fisse', 'Fisse', ICON.rep], ['impostazioni', 'Impostazioni', ICON.gear]];
   const n = S.profilo.ruolo === 'admin' ? S.utenti.filter(u => u.stato === 'in_attesa').length : 0;
   return `<nav class="nav">${it.map(([v, l, i]) => `<button class="${S.view === v ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span>${v === 'impostazioni' && n ? `<i class="dot">${n}</i>` : ''}</button>`).join('')}</nav>`;
 }
@@ -979,12 +987,15 @@ function sheetEvt(id, occ) {
     freq: ev?.freq || 'nessuna', giorni: new Set(ev?.giorni?.length ? ev.giorni : [dow(d0)]), fineTipo: ev?.fineTipo || 'mai', finoAl: ev?.fineTipo === 'data' ? ev.finoAl : '', volte: ev?.volte || '' };
   openSheet(`${shHead(ev ? 'Modifica attività' : 'Nuova attività')}
     <label class="fl" for="e-tit">Titolo</label><input id="e-tit" class="in" placeholder="Es. Lavoro, Messa, Palestra…" maxlength="60" value="${esc(ev?.titolo || '')}" autocomplete="off">
+    <div id="e-sugg">${ev ? '' : htmlSugg('')}</div>
     <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· scelta in automatico dal titolo'}</small></label><div class="catgrid" id="e-cats">${gridCal()}</div>
     <label class="fl">Per chi</label><div class="chips wrap" id="e-chi">${chiChips()}</div>
     <label class="fl" for="e-data">Giorno</label><input id="e-data" class="in" type="date" value="${d0}">
     <div class="two"><div><label class="fl" for="e-ini">Dalle</label><input id="e-ini" class="in" type="time" value="${ev?.inizio || ini}"></div><div><label class="fl" for="e-fin">Alle</label><input id="e-fin" class="in" type="time" value="${ev?.fine || fin}"></div></div>
     <label class="fl" for="e-freq">Ripeti</label><select id="e-freq" class="in">${FREQ.map(([v, l]) => `<option value="${v}" ${F.freq === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <div id="e-rip">${ripHtml()}</div>
+    <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
+    ${ev ? `<button class="btn-sec full mt" data-a="rimanda">↩︎ Rimanda alla to do list${F.serie ? ' (solo ' + labelData(d0) + ')' : ''}</button>` : ''}
     ${F.serie ? '<p class="note small">Fa parte di una serie: quando salvi o elimini ti chiedo se vale solo per questo giorno, anche per i successivi o per tutta la serie.</p>' : ''}
     ${ev?.serieId && !F.serie ? '<p class="note small">Evento della serie modificato a parte: le modifiche valgono solo per questo giorno.</p>' : ''}
     <div class="sh-actions">${ev ? '<button class="btn-del" data-a="del-evt">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-evt">Salva</button></div>`);
@@ -996,7 +1007,7 @@ function leggiEvt() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return 'Giorno non valido';
   if (!inizio || !fine) return 'Indica l’orario di inizio e di fine';
   if (toMin(fine) <= toMin(inizio)) return 'L’orario di fine deve essere dopo l’inizio';
-  const r = { titolo: $('#e-tit').value.trim() || calCat(F.catId).nome, catId: F.catId, perChi: F.perChi, data, inizio, fine, freq: F.freq, giorni: [], fineTipo: 'mai', finoAl: null, volte: null };
+  const r = { titolo: $('#e-tit').value.trim() || calCat(F.catId).nome, catId: F.catId, perChi: F.perChi, note: ($('#e-note')?.value || '').trim(), data, inizio, fine, freq: F.freq, giorni: [], fineTipo: 'mai', finoAl: null, volte: null };
   if (F.freq !== 'nessuna') {
     if (F.freq === 'settimana') { r.giorni = [...F.giorni].sort(); if (!r.giorni.length) return 'Scegli almeno un giorno della settimana'; }
     r.fineTipo = F.fineTipo;
@@ -1010,6 +1021,7 @@ const sposta = (xs, k) => (xs || []).map(s => addG(s, k));
 function salvaEvt() {
   const r = leggiEvt();
   if (typeof r === 'string') return toast(r);
+  if (F.todoId) { scrivi(updateDoc(doc(db, 'eventi', F.todoId), { ...r, durata: toMin(r.fine) - toMin(r.inizio), eccezioni: [], fatti: [] })); S.calGiorno = r.data; closeSheet(); toast(`Messa in calendario: ${labelData(r.data)} alle ${r.inizio}`); return; }
   if (!F.id) { scrivi(addDoc(collection(db, 'eventi'), { ...r, eccezioni: [], fatti: [], creato: Date.now() })); closeSheet(); toast('Attività salvata'); return; }
   const ev = S.eventi.find(x => x.id === F.id); if (!ev) return closeSheet();
   if (!F.serie) {
@@ -1091,6 +1103,92 @@ function salvaSl() {
 }
 setInterval(() => { if (S.view === 'calendario' && $('#sheet').hidden && document.visibilityState === 'visible') render(); }, 30000);
 
+/* ---------- to do list ---------- */
+const DURATE = [15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480];
+const isTodo = ev => !ev.data;
+function viewTodo() {
+  const xs = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).sort((a, b) => (a.creato || 0) - (b.creato || 0));
+  let h = header('To do list', 'Cose da fare a cui non hai ancora dato un giorno.', 'nuovo-todo');
+  const fam = famiglia();
+  if (fam.length > 1) h += `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
+  if (!xs.length) return h + `<div class="card empty">Niente da fare in sospeso.<br>Tocca + per appuntare qualcosa.</div>`;
+  return h + `<div class="card list">${xs.map(ev => {
+    const c = calCat(ev.catId);
+    return `<div class="row todo"><span class="ic" style="background:${tint(c.colore, .16)}">${c.icona}</span><button class="row-main" data-a="edit-todo" data-id="${ev.id}"><small>${durLbl(ev.durata || 60)}${ev.perChi && ev.perChi !== 'tutti' ? ' · ' + esc(nomeUtente(ev.perChi)) : ''}${ev.note ? ' · 📝' : ''}</small><b>${esc(ev.titolo)}</b></button><button class="btn-cal" data-a="pianifica" data-id="${ev.id}" aria-label="Metti in calendario">+</button></div>`;
+  }).join('')}</div><p class="note small">Con + accanto a una voce scegli giorno e ora: la voce passa nel calendario.</p>`;
+}
+function suggerimenti(q) {
+  const n = norm(q).trim(), visti = new Set(), out = [];
+  const xs = [...S.eventi].sort((a, b) => (b.creato || 0) - (a.creato || 0));
+  for (const ev of xs) {
+    const k = norm(ev.titolo).trim();
+    if (!k || visti.has(k) || (n && !k.includes(n)) || k === n) continue;
+    visti.add(k); out.push(ev); if (out.length >= 6) break;
+  }
+  return out;
+}
+const durEv = ev => ev.durata || (ev.inizio && ev.fine ? toMin(ev.fine) - toMin(ev.inizio) : 60);
+function htmlSugg(q) {
+  const xs = suggerimenti(q);
+  if (!xs.length) return '';
+  return `<label class="fl">Suggerimenti</label><div class="card list">${xs.map(ev => { const c = calCat(ev.catId); return `<button class="row" data-a="sugg" data-id="${ev.id}"><span class="ic sm" style="background:${tint(c.colore, .16)}">${c.icona}</span><span class="row-main"><small>${ev.inizio && ev.data ? `${ev.inizio}–${ev.fine} (${durLbl(durEv(ev))})` : durLbl(durEv(ev))}</small><b>${esc(ev.titolo)}</b></span></button>`; }).join('')}</div>`;
+}
+function sheetTodo(id) {
+  const ev = id ? S.eventi.find(x => x.id === id) : null;
+  if (id && !ev) return;
+  F = { kind: 'todo', id: ev?.id || null, catId: ev?.catId || 'altro', catManuale: !!ev, perChi: ev?.perChi || 'tutti' };
+  const dur = ev?.durata || 60;
+  openSheet(`${shHead(ev ? 'Modifica da fare' : 'Nuova cosa da fare')}
+    <label class="fl" for="e-tit">Titolo</label><input id="e-tit" class="in" placeholder="Es. Presepe vivente, Pulizie…" maxlength="60" value="${esc(ev?.titolo || '')}" autocomplete="off">
+    <div id="e-sugg">${ev ? '' : htmlSugg('')}</div>
+    <label class="fl" for="e-dur">Durata</label><select id="e-dur" class="in">${DURATE.map(m => `<option value="${m}" ${m === dur ? 'selected' : ''}>${durLbl(m)}</option>`).join('')}${DURATE.includes(dur) ? '' : `<option value="${dur}" selected>${durLbl(dur)}</option>`}</select>
+    <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· scelta in automatico dal titolo'}</small></label><div class="catgrid" id="e-cats">${gridCal()}</div>
+    <label class="fl">Per chi</label><div class="chips wrap" id="e-chi">${chiChips()}</div>
+    <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
+    <div class="sh-actions">${ev ? '<button class="btn-del" data-a="del-todo">Elimina</button>' : ''}<button class="btn-sec" data-a="salva-todo" data-v="cal">📅 In calendario</button><button class="btn-pri" data-a="salva-todo">Salva</button></div>`);
+  if (!ev) setTimeout(() => $('#e-tit')?.focus(), 260);
+}
+async function salvaTodo(poiCal) {
+  const rec = { titolo: $('#e-tit').value.trim(), catId: F.catId, perChi: F.perChi, durata: +$('#e-dur').value || 60, note: $('#e-note').value.trim() };
+  if (!rec.titolo) return toast('Scrivi cosa c’è da fare');
+  let id = F.id;
+  if (id) scrivi(updateDoc(doc(db, 'eventi', id), rec));
+  else {
+    const ref = doc(collection(db, 'eventi')); id = ref.id;
+    scrivi(setDoc(ref, { ...rec, data: null, inizio: null, fine: null, freq: 'nessuna', giorni: [], fineTipo: 'mai', finoAl: null, volte: null, eccezioni: [], fatti: [], creato: Date.now() }));
+  }
+  if (poiCal) { const ev = S.eventi.find(x => x.id === id) || { id, ...rec }; Object.assign(ev, rec); pianifica(id, ev); }
+  else { closeSheet(); toast('Salvato nella to do list'); }
+}
+/* Metti in calendario: si apre la scheda attività con titolo, categoria, per chi e durata già compilati. */
+function pianifica(id, evLocale) {
+  const ev = evLocale || S.eventi.find(x => x.id === id); if (!ev) return;
+  const d0 = S.calGiorno < oggi() ? oggi() : S.calGiorno, dur = ev.durata || 60;
+  let n = 540; if (d0 === oggi()) n = Math.min(Math.ceil((nowMin() + 1) / 60) * 60, 1439 - dur);
+  F = { kind: 'evt', id: null, todoId: id, occ: d0, serie: false, catId: ev.catId || 'altro', catManuale: true, perChi: ev.perChi || 'tutti', freq: 'nessuna', giorni: new Set([dow(d0)]), fineTipo: 'mai', finoAl: '', volte: '' };
+  openSheet(`${shHead('Metti in calendario')}
+    <div class="card list"><div class="row"><span class="ic" style="background:${tint(calCat(F.catId).colore, .16)}">${calCat(F.catId).icona}</span><span class="row-main"><small>${durLbl(dur)}</small><b>${esc(ev.titolo)}</b></span></div></div>
+    <input id="e-tit" type="hidden" value="${esc(ev.titolo)}"><textarea id="e-note" hidden>${esc(ev.note || '')}</textarea>
+    <label class="fl" for="e-data">Giorno</label><input id="e-data" class="in" type="date" value="${d0}">
+    <div class="two"><div><label class="fl" for="e-ini">Dalle</label><input id="e-ini" class="in" type="time" value="${hhmm(n)}" data-dur="${dur}"></div><div><label class="fl" for="e-fin">Alle</label><input id="e-fin" class="in" type="time" value="${hhmm(Math.min(n + dur, 1439))}"></div></div>
+    <label class="fl" for="e-freq">Ripeti</label><select id="e-freq" class="in">${FREQ.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+    <div id="e-rip"></div>
+    <div class="sh-actions"><button class="btn-pri" data-a="salva-evt">Metti in calendario</button></div>`);
+}
+function rimanda() {
+  const ev = S.eventi.find(x => x.id === F.id); if (!ev) return closeSheet();
+  const base = { titolo: ev.titolo, catId: ev.catId, perChi: ev.perChi || 'tutti', durata: Math.max(toMin(ev.fine) - toMin(ev.inizio), 15), note: ev.note || '' };
+  const vuoto = { data: null, inizio: null, fine: null, freq: 'nessuna', giorni: [], fineTipo: 'mai', finoAl: null, volte: null, eccezioni: [], fatti: [] };
+  if (F.serie) {
+    const b = writeBatch(db);
+    b.update(doc(db, 'eventi', ev.id), { eccezioni: arrayUnion(F.occ), fatti: arrayRemove(F.occ) });
+    b.set(doc(collection(db, 'eventi')), { ...base, ...vuoto, creato: Date.now() });
+    scrivi(b.commit()); closeSheet(); toast(`Tolta da ${labelData(F.occ)} e rimessa nella to do list`); return;
+  }
+  scrivi(updateDoc(doc(db, 'eventi', ev.id), { ...base, ...vuoto, serieId: null, dataOrig: null, creato: Date.now() }));
+  closeSheet(); toast('Rimessa nella to do list');
+}
+
 /* ---------- eventi ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a]'); if (!t) return;
@@ -1154,6 +1252,21 @@ document.addEventListener('click', e => {
     case 'e-chi': F.perChi = d.v; $('#e-chi').innerHTML = chiChips(); break;
     case 'e-g': { const w = +d.v; F.giorni.has(w) ? F.giorni.delete(w) : F.giorni.add(w); t.classList.toggle('on', F.giorni.has(w)); break; }
     case 'apri-sl': sheetSl(); break;
+    case 'nuovo-todo': sheetTodo(null); break;
+    case 'edit-todo': sheetTodo(d.id); break;
+    case 'salva-todo': salvaTodo(d.v === 'cal'); break;
+    case 'del-todo': if (confirm('Eliminare questa voce?')) { scrivi(deleteDoc(doc(db, 'eventi', F.id))); closeSheet(); toast('Voce eliminata'); } break;
+    case 'pianifica': pianifica(d.id); break;
+    case 'rimanda': rimanda(); break;
+    case 'sugg': {
+      const ev = S.eventi.find(x => x.id === d.id); if (!ev) break;
+      $('#e-tit').value = ev.titolo; F.catId = ev.catId || 'altro'; F.catManuale = true; F.perChi = ev.perChi || 'tutti';
+      $('#e-cats').innerHTML = gridCal(); $('#e-chi').innerHTML = chiChips(); $('#e-auto').textContent = ''; $('#e-sugg').innerHTML = '';
+      const dur = durEv(ev), sel = $('#e-dur');
+      if (sel) { if (![...sel.options].some(o => +o.value === dur)) sel.insertAdjacentHTML('beforeend', `<option value="${dur}">${durLbl(dur)}</option>`); sel.value = dur; }
+      if (F.kind === 'evt' && $('#e-ini')?.value) $('#e-fin').value = hhmm(Math.min(toMin($('#e-ini').value) + dur, 1439));
+      break;
+    }
     case 'salva-sl': salvaSl(); break;
     case 'sl-copia': { const sv = $('[data-sv="1"]').value, lu = $('[data-lu="1"]').value; [2, 3, 4, 5].forEach(w => { $(`[data-sv="${w}"]`).value = sv; $(`[data-lu="${w}"]`).value = lu; }); toast('Copiato: controlla e premi Salva'); break; }
     case 'utente': scrivi(updateDoc(doc(db, 'utenti', d.id), { stato: d.v })); toast(d.v === 'abilitato' ? 'Utente abilitato' : 'Utente disabilitato'); break;
@@ -1162,12 +1275,16 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'cerca') { S.cerca = e.target.value; $('#movlist').innerHTML = listaMov(); }
   else if (e.target.dataset && e.target.dataset.bud !== undefined) totBudget();
-  else if (e.target.id === 'e-tit' && F.kind === 'evt' && !F.catManuale) { const c = indovinaCat(e.target.value); if (c !== F.catId) { F.catId = c; $('#e-cats').innerHTML = gridCal(); } }
+  else if (e.target.id === 'e-tit' && (F.kind === 'evt' || F.kind === 'todo')) {
+    if (!F.catManuale) { const c = indovinaCat(e.target.value); if (c !== F.catId) { F.catId = c; $('#e-cats').innerHTML = gridCal(); } }
+    const sg = $('#e-sugg'); if (sg && !F.id) sg.innerHTML = htmlSugg(e.target.value);
+  }
 });
 document.addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'cal-date' && e.target.value) { S.calGiorno = e.target.value; render(); }
   else if (id === 'e-freq') { leggiRip(); F.freq = e.target.value; if (F.freq === 'settimana' && !F.giorni.size) F.giorni.add(dow($('#e-data').value || S.calGiorno)); $('#e-rip').innerHTML = ripHtml(); }
+  else if (id === 'e-ini' && e.target.dataset.dur && e.target.value) $('#e-fin').value = hhmm(Math.min(toMin(e.target.value) + +e.target.dataset.dur, 1439));
   else if (id === 'e-fine') { leggiRip(); F.fineTipo = e.target.value; $('#e-rip').innerHTML = ripHtml(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
