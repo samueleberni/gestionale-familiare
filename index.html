@@ -227,6 +227,26 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .in.ta{min-height:90px;resize:vertical;font:inherit;font-size:16px}
 .mt{margin-top:14px}
 .sh-actions .btn-sec{box-shadow:none;background:#EEE9FF}
+
+.nav button{font-size:11px}
+.page.con-top{padding-top:calc(env(safe-area-inset-top) + 62px)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:12;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:rgba(243,242,250,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(220,216,240,.6)}
+.topbar>*{max-width:560px}
+.home-btn{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:7px 14px 7px 10px;font-weight:650;color:var(--pri);box-shadow:var(--sh);font-size:14px;flex:none}
+.home-btn svg{width:17px;height:17px}
+.tb-t{font-weight:700;font-size:15px;color:#4A4660;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page.home{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
+.home-h{display:flex;align-items:center;gap:14px;margin:6px 2px 20px}
+.home-h img{width:56px;height:56px;border-radius:15px;box-shadow:0 6px 16px rgba(91,75,224,.3)}
+.home-h h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.tiles{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
+@media(min-width:520px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;background:#fff;border-radius:26px;padding:20px;min-height:190px;box-shadow:var(--sh);overflow:hidden}
+.tile:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:var(--tc);opacity:.1}
+.tile-ic{width:58px;height:58px;border-radius:18px;background:var(--tc);display:grid;place-items:center;font-size:30px;margin-bottom:10px;box-shadow:0 8px 18px rgba(30,20,80,.18)}
+.tile b{font-size:21px;font-weight:750;letter-spacing:-.01em}.tile small{color:var(--muted);font-size:14px}
+.tile-k{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--muted)}
+.tile-k strong{font-size:18px;color:var(--ink)}.tile-k i{font-style:normal;color:var(--muted);font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
@@ -238,7 +258,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.20';
+const VERSIONE = 'v1.30';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -320,7 +340,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, mese: meseOggi(), view: 'budget', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false } };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false } };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
 const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
@@ -502,14 +522,20 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const body = S.view === 'budget' ? viewBudget(k) : S.view === 'movimenti' ? viewMovimenti(k) : S.view === 'calendario' ? viewCalendario() : S.view === 'todo' ? viewTodo() : S.view === 'fisse' ? viewFisse() : viewImpostazioni();
-  $('#app').innerHTML = `<div class="page">${body}</div>${navBar()}`;
+  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal };
+  if (!V[S.view]) S.view = 'home';
+  const a = areaDi(S.view);
+  $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
 }
-function navBar() {
-  const it = [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['fisse', 'Fisse', ICON.rep], ['impostazioni', 'Impostazioni', ICON.gear]];
-  const n = S.profilo.ruolo === 'admin' ? S.utenti.filter(u => u.stato === 'in_attesa').length : 0;
-  return `<nav class="nav">${it.map(([v, l, i]) => `<button class="${S.view === v ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span>${v === 'impostazioni' && n ? `<i class="dot">${n}</i>` : ''}</button>`).join('')}</nav>`;
+const AREE = {
+  spese: { nome: 'Gestione spese', ic: '💶', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
+  tempo: { nome: 'Calendario', ic: '🗓️', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] }
+};
+const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v)) || null;
+const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home">‹ <svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg> Home</button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
+function navBar(a) {
+  return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}</nav>`;
 }
 const header = (t, s, plus = 'nuovo-mov') => `<header class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div>${plus ? `<button class="btn-plus" data-a="${plus}" aria-label="Aggiungi">+</button>` : ''}</header>`;
 const meseNav = () => `<div class="mesenav"><button data-a="mese" data-k="-1" aria-label="Mese precedente">‹</button><button class="mese-lbl" data-a="mese-oggi">${labelMese(S.mese)}</button><button data-a="mese" data-k="1" aria-label="Mese successivo">›</button></div>`;
@@ -611,16 +637,25 @@ function viewFisse() {
   }
   return h;
 }
-function viewImpostazioni() {
-  const adm = S.profilo.ruolo === 'admin';
-  let h = header('Impostazioni', 'Categorie, budget, calendario e accessi.', '') +
-    `<div class="sez"><h2>Budget</h2></div><div class="card list"><button class="row" data-a="apri-budget"><span class="ic" style="background:${tint('#7B5CFF', .14)}">🎯</span><span class="row-main"><b>Budget di ${labelMese(S.mese)}</b><small>Imposta gli importi o copiali dal mese precedente</small></span><span class="chev-r">›</span></button></div>
-    <div class="sez"><h2>Calendario</h2></div><div class="card list"><button class="row" data-a="apri-sl"><span class="ic" style="background:${tint(SV_COL, .2)}">⏰</span><span class="row-main"><b>Sveglia e buonanotte</b><small>Orari della famiglia, giorno per giorno</small></span><span class="chev-r">›</span></button></div>`;
+function viewImpSpese() {
+  let h = header('Impostazioni', 'Budget e categorie della gestione spese.', '') +
+    `<div class="sez"><h2>Budget</h2></div><div class="card list"><button class="row" data-a="apri-budget"><span class="ic" style="background:${tint('#7B5CFF', .14)}">🎯</span><span class="row-main"><b>Budget di ${labelMese(S.mese)}</b><small>Imposta gli importi o copiali dal mese precedente</small></span><span class="chev-r">›</span></button></div>`;
   for (const tipo of ['uscita', 'entrata']) {
     const xs = S.cats.filter(c => c.tipo === tipo);
     h += `<div class="sez"><h2>Categorie ${tipo === 'uscita' ? 'di spesa' : 'di entrata'}</h2><button class="link" data-a="nuova-cat" data-tipo="${tipo}">+ Nuova</button></div>
       <div class="card list">${xs.map((c, i) => `<div class="row ${c.attiva === false ? 'off' : ''}"><span class="ic" style="background:${tint(c.colore, .15)}">${c.icona}</span><button class="row-main" data-a="edit-cat" data-id="${c.id}"><b>${esc(c.nome)}</b><small>${c.attiva === false ? 'Disattivata' : 'Tocca per modificare'}</small></button><span class="ord"><button data-a="ordine" data-id="${c.id}" data-k="-1" ${i === 0 ? 'disabled' : ''} aria-label="Sposta su">↑</button><button data-a="ordine" data-id="${c.id}" data-k="1" ${i === xs.length - 1 ? 'disabled' : ''} aria-label="Sposta giù">↓</button></span></div>`).join('') || '<div class="empty">Nessuna categoria.</div>'}</div>`;
   }
+  return h;
+}
+function viewImpCal() {
+  return header('Impostazioni', 'Orari e categorie del calendario.', '') +
+    `<div class="sez"><h2>Orari della famiglia</h2></div><div class="card list"><button class="row" data-a="apri-sl"><span class="ic" style="background:${tint(SV_COL, .2)}">⏰</span><span class="row-main"><b>Sveglia e buonanotte</b><small>Giorno per giorno, valgono per tutti</small></span><span class="chev-r">›</span></button></div>
+    <div class="sez"><h2>Categorie delle attività</h2></div><div class="card list">${CAL_CATS.map(c => `<div class="row"><span class="ic sm" style="background:${tint(c.colore, .16)}">${c.icona}</span><span class="row-main"><b>${c.nome}</b><small>${c.parole.length ? 'Scelta in automatico con: ' + c.parole.slice(0, 5).join(', ') + '…' : 'Quando nessuna parola corrisponde'}</small></span></div>`).join('')}</div>
+    <p class="note small">Le categorie del calendario sono fisse. Su ogni attività puoi cambiare a mano quella proposta.</p>`;
+}
+function viewGenerali() {
+  const adm = S.profilo.ruolo === 'admin';
+  let h = header('Impostazioni generali', 'Accessi e account.', '');
   if (adm) {
     const ord = { in_attesa: 0, abilitato: 1, disabilitato: 2 };
     const us = [...S.utenti].sort((a, b) => (ord[a.stato] ?? 3) - (ord[b.stato] ?? 3));
@@ -640,7 +675,21 @@ function viewImpostazioni() {
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
   return h;
 }
-
+function viewHome(k) {
+  const nome = S.profilo.nome ? esc(S.profilo.nome.split(' ')[0]) : '';
+  const t = oggi(), oggiEv = eventiDel(t).length, nTodo = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).length;
+  const nAtt = S.profilo.ruolo === 'admin' ? S.utenti.filter(u => u.stato === 'in_attesa').length : 0;
+  const [y, m, g] = t.split('-').map(Number);
+  return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
+    <div class="tiles">
+      <button class="tile" data-a="area" data-v="budget" style="--tc:#7B5CFF"><span class="tile-ic">💶</span><b>Gestione spese</b><small>Budget, movimenti e spese fisse</small>
+        <span class="tile-k">${S.pronto.movs ? `<span>Speso a ${MESI_MIN[+S.mese.slice(5) - 1]}</span><strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}${k.budU ? ' <i>/ ' + fmt0(k.budU) + '</i>' : ''}</strong>` : '<span>Caricamento…</span>'}</span></button>
+      <button class="tile" data-a="area" data-v="calendario" style="--tc:#E5484D"><span class="tile-ic">🗓️</span><b>Calendario</b><small>Calendario e to do list</small>
+        <span class="tile-k"><span>Oggi</span><strong>${oggiEv} ${oggiEv === 1 ? 'attività' : 'attività'}</strong><span>${nTodo} da fare senza data</span></span></button>
+    </div>
+    <div class="card list"><button class="row" data-a="area" data-v="generali"><span class="ic" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b><small>Utenti, account e versione</small></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
+    <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
+}
 /* ---------- pannelli (sheet) ---------- */
 function openSheet(html) {
   const w = $('#sheet');
@@ -1202,6 +1251,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'esci': signOut(auth); break;
+    case 'area': S.view = d.v; window.scrollTo(0, 0); if (d.v === 'calendario') S.calScroll = true; render(); break;
     case 'vai': S.view = d.v; window.scrollTo(0, 0); if (d.v === 'calendario') { S.calScroll = true; } render(); break;
     case 'tab': S.tab = d.v; render(); break;
     case 'mese': cambiaMese(addMese(S.mese, +d.k)); break;
