@@ -457,6 +457,19 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .dov-vuoto{padding:10px 14px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
 .tile-k .att-tk{font-size:15px;max-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .file-row input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* v1.98: colori in negativo - riquadri della home e fascia in alto nel colore della sezione */
+.tile{background:var(--tc);color:#fff}
+.tile:after{background:#fff;opacity:.13}
+.tile-ic{background:rgba(255,255,255,.22);box-shadow:none}
+.tile b,.tile-k strong{color:#fff}.tile-k,.tile-k i,.tile small{color:rgba(255,255,255,.82)}
+.tile .neg{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.fascia{background:var(--pri);box-shadow:0 8px 12px -10px rgba(20,10,60,.45)}
+.fascia .mesenav button{color:rgba(255,255,255,.85)}.fascia .mesenav .mese-lbl{color:#fff}
+.fascia .seg{background:rgba(255,255,255,.2)}.fascia .seg button{color:rgba(255,255,255,.92)}.fascia .seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 4px rgba(20,10,60,.15)}
+.fascia .chip{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}.fascia .chip.on{background:#fff;color:var(--pri)}
+.fascia .wk,.fascia .card{box-shadow:none}
+.fascia select option{color:var(--ink);background:#fff}
 </style>
 </head>
 <body>
@@ -468,7 +481,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.97';
+const VERSIONE = 'v1.98';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -937,8 +950,8 @@ function viewHome(k) {
       ${tile('calendario', 'tempo', 'Calendario', `<strong>${oggiEv}</strong><i>attività oggi</i>`)}
       ${tile('spesa', 'spesa', 'Lista della spesa', `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
       ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong><i>a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>` : '')}
-      ${tile('att', 'attivita', 'Attività', (v => v ? `<strong class="att-tk">${esc(v.nome)}</strong><i>oggi</i>` : `<strong>—</strong><i>oggi</i>`)(attVoce(attDi(t))))}
-      ${tile('dov-pan', 'doveri', 'Doveri', (n => `<strong>${n}</strong><i>da fare a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>`)(dpOccMese(meseOggi(), true).filter(o => o.pend).length))}
+      ${tile('att', 'attivita', 'Attività', S.att.pronto ? `<strong>${attDaCompilare()}</strong><i>da compilare</i>` : '')}
+      ${tile('dov-pan', 'doveri', 'Doveri', (n => `<strong>${n}</strong><i>a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>`)(dpOccMese(meseOggi(), true).filter(o => o.pend).length))}
     </div>
     <div class="card list home-imp"><button class="row" data-a="area" data-v="generali"><span class="ic sm" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
@@ -2899,6 +2912,13 @@ function viewAttAnag() {
       <div class="card list">${vs.map(v => `<button class="row ${v.arch ? 'off' : ''}" data-a="att-voce-ed" data-id="${v.id}"><span class="row-main"><b>${esc(v.nome)}</b>${v.arch ? '<small>archiviata</small>' : ''}</span><span class="muted">${cnt[v.id] || 0}</span></button>`).join('') || '<div class="empty small">Nessuna attività.</div>'}</div>`;
   });
   return h + `<div class="card list att-add"><button class="row" data-a="att-voce-ed"><span class="row-main"><b>+ Nuova attività</b></span></button><button class="row" data-a="att-cat-ed"><span class="row-main"><b>+ Nuova categoria</b></span></button></div>`;
+}
+/* v1.98: giorni passati (oggi compreso) senza attività, dal primo giorno compilato */
+function attDaCompilare() {
+  const ks = Object.entries(S.att.anni).flatMap(([y, g]) => Object.keys(g).map(k => y + '-' + k)).sort();
+  if (!ks.length) return 0;
+  let n = 0; for (let d = ks[0]; d <= oggi(); d = addG(d, 1)) if (!attDi(d)) n++;
+  return n;
 }
 function attContaTutto() { const n = {}; Object.values(S.att.anni).forEach(g => Object.values(g).forEach(v => { n[v] = (n[v] || 0) + 1; })); return n; }
 
