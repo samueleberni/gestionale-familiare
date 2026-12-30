@@ -439,6 +439,15 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 @media(max-height:700px){.tiles.t5 .tile{padding:9px 16px}.tiles.t5 .tile-ic{width:44px;height:44px;font-size:23px}.tiles.t5 .tile b{font-size:18px}.tiles.t5 .tile-k strong{font-size:19px}}
 .tiles.t6{gap:9px}.tiles.t6 .tile{padding:10px 18px}.tiles.t6 .tile-ic{width:46px;height:46px;font-size:24px;border-radius:14px}
 @media(max-height:700px){.tiles.t6{gap:7px}.tiles.t6 .tile{padding:7px 16px}.tiles.t6 .tile-ic{width:40px;height:40px;font-size:21px;border-radius:12px}.tiles.t6 .tile b{font-size:17px}.tiles.t6 .tile-k strong{font-size:17px}}
+/* doveri programmati (v1.97) */
+.dov-sc{min-height:0;padding:9px 14px;gap:12px}
+.dov-dt{width:42px;flex:none;text-align:center;line-height:1.1}.dov-dt b{display:block;font-size:19px}.dov-dt small{color:var(--muted);font-size:11.5px;font-weight:650;text-transform:uppercase}
+.dov-sc .row-main{text-align:left}.dov-sc .row-main b{font-weight:600}.dov-sc .row-main small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.dov-sc.prev{opacity:.55}.dov-sc.fatto .row-main b{text-decoration:line-through;color:var(--muted)}
+.dov-sc.scad .dov-dt b,.dov-sc.scad .dov-dt small,.dov-scad{color:var(--red)!important}
+.dov-pill{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.dov-sc .chk{flex:none}.dov-prev{font-size:12px;color:var(--muted);font-weight:600;flex:none}
+.dp-freq{display:flex;gap:8px}.dp-freq input{width:84px;flex:none;text-align:center}.dp-freq select{flex:1}
 /* doveri (v1.95) */
 .dov-sez h2{display:flex;align-items:center;gap:8px}.dov-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .dov-sez .muted{font-size:13px;font-weight:600}
@@ -459,7 +468,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.95';
+const VERSIONE = 'v1.97';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -544,7 +553,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {}, dov: { voci: null, pronto: false } };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {}, dov: { voci: null, pronto: false, prog: [] }, dovChi: 'tutti', dovTipo: 'tutti', dovMese: meseOggi() };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
 const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi', 'attcfg'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
@@ -747,7 +756,7 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag, doveri: viewDoveri };
+  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag, doveri: viewDoveri, 'dov-pan': viewDovPan, 'dov-prog': viewDovProg };
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
@@ -762,12 +771,12 @@ const AREE = {
   spesa: { nome: 'Lista della spesa', ic: '🛍️', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
   scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } },
   attivita: { nome: 'Attività', ic: '📒', colore: '#D97706', voci: [['att', 'Panoramica', ICON.pie], ['att-giorni', 'Giorni', ICON.cal], ['att-anag', 'Anagrafica', ICON.gear]] },
-  doveri: { nome: 'Doveri', ic: '🧹', colore: '#0D9488', voci: [['doveri', 'Elenco', ICON.list]] }
+  doveri: { nome: 'Doveri', ic: '🧹', colore: '#0D9488', voci: [['dov-pan', 'Panoramica', ICON.pie], ['dov-prog', 'Programmate', ICON.rep], ['doveri', 'Elenco', ICON.list]] }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
 const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
 /* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
-const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'], att: ['att-nuovo', 'Attività di oggi'], 'att-giorni': ['att-nuovo', 'Attività di oggi'], 'att-anag': ['att-nuovo', 'Attività di oggi'], doveri: ['dov-nuovo', 'Nuovo dovere'] };
+const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'], att: ['att-nuovo', 'Attività di oggi'], 'att-giorni': ['att-nuovo', 'Attività di oggi'], 'att-anag': ['att-nuovo', 'Attività di oggi'], doveri: ['dov-nuovo', 'Nuovo dovere'], 'dov-pan': ['dp-nuovo', 'Nuova attività programmata'], 'dov-prog': ['dp-nuovo', 'Nuova attività programmata'] };
 function navBar(a) {
   const piu = S.view === 'imp-lista' ? (listaCorr() || S.liste.length === 1 ? ['nuovo-prod', 'Aggiungi un prodotto'] : ['nuova-lista', 'Nuova lista']) : NAV_PIU[S.view] || NAV_PIU[AREE[a].voci[0][0]];
   return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}${piu ? `<button class="nav-piu" style="--ac:${AREE[a].colore}" data-a="${piu[0]}" aria-label="${piu[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</nav>`;
@@ -929,7 +938,7 @@ function viewHome(k) {
       ${tile('spesa', 'spesa', 'Lista della spesa', `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
       ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong><i>a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>` : '')}
       ${tile('att', 'attivita', 'Attività', (v => v ? `<strong class="att-tk">${esc(v.nome)}</strong><i>oggi</i>` : `<strong>—</strong><i>oggi</i>`)(attVoce(attDi(t))))}
-      ${tile('doveri', 'doveri', 'Doveri', S.dov.voci ? `<strong>${S.dov.voci.length}</strong><i>doveri</i>` : '')}
+      ${tile('dov-pan', 'doveri', 'Doveri', (n => `<strong>${n}</strong><i>da fare a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>`)(dpOccMese(meseOggi(), true).filter(o => o.pend).length))}
     </div>
     <div class="card list home-imp"><button class="row" data-a="area" data-v="generali"><span class="ic sm" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
@@ -3017,6 +3026,7 @@ function dovSub() {
     if (snap.exists()) { S.dov.voci = snap.data().voci || []; S.dov.pronto = true; render(); }
     else if (!snap.metadata.fromCache) dovSemina();
   }, errData);
+  unsub.dovProg = onSnapshot(dpRef(), snap => { S.dov.prog = snap.exists() ? snap.data().voci || [] : []; render(); }, errData);
 }
 let dovSeminato = false;
 function dovSemina() {
@@ -3029,11 +3039,12 @@ const dovSalva = voci => { S.dov.voci = voci; return scrivi(setDoc(dovRef(), { v
 function viewDoveri() {
   if (!S.dov.pronto) return `<div class="card empty">Carico i doveri…</div>`;
   const vs = dovVoci();
-  let h = `<div class="stats">${DOV_CHI.map(([k, l, c]) => stat(l[0], c, String(vs.filter(v => v.chi === k).length), l, 'dov-vai" data-v="' + k)).join('')}</div>`;
-  DOV_CHI.forEach(([k, l, c]) => {
-    const mie = vs.filter(v => v.chi === k);
+  /* v1.96: filtri in alto per persona e per tipo, "Tutti" come prima voce */
+  let h = fascia(schede([['tutti', 'Tutti'], ...DOV_CHI.map(([k, l]) => [k, l])], 'dov-chi', S.dovChi), schede([['tutti', 'Tutti'], ...DOV_TIPI.map(([k, l]) => [k, l])], 'dov-tipo', S.dovTipo));
+  DOV_CHI.filter(([k]) => S.dovChi === 'tutti' || S.dovChi === k).forEach(([k, l, c]) => {
+    const mie = vs.filter(v => v.chi === k && (S.dovTipo === 'tutti' || v.tipo === S.dovTipo));
     h += `<div class="sez dov-sez" id="dov-${k}"><h2><span class="dov-dot" style="background:${c}"></span>${l}</h2><span class="muted">${mie.length}</span></div><div class="card list">`;
-    DOV_TIPI.forEach(([t, lt]) => {
+    DOV_TIPI.filter(([t]) => S.dovTipo === 'tutti' || S.dovTipo === t).forEach(([t, lt]) => {
       const xs = mie.filter(v => v.tipo === t);
       h += `<div class="dov-t">${lt} · ${xs.length}</div>` + (xs.length ? xs.map(v => `<button class="row dov-r" data-a="dov-ed" data-id="${v.id}"><span class="row-main"><b>${esc(v.nome)}</b></span><span class="chev-r">›</span></button>`).join('') : `<div class="dov-vuoto">Nessuno</div>`);
     });
@@ -3041,9 +3052,9 @@ function viewDoveri() {
   });
   return h;
 }
-function sheetDovere(id, chi) {
+function sheetDovere(id, chi, tipo) {
   const v = id ? dovVoci().find(x => x.id === id) : null;
-  F = { kind: 'dov', id, chi: v?.chi || chi || 'sara', tipo: v?.tipo || 'ord' };
+  F = { kind: 'dov', id, chi: v?.chi || chi || 'sara', tipo: v?.tipo || tipo || 'ord' };
   openSheet(`${shHead(v ? 'Modifica dovere' : 'Nuovo dovere')}
     <label class="fl" for="dv-nome">Nome</label><input id="dv-nome" class="in" value="${esc(v?.nome || '')}" autocomplete="off">
     <label class="fl">Di chi è</label><div class="seg seg-sm" id="dv-chi">${dovSegChi()}</div>
@@ -3065,14 +3076,124 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-a]'); if (!t) return;
   const d = t.dataset;
   switch (d.a) {
-    case 'dov-vai': document.getElementById('dov-' + d.v)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
-    case 'dov-nuovo': sheetDovere(null); break;
+    case 'dov-chi': S.dovChi = d.v; render(); break;
+    case 'dov-tipo': S.dovTipo = d.v; render(); break;
+    case 'dov-nuovo': sheetDovere(null, S.dovChi !== 'tutti' ? S.dovChi : null, S.dovTipo !== 'tutti' ? S.dovTipo : null); break;
     case 'dov-ed': sheetDovere(d.id); break;
     case 'dv-chi': F.chi = d.v; $('#dv-chi').innerHTML = dovSegChi(); break;
     case 'dv-tipo': F.tipo = d.v; $('#dv-tipo').innerHTML = dovSegTipo(); break;
     case 'dov-salva': dovSalvaVoce(); break;
     case 'dov-del': { const v = dovVoci().find(x => x.id === F.id); if (v && confirm(`Eliminare “${v.nome}”?`)) { dovSalva(dovVoci().filter(x => x.id !== F.id)); closeSheet(); render(); toast('Dovere eliminato'); } break; }
   }
+});
+
+/* ---------- Doveri programmati (v1.97) ----------
+   doveri/programmate = { voci:[{id, nome, chi, ogni, unita:'g'|'s'|'m'|'a', prossima:'AAAA-MM-GG', storia:[{s:scadenza, f:fatto il}]}] }
+   "Fatto" segna la scadenza in storia e sposta la prossima in avanti della frequenza. */
+const dpRef = () => doc(db, 'doveri', 'programmate');
+const dpVoci = () => S.dov.prog || [];
+const DP_UN = [['g', 'giorno', 'giorni'], ['s', 'settimana', 'settimane'], ['m', 'mese', 'mesi'], ['a', 'anno', 'anni']];
+const dpFreq = x => { const u = DP_UN.find(y => y[0] === x.unita) || DP_UN[2]; return +x.ogni === 1 ? `Ogni ${u[1]}` : `Ogni ${x.ogni} ${u[2]}`; };
+function dpAvanti(d, n, u) {
+  n = Math.max(1, +n || 1);
+  if (u === 'g') return addG(d, n);
+  if (u === 's') return addG(d, 7 * n);
+  const [y, m, g] = d.split('-').map(Number), k = (y * 12 + m - 1) + (u === 'a' ? 12 * n : n), ny = Math.floor(k / 12), nm = k % 12 + 1;
+  return `${ny}-${pad(nm)}-${pad(Math.min(g, new Date(ny, nm, 0).getDate()))}`;
+}
+const dpChiOk = x => S.dovChi === 'tutti' || x.chi === S.dovChi;
+const dovChiInfo = k => DOV_CHI.find(x => x[0] === k) || DOV_CHI[2];
+const dovPill = k => { const [, l, c] = dovChiInfo(k); return `<span class="dov-pill" style="background:${tint(c, .14)};color:${c}">${l}</span>`; };
+const dpDataBreve = d => { const [y, m, g] = d.split('-').map(Number); return `${GIORNI[dow(d)].toLowerCase()} ${g} ${MESI_MIN[m - 1].slice(0, 3)}${String(y) !== oggi().slice(0, 4) ? ' ' + y : ''}`; };
+const dpData = d => { const [y, m, g] = d.split('-').map(Number); return `${GIORNI[dow(d)].toLowerCase()} ${g} ${MESI_MIN[m - 1]} ${y}`; };
+/* scadenze del mese: fatte (dalla storia), da fare (la prossima), scadute (prossima passata, solo nel mese corrente), previste (le successive) */
+function dpOccMese(mese, tutte) {
+  const A = mese + '-01', Z = ultimoGiorno(mese), out = [], corr = mese === meseOggi();
+  dpVoci().filter(x => tutte || dpChiOk(x)).forEach(x => {
+    (x.storia || []).forEach((h, i) => { if (h.s >= A && h.s <= Z) out.push({ x, data: h.s, fatto: true, ultimo: i === x.storia.length - 1 }); });
+    let d = x.prossima; if (!d) return;
+    if (d < A) { if (corr) out.push({ x, data: d, pend: true, scad: true }); else if (mese < meseOggi()) return; }
+    let n = 0;
+    while (d < A && n++ < 2000) d = dpAvanti(d, x.ogni, x.unita);
+    while (d <= Z && n++ < 2000) { out.push(d === x.prossima ? { x, data: d, pend: true, scad: d < oggi() } : { x, data: d, prev: true }); d = dpAvanti(d, x.ogni, x.unita); }
+  });
+  return out.sort((a, b) => a.data.localeCompare(b.data) || a.x.nome.localeCompare(b.x.nome));
+}
+const dpFiltroChi = () => schede([['tutti', 'Tutti'], ...DOV_CHI.map(([k, l]) => [k, l])], 'dov-chi', S.dovChi);
+function viewDovPan() {
+  let h = fascia(rigaNav('data-a="dp-mese" data-k="-1"', `<button class="mese-lbl" data-a="dp-mese-oggi">${labelMese(S.dovMese)}</button>`, 'data-a="dp-mese" data-k="1"'), dpFiltroChi());
+  const xs = dpOccMese(S.dovMese), nScad = dpVoci().filter(x => dpChiOk(x) && x.prossima && x.prossima < oggi()).length;
+  h += `<div class="stats">${stat('○', '#0D9488', String(xs.filter(o => o.pend).length), 'Da fare')}${stat('✓', '#16A34A', String(xs.filter(o => o.fatto).length), 'Fatti')}${stat('!', nScad ? '#E5484D' : '#9CA3AF', String(nScad), 'Scaduti')}</div>`;
+  if (!dpVoci().length) return h + `<div class="card empty">Nessuna attività programmata.<br>Tocca + per aggiungerne una.</div>`;
+  if (!xs.length) return h + `<div class="card empty">Niente in scadenza in questo mese.</div>`;
+  return h + `<div class="card list">${xs.map(o => {
+    const d = o.data, cls = o.fatto ? 'fatto' : o.prev ? 'prev' : o.scad ? 'scad' : '';
+    const dx = o.pend ? `<button class="chk" data-a="dp-fatto" data-id="${o.x.id}" aria-label="Fatto"></button>`
+      : o.fatto ? `<button class="chk on" ${o.ultimo ? `data-a="dp-annulla" data-id="${o.x.id}"` : 'disabled'} aria-label="Fatto">✓</button>` : '<span class="dov-prev">prevista</span>';
+    return `<div class="row dov-sc ${cls}"><span class="dov-dt"><b>${+d.slice(8)}</b><small>${o.scad && d.slice(0, 7) !== S.dovMese ? MESI_MIN[+d.slice(5, 7) - 1].slice(0, 3) : GIORNI[dow(d)]}</small></span><button class="row-main" data-a="dp-ed" data-id="${o.x.id}"><b>${esc(o.x.nome)}</b><small>${dovPill(o.x.chi)}${o.scad ? '<span class="dov-scad">scaduta</span>' : esc(dpFreq(o.x))}</small></button>${dx}</div>`;
+  }).join('')}</div>`;
+}
+function viewDovProg() {
+  let h = fascia(dpFiltroChi());
+  const xs = dpVoci().filter(dpChiOk).sort((a, b) => (a.prossima || '9').localeCompare(b.prossima || '9') || a.nome.localeCompare(b.nome));
+  if (!xs.length) return h + `<div class="card empty">Nessuna attività programmata.<br>Tocca + per aggiungerne una.</div>`;
+  return h + `<div class="card list">${xs.map(x => `<button class="row dov-sc" data-a="dp-ed" data-id="${x.id}"><span class="row-main"><b>${esc(x.nome)}</b><small>${dovPill(x.chi)}${esc(dpFreq(x))}</small><small class="${x.prossima < oggi() ? 'dov-scad' : ''}">${x.prossima < oggi() ? 'Scaduta il' : 'Prossima'} ${dpDataBreve(x.prossima)}</small></span><span class="chev-r">›</span></button>`).join('')}</div>`;
+}
+function sheetDp(id) {
+  const x = id ? dpVoci().find(y => y.id === id) : null;
+  F = { kind: 'dp', id, chi: x?.chi || (S.dovChi !== 'tutti' ? S.dovChi : 'sara'), chiManuale: !!x };
+  const ult = x?.storia?.length ? x.storia[x.storia.length - 1] : null;
+  openSheet(`${shHead(x ? 'Modifica attività programmata' : 'Nuova attività programmata')}
+    <label class="fl" for="dp-nome">Attività</label><input id="dp-nome" class="in" list="dp-sugg" value="${esc(x?.nome || '')}" autocomplete="off" placeholder="Es. Pulizia lavastoviglie">
+    <datalist id="dp-sugg">${dovVoci().map(v => `<option value="${esc(v.nome)}"></option>`).join('')}</datalist>
+    <label class="fl">Di chi è</label><div class="seg seg-sm" id="dp-chi">${dpSegChi()}</div>
+    <label class="fl" for="dp-ogni">Frequenza</label><div class="dp-freq"><input id="dp-ogni" class="in" type="number" inputmode="numeric" min="1" value="${x?.ogni || 1}"><select id="dp-un" class="in">${DP_UN.map(([k, , pl]) => `<option value="${k}" ${(x?.unita || 'm') === k ? 'selected' : ''}>${pl}</option>`).join('')}</select></div>
+    <label class="fl" for="dp-pross">Prossima scadenza</label><input id="dp-pross" class="in" type="date" value="${x?.prossima || oggi()}">
+    ${ult ? `<p class="muted small">Ultima volta: scadenza ${dpData(ult.s)}, fatta il ${dpData(ult.f)}.</p>` : ''}
+    <div class="sh-actions">${x ? '<button class="btn-del" data-a="dp-del">Elimina</button>' : ''}<button class="btn-pri" data-a="dp-salva">Salva</button></div>`);
+  if (!x) setTimeout(() => $('#dp-nome')?.focus(), 250);
+}
+const dpSegChi = () => DOV_CHI.map(([k, l]) => `<button class="${F.chi === k ? 'on' : ''}" data-a="dp-chi" data-v="${k}">${l}</button>`).join('');
+const dpSalvaTutte = voci => { S.dov.prog = voci; return scrivi(setDoc(dpRef(), { voci })); };
+function dpSalva() {
+  const nome = $('#dp-nome').value.trim(), ogni = Math.max(1, Math.round(+$('#dp-ogni').value || 0)), unita = $('#dp-un').value, prossima = $('#dp-pross').value;
+  if (!nome) { toast('Scrivi l’attività'); return; }
+  if (!prossima) { toast('Indica la prossima scadenza'); return; }
+  const voci = F.id ? dpVoci().map(x => x.id === F.id ? { ...x, nome, chi: F.chi, ogni, unita, prossima } : x)
+    : [...dpVoci(), { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome, chi: F.chi, ogni, unita, prossima, storia: [] }];
+  dpSalvaTutte(voci); closeSheet(); render();
+}
+function dpFatto(id) {
+  const x = dpVoci().find(y => y.id === id); if (!x) return;
+  const prossima = dpAvanti(x.prossima, x.ogni, x.unita);
+  dpSalvaTutte(dpVoci().map(y => y.id === id ? { ...y, prossima, storia: [...(y.storia || []), { s: x.prossima, f: oggi() }] } : y));
+  render(); toast(`Fatto · prossima ${dpDataBreve(prossima)}`);
+}
+function dpAnnulla(id) {
+  const x = dpVoci().find(y => y.id === id); if (!x?.storia?.length) return;
+  const h = x.storia[x.storia.length - 1];
+  dpSalvaTutte(dpVoci().map(y => y.id === id ? { ...y, prossima: h.s, storia: y.storia.slice(0, -1) } : y)); render();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const d = t.dataset;
+  switch (d.a) {
+    case 'dp-mese': S.dovMese = addMese(S.dovMese, +d.k); render(); break;
+    case 'dp-mese-oggi': S.dovMese = meseOggi(); render(); break;
+    case 'dp-nuovo': sheetDp(null); break;
+    case 'dp-ed': sheetDp(d.id); break;
+    case 'dp-chi': F.chi = d.v; F.chiManuale = true; $('#dp-chi').innerHTML = dpSegChi(); break;
+    case 'dp-salva': dpSalva(); break;
+    case 'dp-del': { const x = dpVoci().find(y => y.id === F.id); if (x && confirm(`Eliminare “${x.nome}” dalle attività programmate?`)) { dpSalvaTutte(dpVoci().filter(y => y.id !== F.id)); closeSheet(); render(); toast('Attività eliminata'); } break; }
+    case 'dp-fatto': dpFatto(d.id); break;
+    case 'dp-annulla': if (confirm('Togliere il “fatto” e rimettere questa scadenza da fare?')) dpAnnulla(d.id); break;
+  }
+});
+/* scegliendo un dovere dell'elenco, "Di chi è" segue il dovere (finché non lo cambi a mano) */
+document.addEventListener('input', e => {
+  if (e.target.id !== 'dp-nome' || F.kind !== 'dp' || F.chiManuale) return;
+  const v = dovVoci().find(x => x.nome.toLowerCase() === e.target.value.trim().toLowerCase());
+  if (v && v.chi !== F.chi) { F.chi = v.chi; $('#dp-chi').innerHTML = dpSegChi(); }
 });
 
 /* ---------- eventi ---------- */
