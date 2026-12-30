@@ -295,11 +295,21 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
-/* v1.75: mese e schede del budget fermi in alto */
-.bud-fix{position:sticky;top:calc(env(safe-area-inset-top) + 50px);z-index:6;background:var(--bg);margin:0 -16px 10px;padding:8px 16px 8px;box-shadow:0 8px 10px -10px rgba(40,30,110,.25)}
-.page.con-top:has(.bud-fix){padding-top:calc(env(safe-area-inset-top) + 50px)}
-.bud-fix .mesenav{margin:0 0 6px!important}
-.bud-fix .seg{margin-bottom:0!important}
+/* v1.80: fascia comandi comune, ferma sotto la barra (riga 1 ‹ dove sono ›, riga 2 schede, riga 3 filtri) */
+.fascia{position:sticky;top:calc(env(safe-area-inset-top) + 50px);z-index:6;background:var(--bg);margin:0 -16px 10px;padding:8px 16px;box-shadow:0 8px 10px -10px rgba(40,30,110,.25);display:flex;flex-direction:column;gap:8px}
+.page.con-top:has(.fascia){padding-top:calc(env(safe-area-inset-top) + 50px)}
+.fascia>*{margin:0!important}
+.fascia .mesenav{position:relative;min-height:40px}
+.fascia .mesenav.solo{justify-content:center}
+.fascia .seg{padding:3px}.fascia .seg button{padding:7px 6px}
+.fascia .chips{flex-wrap:nowrap}
+.fascia .wk{padding:4px 2px}
+.fascia .rep-tools{justify-content:flex-end}
+.cal-lbl{position:relative;display:inline-block;cursor:pointer}
+.cal-lbl input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.mesenav .oggi-btn{position:absolute;right:44px;top:50%;transform:translateY(-50%);margin:0;background:#fff;color:var(--pri);box-shadow:var(--sh);width:auto;height:auto;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:650;line-height:1.2}
+.sc-sel select.chip{appearance:none;-webkit-appearance:none;border:0;font:inherit;flex:1 1 0;min-width:0;text-overflow:ellipsis;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+@media(max-height:760px){.fascia .mesenav{min-height:34px}.fascia{gap:6px;padding:6px 16px}}
 /* v1.73: barra in alto con sola casina e titolo centrato, pannellini su due righe */
 .topbar{justify-content:flex-start;min-height:34px}
 .home-btn{padding:8px 12px;gap:0}.home-btn svg{width:20px;height:20px}
@@ -343,14 +353,7 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .rep-h .rep-chev{margin-left:auto;font-style:normal;color:var(--muted);font-size:22px;line-height:1;transform:rotate(90deg);transition:transform .15s}
 .rep-h.chiuso .rep-chev{transform:none}
 .rep-h.chiuso{margin-bottom:4px}
-.cal-fix{position:sticky;top:calc(env(safe-area-inset-top) + 50px);z-index:6;background:var(--bg);margin:0 -16px;padding:2px 16px 6px;box-shadow:0 8px 10px -10px rgba(40,30,110,.25)}
-.cal-fix .top{margin:0 2px 8px;align-items:center}
-.cal-fix .seg{margin-bottom:8px;padding:3px}.cal-fix .seg button{padding:7px}
-.cal-fix .chips{margin-bottom:6px}
-.cal-fix .wk{margin-bottom:0;padding:4px 2px}
-.cal-fix .oggi-btn{margin:0;background:#fff;color:var(--pri);box-shadow:var(--sh)}
 .rep-tools .btn-mini{background:#fff;box-shadow:var(--sh);color:#4B4861}
-.page.con-top:has(.cal-fix){padding-top:calc(env(safe-area-inset-top) + 54px)}
 .tl .qui{scroll-margin-top:260px}
 
 /* risparmio del mese (v1.60) */
@@ -416,7 +419,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.76';
+const VERSIONE = 'v1.80';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -501,7 +504,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: '', al: '', pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false } };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false } };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
 const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
@@ -725,6 +728,11 @@ function navBar(a) {
   const piu = S.view === 'imp-lista' ? (listaCorr() || S.liste.length === 1 ? ['nuovo-prod', 'Aggiungi un prodotto'] : ['nuova-lista', 'Nuova lista']) : NAV_PIU[S.view] || NAV_PIU[AREE[a].voci[0][0]];
   return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}${piu ? `<button class="nav-piu" style="--ac:${AREE[a].colore}" data-a="${piu[0]}" aria-label="${piu[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</nav>`;
 }
+/* Fascia comandi comune (v1.80): ferma sotto la barra; righe nell'ordine 1 dove sono (‹ etichetta ›), 2 schede, 3 filtri. */
+const fascia = (...righe) => `<div class="fascia">${righe.filter(Boolean).join('')}</div>`;
+const rigaNav = (prev, lbl, next, extra = '') => `<div class="mesenav"><button ${prev} aria-label="Precedente">‹</button>${lbl}${extra}<button ${next} aria-label="Successivo">›</button></div>`;
+const schede = (xs, att, cur) => `<div class="seg">${xs.map(([v, l]) => `<button class="${cur === v ? 'on' : ''}" data-a="${att}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const chipsChi = () => { const fam = famiglia(); return fam.length > 1 ? `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : ''; };
 const header = (t, s) => `<header class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div></header>`;
 const meseNav = () => `<div class="mesenav"><button data-a="mese" data-k="-1" aria-label="Mese precedente">‹</button><button class="mese-lbl" data-a="mese-oggi">${labelMese(S.mese)}</button><button data-a="mese" data-k="1" aria-label="Mese successivo">›</button></div>`;
 const stat = (ic, col, val, lbl, act, cls = '') => `<div class="stat ${act ? 'click' : ''}" ${act ? `data-a="${act}"` : ''}><span class="stat-r"><span class="stat-ic" style="background:${tint(col, .14)};color:${col}">${ic}</span><b class="${cls}">${val}</b></span><small>${lbl}</small></div>`;
@@ -732,7 +740,7 @@ const diffStat = (v, lbl) => stat(v < 0 ? '!' : '✓', v < 0 ? '#E5484D' : '#16A
 
 function viewBudget(k) {
   const tabs = [['panoramica', 'Panoramica'], ['spese', 'Spese'], ['entrate', 'Entrate']];
-  let h = `<div class="bud-fix">${meseNav()}<div class="seg">${tabs.map(([id, l]) => `<button class="${S.tab === id ? 'on' : ''}" data-a="tab" data-v="${id}">${l}</button>`).join('')}</div></div>`;
+  let h = fascia(meseNav(), schede(tabs, 'tab', S.tab));
   if (!S.pronto.cats) return h + `<div class="card empty">Caricamento…</div>`;
   return h + (S.tab === 'panoramica' ? panoramica(k) : elencoCategorie(k, S.tab === 'spese' ? 'uscita' : 'entrata'));
 }
@@ -804,9 +812,8 @@ function ring(pct, col, over) {
 }
 function viewMovimenti(k) {
   const saldo = k.totE - k.totU;
-  return header('Movimenti', 'Tutte le uscite e le entrate del mese.') + meseNav() +
+  return fascia(meseNav(), schede([['tutti', 'Tutti'], ['uscita', 'Uscite'], ['entrata', 'Entrate']], 'filtro', S.filtro)) +
     `<div class="stats">${stat('↗', '#F97316', fmt0(k.totU), 'Uscite')}${stat('↘', '#16A34A', fmt0(k.totE), 'Entrate')}${diffStat(saldo, 'Saldo')}</div>
-    <div class="chips">${[['tutti', 'Tutti'], ['uscita', 'Uscite'], ['entrata', 'Entrate']].map(([v, l]) => `<button class="chip ${S.filtro === v ? 'on' : ''}" data-a="filtro" data-v="${v}">${l}</button>`).join('')}</div>
     <input class="search" id="cerca" type="search" placeholder="Cerca descrizione o categoria…" value="${esc(S.cerca)}" autocomplete="off">
     <div id="movlist">${listaMov()}</div>`;
 }
@@ -819,8 +826,7 @@ function listaMov() {
   return Object.keys(g).sort().reverse().map(d => `<div class="day">${labelData(d)}</div><div class="card list">${g[d].map(rigaMov).join('')}</div>`).join('');
 }
 function viewFisse() {
-  let h = header('Spese fisse', 'Uscite ed entrate che si ripetono ogni mese.', 'nuova-ric') +
-    `<div class="note">Ogni mese l’app crea da sola questi movimenti, alla data indicata. Poi puoi correggerne l’importo (per esempio le bollette) o eliminarli da quel mese.</div>`;
+  let h = `<div class="note">Ogni mese l’app crea da sola questi movimenti, alla data indicata. Poi puoi correggerne l’importo (per esempio le bollette) o eliminarli da quel mese.</div>`;
   for (const tipo of ['uscita', 'entrata']) {
     const xs = S.ric.filter(r => r.tipo === tipo).sort((a, b) => (a.giorno || 0) - (b.giorno || 0));
     const tot = xs.filter(r => r.attiva !== false).reduce((s, r) => s + cents(r.importo), 0);
@@ -833,8 +839,7 @@ function viewFisse() {
   return h;
 }
 function viewImpSpese() {
-  let h = header('Impostazioni', 'Budget e categorie della gestione spese.', '') +
-    `<div class="sez"><h2>Budget</h2></div><div class="card list"><button class="row" data-a="apri-budget"><span class="ic" style="background:${tint('#7B5CFF', .14)}">🎯</span><span class="row-main"><b>Budget di ${labelMese(S.mese)}</b><small>Imposta gli importi o copiali dal mese precedente</small></span><span class="chev-r">›</span></button></div>`;
+  let h = `<div class="sez"><h2>Budget</h2></div><div class="card list"><button class="row" data-a="apri-budget"><span class="ic" style="background:${tint('#7B5CFF', .14)}">🎯</span><span class="row-main"><b>Budget di ${labelMese(S.mese)}</b><small>Imposta gli importi o copiali dal mese precedente</small></span><span class="chev-r">›</span></button></div>`;
   for (const tipo of ['uscita', 'entrata']) {
     const xs = S.cats.filter(c => c.tipo === tipo);
     h += `<div class="sez"><h2>Categorie ${tipo === 'uscita' ? 'di spesa' : 'di entrata'}</h2><button class="link" data-a="nuova-cat" data-tipo="${tipo}">+ Nuova</button></div>
@@ -843,14 +848,13 @@ function viewImpSpese() {
   return h;
 }
 function viewImpCal() {
-  return header('Impostazioni', 'Orari e categorie del calendario.', '') +
-    `<div class="sez"><h2>Orari della famiglia</h2></div><div class="card list"><button class="row" data-a="apri-sl"><span class="ic" style="background:${tint(SV_COL, .2)}">⏰</span><span class="row-main"><b>Sveglia e buonanotte</b><small>Giorno per giorno, valgono per tutti</small></span><span class="chev-r">›</span></button></div>
+  return `<div class="sez"><h2>Orari della famiglia</h2></div><div class="card list"><button class="row" data-a="apri-sl"><span class="ic" style="background:${tint(SV_COL, .2)}">⏰</span><span class="row-main"><b>Sveglia e buonanotte</b><small>Giorno per giorno, valgono per tutti</small></span><span class="chev-r">›</span></button></div>
     <div class="sez"><h2>Categorie delle attività</h2></div><div class="card list">${CAL_CATS.map(c => `<div class="row"><span class="ic sm" style="background:${tint(c.colore, .16)}">${c.icona}</span><span class="row-main"><b>${c.nome}</b><small>${c.parole.length ? 'Scelta in automatico con: ' + c.parole.slice(0, 5).join(', ') + '…' : 'Quando nessuna parola corrisponde'}</small></span></div>`).join('')}</div>
     <p class="note small">Le categorie del calendario sono fisse. Su ogni attività puoi cambiare a mano quella proposta.</p>`;
 }
 function viewGenerali() {
   const adm = S.profilo.ruolo === 'admin';
-  let h = header('Impostazioni generali', 'Accessi e account.', '');
+  let h = '';
   if (adm) {
     const ord = { in_attesa: 0, abilitato: 1, disabilitato: 2 };
     const us = [...S.utenti].sort((a, b) => (ord[a.stato] ?? 3) - (ord[b.stato] ?? 3));
@@ -1171,12 +1175,10 @@ const fattoOcc = (ev, s) => (ev.fatti || []).includes(s);
 
 function viewCalendario() {
   const g = S.calGiorno, [y, m, gg] = g.split('-').map(Number), giorno = S.calVista === 'giorno';
-  const tit = giorno ? `${gg} ${MESI_MIN[m - 1]} <span>${y}</span>` : `${MESI_MIN[m - 1]} <span>${y}</span>`;
-  let h = `<div class="cal-fix"><header class="top"><label class="cal-tit">${tit} <i>›</i><input type="date" id="cal-date" value="${g}" aria-label="Scegli il giorno"></label>${g !== oggi() ? `<button class="btn-mini oggi-btn" data-a="cal-oggi">Oggi</button>` : ''}</header>
-    <div class="seg">${[['giorno', 'Giorno'], ['settimana', 'Settimana']].map(([v, l]) => `<button class="${S.calVista === v ? 'on' : ''}" data-a="cal-vista" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const fam = famiglia();
-  if (fam.length > 1) h += `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
-  h += striscia() + '</div>';
+  const tit = giorno ? `${gg} ${MESI_MIN[m - 1]} ${y}` : `${cap1(MESI_MIN[m - 1])} ${y}`, pas = giorno ? 1 : 7;
+  const lbl = `<label class="mese-lbl cal-lbl">${tit}<input type="date" id="cal-date" value="${g}" aria-label="Scegli il giorno"></label>`;
+  const h = fascia(rigaNav(`data-a="cal-sett" data-k="-${pas}"`, lbl, `data-a="cal-sett" data-k="${pas}"`, g !== oggi() ? `<button class="btn-mini oggi-btn" data-a="cal-oggi">Oggi</button>` : ''),
+    schede([['giorno', 'Giorno'], ['settimana', 'Settimana']], 'cal-vista', S.calVista), chipsChi(), striscia());
   return h + (giorno ? vistaGiorno(g) : vistaSettimana(g));
 }
 function striscia() {
@@ -1411,9 +1413,7 @@ const DURATE = [15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480];
 const isTodo = ev => !ev.data;
 function viewTodo() {
   const xs = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).sort((a, b) => (a.creato || 0) - (b.creato || 0));
-  let h = '';
-  const fam = famiglia();
-  if (fam.length > 1) h += `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
+  let h = chipsChi() ? fascia(chipsChi()) : '';
   if (!xs.length) return h + `<div class="card empty">Niente da fare in sospeso.<br>Tocca + per appuntare qualcosa.</div>`;
   return h + `<div class="card list">${xs.map(ev => {
     const c = calCat(ev.catId);
@@ -1661,7 +1661,7 @@ const repChiusi = () => { try { return JSON.parse(localStorage.getItem('gf-rep-c
 function setRepChiusi(xs) { S._repChiusi = xs; try { localStorage.setItem('gf-rep-chiusi', JSON.stringify(xs)); } catch (e) {} }
 const listaCorr = () => S.liste.find(l => l.id === S.listaId) || null;
 function viewListe() {
-  let h = header('Le nostre liste', 'Tocca una lista per aprirla.', 'nuova-lista');
+  let h = '';
   if (!S.pronto.liste) return h + `<div class="card empty">Caricamento…</div>`;
   if (!S.liste.length) return h + `<div class="card empty">Nessuna lista. Tocca + per crearne una.</div>`;
   return h + `<div class="card list">${S.liste.map(l => {
@@ -1681,12 +1681,12 @@ function viewLista() {
   const fl = S.luogoF;
   if (fl !== 'tutti') xs = xs.filter(p => fl === 'nessuno' ? !luogoNome(p.luogo) : p.luogo === fl);
   const da = xs.filter(p => !p.fatto), presi = xs.filter(p => p.fatto).sort((a, b) => (b.fattoIl || 0) - (a.fattoIl || 0));
-  let h = `<header class="top"><div><h1>${L.icona || '🛒'} ${esc(L.nome)}</h1><p class="sub">${da.length ? `${da.length} da prendere` : 'Niente da prendere'}</p></div><button class="btn-ico" data-a="lista-opz" aria-label="Opzioni della lista">⋯</button></header>
-    <button class="btn-imp" data-a="importa">📷 Importa da screenshot del Bimby</button>`;
-  if (luoghi().length) h += `<div class="chips scroll">${[['tutti', 'Tutti i luoghi'], ...luoghi().map(l => [l.id, '📍 ' + l.nome]), ['nessuno', 'Senza luogo']].map(([v, l]) => `<button class="chip ${fl === v ? 'on' : ''}" data-a="luogo-f" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
-  if (!da.length && !presi.length) return h + `<div class="card empty">La lista è vuota.<br>Tocca il + verde in basso per aggiungere un prodotto, o importa gli screenshot.</div>`;
   const gruppi = REP_ORD.map(rid => [rid, da.filter(p => (REP_ORD.includes(p.rep) ? p.rep : 'nc') === rid).sort((a, b) => (a.creato || 0) - (b.creato || 0))]).filter(x => x[1].length);
-  if (gruppi.length) h += `<div class="rep-tools"><button class="btn-mini" data-a="rep-tutti" data-v="0">Apri tutte</button><button class="btn-mini" data-a="rep-tutti" data-v="1">Chiudi tutte</button></div>`;
+  const r1 = S.liste.length > 1 ? `<div class="mesenav solo"><span class="mese-lbl">${L.icona || '🛒'} ${esc(L.nome)}</span></div>` : '';
+  const r3 = luoghi().length ? `<div class="chips scroll">${[['tutti', 'Tutti i luoghi'], ...luoghi().map(l => [l.id, '📍 ' + l.nome]), ['nessuno', 'Senza luogo']].map(([v, l]) => `<button class="chip ${fl === v ? 'on' : ''}" data-a="luogo-f" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : '';
+  const rt = gruppi.length ? `<div class="rep-tools"><button class="btn-mini" data-a="rep-tutti" data-v="0">Apri tutte</button><button class="btn-mini" data-a="rep-tutti" data-v="1">Chiudi tutte</button></div>` : '';
+  let h = r1 || r3 || rt ? fascia(r1, r3, rt) : '';
+  if (!da.length && !presi.length) return h + `<div class="card empty">La lista è vuota.<br>Tocca il + verde in basso per aggiungere un prodotto, o importa gli screenshot del Bimby dalle Impostazioni.</div>`;
   for (const [rid, g] of gruppi) {
     const r = repById(rid), chiuso = repChiusi().includes(rid);
     h += `<button class="rep-h ${chiuso ? 'chiuso' : ''}" style="--rc:${r.colore}" data-a="rep-toggle" data-v="${rid}" aria-expanded="${!chiuso}"><span>${r.icona}</span><b>${r.nome}</b><small>${g.length}</small><i class="rep-chev">›</i></button>${chiuso ? '' : `<div class="card list">${g.map(rigaProd).join('')}</div>`}`;
@@ -1809,17 +1809,19 @@ function nuovoLuogo(poi) {
   return id;
 }
 /* Opzioni lista, nuova lista */
-function sheetOpzLista() {
-  const L = listaCorr(); if (!L) return;
+/* Ex menu ⋯ della lista (v1.80): ora in testa alle Impostazioni della Lista della spesa. */
+function opzLista() {
+  const L = listaCorr() || (S.liste.length === 1 ? S.liste[0] : null); if (!L) return '';
+  if (!S.listaId) S.listaId = L.id;
   const xs = prodDi(L.id), nf = xs.filter(p => p.fatto).length;
-  openSheet(`${shHead('Opzioni lista')}<div class="card list">
+  return `<div class="sez"><h2>Lista ${L.icona || '🛒'} ${esc(L.nome)}</h2></div><div class="card list">
     <button class="row" data-a="importa"><span class="ic sm">📷</span><span class="row-main"><b>Importa da screenshot</b><small>Dalla lista della spesa del Bimby</small></span></button>
     <button class="row" data-a="modifica-lista"><span class="ic sm">✏️</span><span class="row-main"><b>Modifica lista</b><small>Nome e icona</small></span></button>
     <button class="row" data-a="spunte" data-v="0" ${nf ? '' : 'disabled'}><span class="ic sm">◻️</span><span class="row-main"><b>Rimuovi la spunta da tutti</b><small>Rimette da prendere i completati</small></span></button>
     <button class="row" data-a="spunte" data-v="1" ${xs.length - nf ? '' : 'disabled'}><span class="ic sm">☑️</span><span class="row-main"><b>Spunta tutti</b></span></button>
     <button class="row" data-a="cancella-presi" ${nf ? '' : 'disabled'}><span class="ic sm">🧹</span><span class="row-main"><b>Cancella completati</b><small>${nf} prodott${nf === 1 ? 'o' : 'i'}</small></span></button>
     <button class="row" data-a="del-lista" ${S.liste.length > 1 ? '' : 'disabled'}><span class="ic sm">🗑️</span><span class="row-main"><b class="neg">Elimina lista</b>${S.liste.length > 1 ? '' : '<small>Deve restare almeno una lista</small>'}</span></button>
-  </div>`);
+  </div>`;
 }
 function sheetLista(id) {
   const L = id ? S.liste.find(l => l.id === id) : null;
@@ -1932,7 +1934,7 @@ async function confermaImport() {
 /* ---------- lista della spesa: impostazioni ---------- */
 function viewImpLista() {
   const imp = Object.entries(imparati()).sort((a, b) => a[0].localeCompare(b[0]));
-  return header('Impostazioni', 'Luoghi, reparti e prodotti imparati.', '') +
+  return opzLista() +
     `<div class="sez"><h2>Luoghi</h2><button class="link" data-a="luogo-nuovo">+ Nuovo</button></div>
     <div class="card list">${luoghi().map(l => { const def = l.id === luogoDef(); return `<div class="row"><span class="ic sm" style="background:${tint('#16A34A', .14)}">📍</span><span class="row-main"><b>${esc(l.nome)}</b><small>${def ? '⭐ Predefinito: i nuovi prodotti vanno qui' : 'Tocca ☆ per renderlo predefinito'}</small></span><button class="btn-mini ico ${def ? 'on' : ''}" data-a="luogo-def" data-id="${l.id}" aria-label="Luogo predefinito">${def ? '★' : '☆'}</button><button class="btn-mini ico" data-a="luogo-ren" data-id="${l.id}" aria-label="Rinomina">✏️</button><button class="btn-mini ico" data-a="luogo-del" data-id="${l.id}" aria-label="Elimina">🗑️</button></div>`; }).join('') || '<div class="empty">Nessun luogo. Aggiungi i negozi dove fate la spesa (Conad, IKEA…).</div>'}</div>
     <div class="sez"><h2>Prodotti imparati</h2>${imp.length ? `<small class="muted">${imp.length}</small>` : ''}</div>
@@ -2346,6 +2348,18 @@ const scIdx = () => scIndice(tutteRigheSc());
 const impTxt = v => v == null || v === '' || !isFinite(v) ? '' : Number(v).toFixed(2).replace('.', ',');
 const slug = s => scChiave(s).replace(/ /g, '-').slice(0, 40) || 'x';
 
+/* Mese intero selezionato nei filtri scontrini, oppure null (periodo libero o tutto). */
+const dataCorta = d => { const [y, m, g] = d.split('-'); return `${+g}/${+m}/${y.slice(2)}`; };
+function scMeseF(f) { if (!f.dal || !f.al) return null; const m = f.dal.slice(0, 7); return f.dal === m + '-01' && f.al === m + '-' + pad(giorniMese(m)) ? m : null; }
+const scSetMese = m => { S.scF = { ...S.scF, dal: m + '-01', al: m + '-' + pad(giorniMese(m)) }; };
+function sheetScPeriodo() {
+  const f = S.scF;
+  openSheet(`${shHead('Periodo')}<div class="card list">
+    <button class="row" data-a="sc-per" data-v="mese"><span class="ic sm">📅</span><span class="row-main"><b>Questo mese</b></span></button>
+    <button class="row" data-a="sc-per" data-v="tutto"><span class="ic sm">🗂️</span><span class="row-main"><b>Tutto lo storico</b></span></button></div>
+    <label class="fl">Periodo libero</label><div class="sc-f2"><label><small>Dal</small><input type="date" class="in" id="scp-dal" value="${f.dal}"></label><label><small>Al</small><input type="date" class="in" id="scp-al" value="${f.al}"></label></div>
+    <button class="btn-pri full" data-a="sc-per" data-v="libero">Applica</button>`);
+}
 function scFiltrati() {
   const f = S.scF;
   return S.scontrini.filter(s => (!f.dal || (s.data || '') >= f.dal) && (!f.al || (s.data || '') <= f.al) && (!f.pv || s.pv === f.pv) && (!f.cat || (s.righe || []).some(r => r.cat === f.cat)))
@@ -2356,14 +2370,11 @@ function viewScontrini() {
   const totU = r2(xs.reduce((a, s) => a + scUscita(s), 0)), totS = r2(xs.reduce((a, s) => a + scSpesa(s), 0));
   const totCat = f.cat ? r2(xs.reduce((a, s) => a + (s.righe || []).filter(r => r.cat === f.cat).reduce((b, r) => b + (Number(r.imp) || 0), 0), 0)) : 0;
   const nRighe = xs.reduce((a, s) => a + (s.righe || []).filter(r => !f.cat || r.cat === f.cat).length, 0);
-  const filtri = f.dal || f.al || f.pv || f.cat;
-  let h = `<div class="card sc-filtri">
-      <div class="sc-f2"><label><small>Dal</small><input type="date" class="in" id="scf-dal" value="${f.dal}"></label><label><small>Al</small><input type="date" class="in" id="scf-al" value="${f.al}"></label></div>
-      <div class="sc-f2"><select class="in" id="scf-pv"><option value="">Tutti i punti vendita</option>${scPvs().map(p => `<option ${f.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
-      <select class="in" id="scf-cat"><option value="">Tutte le categorie</option>${scCatNomi().map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-      ${filtri ? '<button class="link" data-a="sc-filtri-via">Togli i filtri</button>' : ''}
-    </div>
-    <div class="card sc-sum"><div><small>${xs.length} scontrin${xs.length === 1 ? 'o' : 'i'}</small><b>${eur2(totU)}</b><small>uscita di cassa</small></div>
+  const mf = scMeseF(f);
+  const lblSc = mf ? labelMese(mf) : f.dal || f.al ? `${f.dal ? dataCorta(f.dal) : '…'} – ${f.al ? dataCorta(f.al) : '…'}` : 'Tutto lo storico';
+  let h = fascia(rigaNav('data-a="sc-mese" data-k="-1"', `<button class="mese-lbl" data-a="sc-periodo">${lblSc}</button>`, 'data-a="sc-mese" data-k="1"'),
+    `<div class="chips sc-sel"><select class="chip ${f.pv ? 'on' : ''}" id="scf-pv"><option value="">Tutti i punti vendita</option>${scPvs().map(p => `<option ${f.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select><select class="chip ${f.cat ? 'on' : ''}" id="scf-cat"><option value="">Tutte le categorie</option>${scCatNomi().map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`) +
+    `<div class="card sc-sum"><div><small>${xs.length} scontrin${xs.length === 1 ? 'o' : 'i'}</small><b>${eur2(totU)}</b><small>uscita di cassa</small></div>
       <div><small>Spesa (somma articoli)</small><b class="sm">${eur2(totS)}</b>${f.cat ? `<small>di cui ${esc(f.cat)}: <b>${eur2(totCat)}</b></small>` : ''}</div></div>
     <button class="btn-sec full" data-a="sc-export" ${nRighe ? '' : 'disabled'}>⬇️ Esporta in Excel (${nRighe} righ${nRighe === 1 ? 'a' : 'e'})</button>`;
   if (!S.pronto.scontrini) return h + '<div class="card empty">Caricamento…</div>';
@@ -2623,8 +2634,7 @@ function viewImpSc() {
   const uso = {}; S.scontrini.forEach(s => (s.righe || []).forEach(r => uso[r.cat] = (uso[r.cat] || 0) + 1));
   const usoPv = {}; S.scontrini.forEach(s => usoPv[s.pv] = (usoPv[s.pv] || 0) + 1);
   const nSt = S.scontrini.filter(s => s.fonte === 'storico').length;
-  return header('Impostazioni', 'Punti vendita, categorie e storico.', '') +
-    `<div class="sez"><h2>Punti vendita</h2><button class="link" data-a="scp-nuovo">+ Nuovo</button></div>
+  return `<div class="sez"><h2>Punti vendita</h2><button class="link" data-a="scp-nuovo">+ Nuovo</button></div>
     <div class="card list">${scPvs().map(p => `<div class="row"><span class="ic sm" style="background:${tint('#0EA5E9', .13)}">${p === 'Contadino privato' ? '🧺' : '🏪'}</span><span class="row-main"><b>${esc(p)}</b><small>${usoPv[p] ? usoPv[p] + ' scontrin' + (usoPv[p] === 1 ? 'o' : 'i') : 'Nessuno scontrino'}</small></span><button class="btn-mini ico" data-a="scp-ren" data-v="${esc(p)}" aria-label="Rinomina">✏️</button><button class="btn-mini ico" data-a="scp-del" data-v="${esc(p)}" aria-label="Elimina">🗑️</button></div>`).join('')}</div>
     <p class="note small">Il punto vendita è insegna + città (es. “Spazio Conad Cesena”): dalla foto lo riconosco dall’intestazione dello scontrino.</p>
     <div class="sez"><h2>Categorie</h2><button class="link" data-a="scc-nuova">+ Nuova</button></div>
@@ -2715,6 +2725,9 @@ document.addEventListener('click', e => {
     case 'sc-del-s': if (b) { b.sconti.splice(+d.i, 1); render(); } break;
     case 'sc-usa-alt': if (b) { const r = b.righe[+d.i]; if (r) { r.letto = r.letto ?? r.imp; r.imp = +d.v; r.proposta = `letto ${impTxt(r.letto)}, corretto a mano`; render(); } } break;
     case 'sc-diff-sconto': if (b) { b.sconti.push({ desc: 'Sconto (da descrivere)', imp: r2(+d.v), dubbio: true }); render(); } break;
+    case 'sc-mese': { const m = scMeseF(S.scF); scSetMese(m ? addMese(m, +d.k) : meseOggi()); render(); break; }
+    case 'sc-periodo': sheetScPeriodo(); break;
+    case 'sc-per': if (d.v === 'mese') scSetMese(meseOggi()); else if (d.v === 'tutto') S.scF = { ...S.scF, dal: '', al: '' }; else S.scF = { ...S.scF, dal: $('#scp-dal').value, al: $('#scp-al').value }; closeSheet(); render(); break;
     case 'sc-filtri-via': S.scF = { dal: '', al: '', pv: '', cat: '' }; render(); break;
     case 'sc-export': scEsporta(); break;
     case 'nc-macro': F.macro = d.v; document.querySelectorAll('#nc-macro .chip').forEach(x => x.classList.toggle('on', x === t)); break;
