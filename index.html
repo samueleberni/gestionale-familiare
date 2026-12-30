@@ -234,6 +234,23 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .nav{padding:5px}.nav button{font-size:10px;padding:7px 0;letter-spacing:-.01em}.nav svg{width:22px;height:22px}
 .row.todo .row-main small{order:-1}
 .btn-cal{width:38px;height:38px;border-radius:50%;background:#EEE9FF;color:var(--pri);font-size:24px;line-height:1;flex:none}
+.btn-cal.off{background:#FDECEC;color:#E5484D;font-size:19px;font-weight:800}
+.row.todo.inc{box-shadow:inset 0 0 0 2px #E5484D;border-radius:12px;background:#FFF7F7}
+.tv{display:flex;gap:8px;margin:0 0 12px}
+.tv .in{flex:1;margin:0}
+.tv-add{width:46px;border-radius:12px;background:var(--pri);color:#fff;font-size:26px;line-height:1;flex:none;border:0}
+.manca{outline:2px solid #E5484D;outline-offset:3px;border-radius:12px}
+.sg-row{display:flex;gap:6px;overflow-x:auto;margin:8px -16px 0;padding:2px 16px 4px;scrollbar-width:none}
+.sg-row::-webkit-scrollbar{display:none}
+.sg-chip{flex:none;display:flex;align-items:center;gap:6px;background:#fff;border:0;border-radius:999px;padding:5px 12px 5px 5px;font:inherit;font-size:13.5px;font-weight:550;box-shadow:var(--sh);white-space:nowrap}
+.sg-chip span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ct);font-size:13px}
+.catgrid.stretta{display:flex;flex-wrap:wrap;gap:6px}
+.catgrid.stretta .cg{padding:4px 10px 4px 4px;font-size:13px;border-radius:999px}
+.catgrid.stretta .cg span{width:24px;height:24px;font-size:13px}
+.in.ta.bassa{min-height:56px;height:56px}
+.sheet:has(.catgrid.stretta) .fl{margin:9px 2px 5px}
+.sheet:has(.catgrid.stretta) .in{min-height:44px;padding-top:10px;padding-bottom:10px}
+.sheet:has(.catgrid.stretta) select.in{text-overflow:ellipsis;padding-right:30px}
 .in.ta{min-height:90px;resize:vertical;font:inherit;font-size:16px}
 .mt{margin-top:14px}
 .sh-actions .btn-sec{box-shadow:none;background:#EEE9FF}
@@ -478,6 +495,14 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .fascia select option{color:var(--ink);background:#fff}
 /* v2.02: niente "elastico" quando si trascina oltre l'inizio/fine: barra e fascia restano ferme, scorre solo il contenuto; la Home non scorre */
 html,body{overscroll-behavior:none}
+.sl-giorno{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border:0;border-radius:14px;background:#FFF1EC;color:inherit;font:inherit;cursor:pointer}
+.sl-giorno>span:first-child{font-size:22px}
+.sl-giorno>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.sl-giorno small{color:var(--muted);font-size:12.5px;margin-top:2px}
+.sl-hint{margin:10px 2px 14px;font-size:13px}
+.sl-g-d{margin:0 0 12px;font-weight:700;font-size:16px}
+.sl-norm span:not(.bn){flex:1;color:var(--muted);font-size:14px;padding-left:4px}
+.sl-solo{font-style:normal;font-size:11px;font-weight:700;color:#C2410C;background:#FFEDD5;border-radius:6px;padding:1px 6px;margin-left:4px}
 html.fermo,html.fermo body{height:100%;overflow:hidden;touch-action:manipulation}
 html.fermo .page.home{height:100%;box-sizing:border-box;overflow:hidden}
 </style>
@@ -489,9 +514,9 @@ html.fermo .page.home{height:100%;box-sizing:border-box;overflow:hidden}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v2.02';
+const VERSIONE = 'v2.10';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -787,6 +812,7 @@ function render() {
   document.documentElement.style.setProperty('--pri', a ? AREE[a].colore : '#7B5CFF');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', S.view === 'home' ? '#F3F2FA' : a ? AREE[a].colore : '#7B5CFF');
   $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
+  if (S.tvFocus && $('#tv-in')) { const i = $('#tv-in'); i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); }
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
 }
@@ -988,6 +1014,8 @@ function closeSheet(subito) {
   const fine = () => { w.hidden = true; w.innerHTML = ''; bloccaSfondo(false); };
   subito ? fine() : setTimeout(fine, 220);
 }
+/* Il fuoco va dato subito, dentro il tocco: così su iPhone la tastiera si apre da sola. */
+function tastiera(sel = '#e-tit') { const i = $(sel); if (!i) return; try { i.focus({ preventScroll: true }); } catch { i.focus(); } }
 const shHead = t => `<div class="sh-h"><h3>${t}</h3><button class="x" data-a="chiudi" aria-label="Chiudi">✕</button></div>`;
 const segTipo = () => `<div class="seg seg-sm" id="f-tipo">${['uscita', 'entrata'].map(t => `<button class="${F.tipo === t ? 'on' : ''}" data-a="f-tipo" data-v="${t}">${t === 'uscita' ? 'Uscita' : 'Entrata'}</button>`).join('')}</div>`;
 const gridCats = () => S.cats.filter(c => c.tipo === F.tipo && (c.attiva !== false || c.id === F.catId)).map(c => `<button class="cg ${F.catId === c.id ? 'on' : ''}" style="--cc:${c.colore};--ct:${tint(c.colore, .14)}" data-a="f-cat" data-id="${c.id}"><span>${c.icona}</span>${esc(c.nome)}</button>`).join('') || '<div class="empty small">Nessuna categoria attiva.</div>';
@@ -1221,8 +1249,12 @@ const lunedi = s => addG(s, -((dow(s) + 6) % 7));
 const toMin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const hhmm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
 const durLbl = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h e ${r} min` : `${h} h`) : `${r} min`; };
-const svOf = s => (S.calSet.sveglia || DEF_SV)[dow(s)] || '';
-const luOf = s => (S.calSet.luna || DEF_LU)[dow(s)] || '';
+const svBase = s => (S.calSet.sveglia || DEF_SV)[dow(s)] || '';
+const luBase = s => (S.calSet.luna || DEF_LU)[dow(s)] || '';
+const slGiorno = s => (S.calSet.slGiorno || {})[s] || null;
+const svOf = s => { const g = slGiorno(s); return g && g.sv != null ? g.sv : svBase(s); };
+const luOf = s => { const g = slGiorno(s); return g && g.lu != null ? g.lu : luBase(s); };
+const dataLbl = s => `${GIORNI_LUNGHI[dow(s)]} ${+s.slice(8)} ${MESI[+s.slice(5, 7) - 1].toLowerCase()}`;
 const nomeUtente = id => { const u = S.utenti.find(x => x.id === id); return u ? (u.nome || u.email) : '—'; };
 const famiglia = () => S.utenti.filter(u => u.stato === 'abilitato').sort((a, b) => (a.nome || a.email).localeCompare(b.nome || b.email));
 const isSerie = ev => ev.freq && ev.freq !== 'nessuna';
@@ -1307,8 +1339,8 @@ function rigaEvt(o, now) {
 function rigaPunto(it, s, now) {
   const sv = it.k === 'sv', f = (S.calSet[sv ? 'svegliaFatta' : 'lunaFatta'] || []).includes(s), ora = hhmm(it.ini);
   return `<div class="tlp ${f ? 'fatto' : ''}"><span class="tt"><span>${ora}</span></span>
-    <span class="ln"><button class="dot-p" style="background:${sv ? SV_COL : LU_COL}" data-a="apri-sl">${sv ? '⏰' : '🌙'}</button></span>
-    <button class="tx" data-a="apri-sl"><small>${ora}</small><b>${sv ? 'Ora di alzarsi' : 'Buonanotte'}</b></button>
+    <span class="ln"><button class="dot-p" style="background:${sv ? SV_COL : LU_COL}" data-a="apri-sl" data-d="${s}">${sv ? '⏰' : '🌙'}</button></span>
+    <button class="tx" data-a="apri-sl" data-d="${s}"><small>${ora}${(slGiorno(s) || {})[sv ? 'sv' : 'lu'] ? ' <i class="sl-solo">solo questo giorno</i>' : ''}</small><b>${sv ? 'Ora di alzarsi' : 'Buonanotte'}</b></button>
     <button class="chk ${f ? 'on' : ''}" data-a="sl-fatto" data-k="${sv ? 'svegliaFatta' : 'lunaFatta'}" data-d="${s}" aria-label="Segna come fatto">${f ? '✓' : ''}</button></div>`;
 }
 function vistaSettimana(g) {
@@ -1328,8 +1360,8 @@ function vistaSettimana(g) {
   for (const x of dati) {
     let c = '';
     if (x.sv != null && x.lu != null) c += `<i class="wline" style="top:${y(x.sv)}px;height:${y(x.lu) - y(x.sv)}px"></i>`;
-    if (x.sv != null) c += `<button class="wpt" style="top:${y(x.sv) - 13}px;background:${SV_COL}" data-a="apri-sl">⏰</button>`;
-    if (x.lu != null) c += `<button class="wpt" style="top:${y(x.lu) - 13}px;background:${LU_COL}" data-a="apri-sl">🌙</button>`;
+    if (x.sv != null) c += `<button class="wpt" style="top:${y(x.sv) - 13}px;background:${SV_COL}" data-a="apri-sl" data-d="${x.s}">⏰</button>`;
+    if (x.lu != null) c += `<button class="wpt" style="top:${y(x.lu) - 13}px;background:${LU_COL}" data-a="apri-sl" data-d="${x.s}">🌙</button>`;
     let cl = [], clEnd = -1;
     const flush = () => { const n = Math.max(...cl.map(o => o.lane)) + 1; cl.forEach(o => o.n = n); cl = []; };
     const lanes = [];
@@ -1374,16 +1406,15 @@ function sheetEvt(id, occ) {
   openSheet(`${shHead(ev ? 'Modifica attività' : 'Nuova attività')}
     <label class="fl" for="e-tit">Titolo</label><input id="e-tit" class="in" placeholder="Es. Lavoro, Messa, Palestra…" maxlength="60" value="${esc(ev?.titolo || '')}" autocomplete="off">
     <div id="e-sugg">${ev ? '' : htmlSugg('')}</div>
-    <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· scelta in automatico dal titolo'}</small></label><div class="catgrid" id="e-cats">${gridCal()}</div>
+    <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· in automatico dal titolo'}</small></label><div class="catgrid stretta" id="e-cats">${gridCal()}</div>
     <label class="fl">Per chi</label><div class="chips wrap" id="e-chi">${chiChips()}</div>
-    <label class="fl" for="e-data">Giorno</label><input id="e-data" class="in" type="date" value="${d0}">
+    <div class="two"><div><label class="fl" for="e-data">Giorno</label><input id="e-data" class="in" type="date" value="${d0}"></div><div><label class="fl" for="e-freq">Ripeti</label><select id="e-freq" class="in">${FREQ.map(([v, l]) => `<option value="${v}" ${F.freq === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
     <div class="two"><div><label class="fl" for="e-ini">Dalle</label><input id="e-ini" class="in" type="time" value="${ev?.inizio || ini}"></div><div><label class="fl" for="e-fin">Alle</label><input id="e-fin" class="in" type="time" value="${ev?.fine || fin}"></div></div>
-    <label class="fl" for="e-freq">Ripeti</label><select id="e-freq" class="in">${FREQ.map(([v, l]) => `<option value="${v}" ${F.freq === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <div id="e-rip">${ripHtml()}</div>
-    <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
+    <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta bassa" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
     ${ev ? `<button class="btn-sec full mt" data-a="rimanda">↩︎ Rimanda alla to do list${F.serie ? ' (solo ' + labelData(d0) + ')' : ''}</button>` : ''}
-    <div class="sh-actions">${ev ? '<button class="btn-del" data-a="del-evt">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-evt">Salva</button></div>`);
-  if (!ev) setTimeout(() => $('#e-tit')?.focus(), 260);
+    <div class="sh-actions sticky">${ev ? '<button class="btn-del" data-a="del-evt">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-evt">Salva</button></div>`);
+  if (!ev) tastiera();
 }
 function leggiEvt() {
   leggiRip();
@@ -1468,15 +1499,39 @@ function toggleSl(k, d) {
   S.calSet = { ...S.calSet, [k]: on ? S.calSet[k].filter(s => s !== d) : [...(S.calSet[k] || []), d] }; render();
   scrivi(setDoc(doc(db, 'impostazioni', 'calendario'), { [k]: on ? arrayRemove(d) : arrayUnion(d) }, { merge: true }));
 }
-function sheetSl() {
+function sheetSl(d) {
   F = { kind: 'sl' };
   const sv = S.calSet.sveglia || DEF_SV, lu = S.calSet.luna || DEF_LU;
   openSheet(`${shHead('Sveglia e buonanotte')}
-    
+    ${d ? `<button class="sl-giorno" data-a="apri-sl-g" data-d="${d}"><span>📅</span><span><b>Cambia orario solo in questo giorno</b><small>${dataLbl(d)}${slGiorno(d) ? ' · già cambiato' : ''}</small></span><span class="chev-r">›</span></button>
+    <div class="sez"><h2>Orari di tutte le settimane</h2></div>` : ''}
     <div class="card list"><div class="brow slh"><span class="bn"></span><span>⏰ Sveglia</span><span>🌙 Buonanotte</span></div>
     ${GSET.map(w => `<div class="brow"><span class="bn">${GIORNI_LUNGHI[w]}</span><input class="in tm" type="time" data-sv="${w}" value="${sv[w] || ''}"><input class="in tm" type="time" data-lu="${w}" value="${lu[w] || ''}"></div>`).join('')}</div>
     <button class="btn-sec full" data-a="sl-copia">Copia gli orari del lunedì su tutti i feriali</button>
     <div class="sh-actions"><button class="btn-pri" data-a="salva-sl">Salva</button></div>`);
+}
+function sheetSlG(d) {
+  F = { kind: 'slg', d };
+  const g = slGiorno(d);
+  openSheet(`${shHead('Solo in questo giorno')}
+    <p class="sl-g-d">${dataLbl(d)}</p>
+    <div class="card list"><div class="brow slh"><span class="bn"></span><span>⏰ Sveglia</span><span>🌙 Buonanotte</span></div>
+    <div class="brow"><span class="bn">Questo giorno</span><input class="in tm" type="time" id="slg-sv" value="${svOf(d)}"><input class="in tm" type="time" id="slg-lu" value="${luOf(d)}"></div>
+    <div class="brow sl-norm"><span class="bn">Di solito</span><span>${svBase(d) || '—'}</span><span>${luBase(d) || '—'}</span></div></div>
+    <p class="muted small sl-hint">Gli altri ${GIORNI_LUNGHI[dow(d)].toLowerCase()} restano con l'orario di sempre.</p>
+    ${g ? `<button class="btn-sec full" data-a="slg-reset" data-d="${d}">Torna all'orario di sempre</button>` : ''}
+    <div class="sh-actions"><button class="btn-pri" data-a="salva-slg" data-d="${d}">Salva solo per questo giorno</button></div>`);
+}
+function salvaSlG(d, reset) {
+  const sv = reset ? '' : $('#slg-sv').value, lu = reset ? '' : $('#slg-lu').value;
+  const m = { ...(S.calSet.slGiorno || {}) }, val = {};
+  if (sv && sv !== svBase(d)) val.sv = sv;
+  if (lu && lu !== luBase(d)) val.lu = lu;
+  const vuoto = !Object.keys(val).length;
+  if (vuoto) delete m[d]; else m[d] = val;
+  S.calSet = { ...S.calSet, slGiorno: m };
+  scrivi(setDoc(doc(db, 'impostazioni', 'calendario'), { slGiorno: { [d]: vuoto ? deleteField() : val } }, { merge: true }));
+  closeSheet(); render(); toast(vuoto ? 'Orario di sempre ripristinato' : 'Orario cambiato solo per questo giorno');
 }
 function salvaSl() {
   const sv = [...DEF_SV], lu = [...DEF_LU];
@@ -1490,13 +1545,26 @@ setInterval(() => { if (S.view === 'calendario' && $('#sheet').hidden && documen
 /* ---------- to do list ---------- */
 const DURATE = [15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480];
 const isTodo = ev => !ev.data;
+const todoInc = ev => !ev.catId || !ev.durata;
+function addVeloce() {
+  const i = $('#tv-in'), t = (i?.value || '').trim(); if (!t) return;
+  const ref = doc(collection(db, 'eventi'));
+  scrivi(setDoc(ref, { titolo: t.slice(0, 60), catId: null, perChi: 'tutti', durata: null, note: '', data: null, inizio: null, fine: null, freq: 'nessuna', giorni: [], fineTipo: 'mai', finoAl: null, volte: null, eccezioni: [], fatti: [], creato: Date.now() }));
+  S.tvTesto = ''; S.tvFocus = true; i.value = ''; render();
+}
+function segnaMancanti() {
+  $('#e-dur')?.classList.toggle('manca', !$('#e-dur').value);
+  $('#e-cats')?.classList.toggle('manca', !F.catId);
+}
 function viewTodo() {
   const xs = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).sort((a, b) => (a.creato || 0) - (b.creato || 0));
   let h = chipsChi() ? fascia(chipsChi()) : '';
-  if (!xs.length) return h + `<div class="card empty">Niente da fare in sospeso.<br>Tocca + per appuntare qualcosa.</div>`;
+  h += `<div class="tv"><input id="tv-in" class="in" placeholder="Appunta al volo…" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(S.tvTesto || '')}"><button class="tv-add" data-a="tv-add" aria-label="Aggiungi">+</button></div>`;
+  if (!xs.length) return h + `<div class="card empty">Niente da fare in sospeso.</div>`;
   return h + `<div class="card list">${xs.map(ev => {
-    const c = calCat(ev.catId);
-    return `<div class="row todo"><span class="ic" style="background:${tint(c.colore, .16)}">${c.icona}</span><button class="row-main" data-a="edit-todo" data-id="${ev.id}"><small>${durLbl(ev.durata || 60)}${ev.perChi && ev.perChi !== 'tutti' ? ' · ' + esc(nomeUtente(ev.perChi)) : ''}${ev.note ? ' · 📝' : ''}</small><b>${esc(ev.titolo)}</b></button><button class="btn-cal" data-a="pianifica" data-id="${ev.id}" aria-label="Metti in calendario">+</button></div>`;
+    const inc = todoInc(ev), c = calCat(ev.catId);
+    const sub = [ev.durata ? durLbl(ev.durata) : '', ev.perChi && ev.perChi !== 'tutti' ? esc(nomeUtente(ev.perChi)) : '', ev.note ? '📝' : ''].filter(Boolean).join(' · ');
+    return `<div class="row todo ${inc ? 'inc' : ''}"><span class="ic" style="background:${ev.catId ? tint(c.colore, .16) : '#F1F0F5'}">${ev.catId ? c.icona : '✏️'}</span><button class="row-main" data-a="edit-todo" data-id="${ev.id}">${sub ? `<small>${sub}</small>` : ''}<b>${esc(ev.titolo)}</b></button><button class="btn-cal ${inc ? 'off' : ''}" data-a="pianifica" data-id="${ev.id}" aria-label="Metti in calendario">${inc ? '!' : '+'}</button></div>`;
   }).join('')}</div>`;
 }
 function suggerimenti(q) {
@@ -1513,26 +1581,28 @@ const durEv = ev => ev.durata || (ev.inizio && ev.fine ? toMin(ev.fine) - toMin(
 function htmlSugg(q) {
   const xs = suggerimenti(q);
   if (!xs.length) return '';
-  return `<label class="fl">Suggerimenti</label><div class="card list">${xs.map(ev => { const c = calCat(ev.catId); return `<button class="row" data-a="sugg" data-id="${ev.id}"><span class="ic sm" style="background:${tint(c.colore, .16)}">${c.icona}</span><span class="row-main"><small>${ev.inizio && ev.data ? `${ev.inizio}–${ev.fine} (${durLbl(durEv(ev))})` : durLbl(durEv(ev))}</small><b>${esc(ev.titolo)}</b></span></button>`; }).join('')}</div>`;
+  return `<div class="sg-row">${xs.map(ev => { const c = calCat(ev.catId); return `<button class="sg-chip" data-a="sugg" data-id="${ev.id}" style="--ct:${tint(c.colore, .16)}"><span>${c.icona}</span>${esc(ev.titolo)}</button>`; }).join('')}</div>`;
 }
 function sheetTodo(id) {
   const ev = id ? S.eventi.find(x => x.id === id) : null;
   if (id && !ev) return;
-  F = { kind: 'todo', id: ev?.id || null, catId: ev?.catId || 'altro', catManuale: !!ev, perChi: ev?.perChi || 'tutti' };
-  const dur = ev?.durata || 60;
+  F = { kind: 'todo', id: ev?.id || null, catId: ev ? ev.catId || null : 'altro', catManuale: !!ev, perChi: ev?.perChi || 'tutti' };
+  const dur = ev ? ev.durata || 0 : 60;
   openSheet(`${shHead(ev ? 'Modifica da fare' : 'Nuova cosa da fare')}
     <label class="fl" for="e-tit">Titolo</label><input id="e-tit" class="in" placeholder="Es. Presepe vivente, Pulizie…" maxlength="60" value="${esc(ev?.titolo || '')}" autocomplete="off">
     <div id="e-sugg">${ev ? '' : htmlSugg('')}</div>
-    <label class="fl" for="e-dur">Durata</label><select id="e-dur" class="in">${DURATE.map(m => `<option value="${m}" ${m === dur ? 'selected' : ''}>${durLbl(m)}</option>`).join('')}${DURATE.includes(dur) ? '' : `<option value="${dur}" selected>${durLbl(dur)}</option>`}</select>
-    <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· scelta in automatico dal titolo'}</small></label><div class="catgrid" id="e-cats">${gridCal()}</div>
-    <label class="fl">Per chi</label><div class="chips wrap" id="e-chi">${chiChips()}</div>
-    <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
-    <div class="sh-actions">${ev ? '<button class="btn-del" data-a="del-todo">Elimina</button>' : ''}<button class="btn-sec" data-a="salva-todo" data-v="cal">📅 In calendario</button><button class="btn-pri" data-a="salva-todo">Salva</button></div>`);
-  if (!ev) setTimeout(() => $('#e-tit')?.focus(), 260);
+    <div class="two"><div><label class="fl" for="e-dur">Durata</label><select id="e-dur" class="in">${dur ? '' : '<option value="" selected>—</option>'}${DURATE.map(m => `<option value="${m}" ${m === dur ? 'selected' : ''}>${durLbl(m)}</option>`).join('')}${!dur || DURATE.includes(dur) ? '' : `<option value="${dur}" selected>${durLbl(dur)}</option>`}</select></div>
+    <div><label class="fl">Per chi</label><div class="chips wrap" id="e-chi">${chiChips()}</div></div></div>
+    <label class="fl">Categoria <small class="muted" id="e-auto">${ev ? '' : '· in automatico dal titolo'}</small></label><div class="catgrid stretta" id="e-cats">${gridCal()}</div>
+    <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta bassa" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
+    <div class="sh-actions sticky">${ev ? '<button class="btn-del" data-a="del-todo">Elimina</button>' : ''}<button class="btn-sec" data-a="salva-todo" data-v="cal">📅 In calendario</button><button class="btn-pri" data-a="salva-todo">Salva</button></div>`);
+  if (!ev) tastiera();
+  else if (todoInc(ev)) segnaMancanti();
 }
 async function salvaTodo(poiCal) {
-  const rec = { titolo: $('#e-tit').value.trim(), catId: F.catId, perChi: F.perChi, durata: +$('#e-dur').value || 60, note: $('#e-note').value.trim() };
+  const rec = { titolo: $('#e-tit').value.trim(), catId: F.catId || null, perChi: F.perChi, durata: +$('#e-dur').value || null, note: $('#e-note').value.trim() };
   if (!rec.titolo) return toast('Scrivi cosa c’è da fare');
+  if (poiCal && todoInc(rec)) { segnaMancanti(); return toast('Completa i campi in rosso'); }
   let id = F.id;
   if (id) scrivi(updateDoc(doc(db, 'eventi', id), rec));
   else {
@@ -1545,6 +1615,7 @@ async function salvaTodo(poiCal) {
 /* Metti in calendario: si apre la scheda attività con titolo, categoria, per chi e durata già compilati. */
 function pianifica(id, evLocale) {
   const ev = evLocale || S.eventi.find(x => x.id === id); if (!ev) return;
+  if (todoInc(ev)) { sheetTodo(id); return toast('Completa i campi in rosso'); }
   const d0 = S.calGiorno < oggi() ? oggi() : S.calGiorno, dur = ev.durata || 60;
   let n = 540; if (d0 === oggi()) n = Math.min(Math.ceil((nowMin() + 1) / 60) * 60, 1439 - dur);
   F = { kind: 'evt', id: null, todoId: id, occ: d0, serie: false, catId: ev.catId || 'altro', catManuale: true, perChi: ev.perChi || 'tutti', freq: 'nessuna', giorni: new Set([dow(d0)]), fineTipo: 'mai', finoAl: '', volte: '' };
@@ -3241,6 +3312,9 @@ document.addEventListener('input', e => {
   if (v && v.chi !== F.chi) { F.chi = v.chi; $('#dp-chi').innerHTML = dpSegChi(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
+document.addEventListener('input', e => { if (e.target.id === 'tv-in') { S.tvTesto = e.target.value; S.tvFocus = true; } });
+document.addEventListener('change', e => { if (e.target.id === 'e-dur') e.target.classList.toggle('manca', !e.target.value); });
+document.addEventListener('focusout', e => { if (e.target.id === 'tv-in') setTimeout(() => { if (document.activeElement?.id !== 'tv-in') S.tvFocus = false; }, 0); });
 document.addEventListener('focusin', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
 document.addEventListener('click', e => { if (F?.kind === 'dp' && !e.composedPath().some(n => n.classList?.contains('dp-nomebox'))) dpSugg(false); });
 
@@ -3374,15 +3448,19 @@ document.addEventListener('click', e => {
     case 'salva-evt': salvaEvt(); break;
     case 'del-evt': eliminaEvt(); break;
     case 'scope': applicaScelta(d.az, d.v); break;
-    case 'e-cat': F.catId = d.id; F.catManuale = true; $('#e-auto').textContent = ''; $('#e-cats').innerHTML = gridCal(); break;
+    case 'e-cat': F.catId = d.id; F.catManuale = true; $('#e-auto').textContent = ''; $('#e-cats').innerHTML = gridCal(); $('#e-cats').classList.remove('manca'); break;
     case 'e-chi': F.perChi = d.v; $('#e-chi').innerHTML = chiChips(); break;
     case 'e-g': { const w = +d.v; F.giorni.has(w) ? F.giorni.delete(w) : F.giorni.add(w); t.classList.toggle('on', F.giorni.has(w)); break; }
-    case 'apri-sl': sheetSl(); break;
+    case 'apri-sl': sheetSl(d.d); break;
+    case 'apri-sl-g': sheetSlG(d.d); break;
+    case 'salva-slg': salvaSlG(d.d); break;
+    case 'slg-reset': salvaSlG(d.d, true); break;
     case 'nuovo-todo': sheetTodo(null); break;
     case 'edit-todo': sheetTodo(d.id); break;
     case 'salva-todo': salvaTodo(d.v === 'cal'); break;
     case 'del-todo': if (confirm('Eliminare questa voce?')) { scrivi(deleteDoc(doc(db, 'eventi', F.id))); closeSheet(); toast('Voce eliminata'); } break;
     case 'pianifica': pianifica(d.id); break;
+    case 'tv-add': addVeloce(); break;
     case 'rimanda': rimanda(); break;
     case 'sugg': {
       const ev = S.eventi.find(x => x.id === d.id); if (!ev) break;
@@ -3420,6 +3498,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeSheet();
   else if (e.key === 'Enter' && e.target.id === 'p-nome' && F.nuovo) { e.preventDefault(); $('#p-qta').focus(); }
+  else if (e.key === 'Enter' && e.target.id === 'tv-in') { e.preventDefault(); addVeloce(); }
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
