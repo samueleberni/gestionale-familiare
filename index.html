@@ -295,19 +295,21 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
-/* v1.71: home compatta, tutto in una schermata */
-.page.home{padding-top:calc(env(safe-area-inset-top) + 12px)}
+/* v1.72: home a tutta altezza, senza scorrere */
+.page.home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
 .home-h{margin:2px 2px 14px}.home-h img{width:46px;height:46px;border-radius:13px}.home-h h1{font-size:23px}
-.tiles{grid-template-columns:1fr!important;gap:10px;margin-bottom:12px}
-.tile{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:14px 16px;border-radius:20px}
-.tile:after{right:-30px;top:-50px;width:110px;height:110px}
-.tile-ic{width:48px;height:48px;border-radius:15px;font-size:24px;margin:0;flex:none}
+.tiles{flex:1;grid-template-columns:1fr!important;grid-auto-rows:1fr;gap:12px;margin-bottom:12px}
+.tile{flex-direction:row;align-items:center;gap:16px;min-height:0;padding:16px 20px;border-radius:24px}
+.tile:after{right:-30px;top:-50px;width:130px;height:130px}
+.tile-ic{width:60px;height:60px;border-radius:18px;font-size:30px;margin:0;flex:none;color:#fff}
+.tile-ic svg{width:32px;height:32px}
 .tile-t{display:flex;flex-direction:column;min-width:0;flex:1}
-.tile b{font-size:17px}.tile-t small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:20px;white-space:nowrap}
+@media(max-width:380px){.tile b{font-size:18px}.tile{gap:14px;padding:16px}}
 .tile-k{margin:0;padding:0;align-items:flex-end;text-align:right;flex:none;position:relative}
-.tile-k strong{font-size:17px}.tile-k i{font-size:11.5px}
+.tile-k strong{font-size:22px}.tile-k i{font-size:13px;color:#9A97AE;font-weight:550}
 .home-imp .row{min-height:0;padding:9px 14px}.home-imp b{font-size:14.5px}
-.home .ver{margin-top:10px}
+.home .ver{margin:8px 0 0}
 
 /* v1.70: + nel menu, reparti chiudibili, calendario con parte alta fissa */
 .nav-piu{flex:none!important;width:54px;height:54px;align-self:center;margin-left:4px;border-radius:50%!important;background:var(--ac,#7B5CFF)!important;color:#fff!important;display:grid!important;place-items:center;padding:0!important;box-shadow:0 6px 16px color-mix(in srgb,var(--ac,#7B5CFF) 45%,transparent)}
@@ -391,7 +393,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.71';
+const VERSIONE = 'v1.72';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -688,7 +690,7 @@ function render() {
 const AREE = {
   spese: { nome: 'Gestione spese', ic: '💶', colore: '#7B5CFF', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
   tempo: { nome: 'Calendario', ic: '🗓️', colore: '#E5484D', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
-  spesa: { nome: 'Lista della spesa', ic: '🛒', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
+  spesa: { nome: 'Lista della spesa', ic: '🛒', icTile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
   scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
@@ -845,20 +847,20 @@ function viewGenerali() {
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
   return h;
 }
-const tile = (v, a, nome, riga, big) => `<button class="tile" data-a="area" data-v="${v}" style="--tc:${AREE[a].colore}"><span class="tile-ic">${AREE[a].ic}</span><span class="tile-t"><b>${nome}</b><small>${riga}</small></span><span class="tile-k">${big}</span></button>`;
+const tile = (v, a, nome, big) => `<button class="tile" data-a="area" data-v="${v}" style="--tc:${AREE[a].colore}"><span class="tile-ic">${AREE[a].icTile || AREE[a].ic}</span><span class="tile-t"><b>${nome}</b></span><span class="tile-k">${big}</span></button>`;
 function viewHome(k) {
   const nome = S.profilo.nome ? esc(S.profilo.nome.split(' ')[0]) : '';
-  const t = oggi(), oggiEv = eventiDel(t).length, nTodo = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).length;
+  const t = oggi(), oggiEv = eventiDel(t).length;
   const nAtt = S.profilo.ruolo === 'admin' ? S.utenti.filter(u => u.stato === 'in_attesa').length : 0;
   const nSpesa = S.prodotti.filter(p => !p.fatto && S.liste.some(l => l.id === p.listaId)).length;
   const scM = S.scontrini.filter(s => (s.data || '').startsWith(meseOggi())), scMese = { n: scM.length, u: scM.reduce((a, s) => a + scUscita(s), 0) };
   const [y, m, g] = t.split('-').map(Number);
   return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
     <div class="tiles">
-      ${tile('budget', 'spese', 'Gestione spese', S.pronto.movs ? `Speso a ${MESI_MIN[+S.mese.slice(5) - 1]}${k.budU ? ' · budget ' + fmt0(k.budU) : ''}` : 'Caricamento…', S.pronto.movs ? `<strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}</strong>` : '')}
-      ${tile('calendario', 'tempo', 'Calendario', `Oggi · ${nTodo} da fare senza data`, `<strong>${oggiEv}</strong><i>attività</i>`)}
-      ${tile('spesa', 'spesa', 'Lista della spesa', `Da prendere · ${S.liste.length} ${S.liste.length === 1 ? 'lista' : 'liste'}`, `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
-      ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `Uscite a ${MESI_MIN[+meseOggi().slice(5) - 1]} · ${scMese.n} ${scMese.n === 1 ? 'scontrino' : 'scontrini'}` : 'Caricamento…', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong>` : '')}
+      ${tile('budget', 'spese', 'Gestione spese', S.pronto.movs ? `<strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}</strong><i>a ${MESI_MIN[+S.mese.slice(5) - 1].slice(0, 3)}</i>` : '')}
+      ${tile('calendario', 'tempo', 'Calendario', `<strong>${oggiEv}</strong><i>attività oggi</i>`)}
+      ${tile('spesa', 'spesa', 'Lista della spesa', `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
+      ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong><i>a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>` : '')}
     </div>
     <div class="card list home-imp"><button class="row" data-a="area" data-v="generali"><span class="ic sm" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
