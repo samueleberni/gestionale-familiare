@@ -437,6 +437,15 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .att-arch-t{display:flex;justify-content:space-between;width:100%;margin-top:18px;padding:11px 14px;border-radius:14px;background:#fff;box-shadow:var(--sh);font-weight:650;color:var(--muted)}
 .tiles.t5{gap:10px}.tiles.t5 .tile{padding:12px 18px}.tiles.t5 .tile-ic{width:50px;height:50px;font-size:26px;border-radius:15px}
 @media(max-height:700px){.tiles.t5 .tile{padding:9px 16px}.tiles.t5 .tile-ic{width:44px;height:44px;font-size:23px}.tiles.t5 .tile b{font-size:18px}.tiles.t5 .tile-k strong{font-size:19px}}
+.tiles.t6{gap:9px}.tiles.t6 .tile{padding:10px 18px}.tiles.t6 .tile-ic{width:46px;height:46px;font-size:24px;border-radius:14px}
+@media(max-height:700px){.tiles.t6{gap:7px}.tiles.t6 .tile{padding:7px 16px}.tiles.t6 .tile-ic{width:40px;height:40px;font-size:21px;border-radius:12px}.tiles.t6 .tile b{font-size:17px}.tiles.t6 .tile-k strong{font-size:17px}}
+/* doveri (v1.95) */
+.dov-sez h2{display:flex;align-items:center;gap:8px}.dov-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dov-sez .muted{font-size:13px;font-weight:600}
+.dov-t{padding:9px 14px 5px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#FAFAFD;border-top:1px solid var(--line)}
+.dov-t:first-child{border-top:0;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.dov-r{min-height:0;padding:11px 14px}.dov-r .row-main b{font-weight:550}
+.dov-vuoto{padding:10px 14px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
 .tile-k .att-tk{font-size:15px;max-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .file-row input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
@@ -450,7 +459,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.94';
+const VERSIONE = 'v1.95';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -535,7 +544,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {} };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {}, dov: { voci: null, pronto: false } };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
 const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi', 'attcfg'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
@@ -660,6 +669,7 @@ function startData() {
   unsub.scontrini = onSnapshot(collection(db, 'scontrini'), snap => { S.scontrini = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.pronto.scontrini = true; if (S.view !== 'scontrino') render(); }, errData);
   unsub.risparmi = onSnapshot(collection(db, 'risparmi'), snap => { S.risparmi = {}; snap.docs.forEach(d => { S.risparmi[d.id] = d.data().importo; }); if (S.view !== 'scontrino') render(); }, errData);
   attSub();
+  dovSub();
   unsub.scset = onSnapshot(doc(db, 'impostazioni', 'scontrini'), snap => { S.scSet = snap.exists() ? snap.data() : {}; if (S.view !== 'scontrino') render(); }, errData);
 }
 function subMovs() {
@@ -737,7 +747,7 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag };
+  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag, doveri: viewDoveri };
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
@@ -751,12 +761,13 @@ const AREE = {
   tempo: { nome: 'Calendario', ic: '🗓️', colore: '#E5484D', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
   spesa: { nome: 'Lista della spesa', ic: '🛍️', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
   scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } },
-  attivita: { nome: 'Attività', ic: '📒', colore: '#D97706', voci: [['att', 'Panoramica', ICON.pie], ['att-giorni', 'Giorni', ICON.cal], ['att-anag', 'Anagrafica', ICON.gear]] }
+  attivita: { nome: 'Attività', ic: '📒', colore: '#D97706', voci: [['att', 'Panoramica', ICON.pie], ['att-giorni', 'Giorni', ICON.cal], ['att-anag', 'Anagrafica', ICON.gear]] },
+  doveri: { nome: 'Doveri', ic: '🧹', colore: '#0D9488', voci: [['doveri', 'Elenco', ICON.list]] }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
 const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
 /* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
-const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'], att: ['att-nuovo', 'Attività di oggi'], 'att-giorni': ['att-nuovo', 'Attività di oggi'], 'att-anag': ['att-nuovo', 'Attività di oggi'] };
+const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'], att: ['att-nuovo', 'Attività di oggi'], 'att-giorni': ['att-nuovo', 'Attività di oggi'], 'att-anag': ['att-nuovo', 'Attività di oggi'], doveri: ['dov-nuovo', 'Nuovo dovere'] };
 function navBar(a) {
   const piu = S.view === 'imp-lista' ? (listaCorr() || S.liste.length === 1 ? ['nuovo-prod', 'Aggiungi un prodotto'] : ['nuova-lista', 'Nuova lista']) : NAV_PIU[S.view] || NAV_PIU[AREE[a].voci[0][0]];
   return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}${piu ? `<button class="nav-piu" style="--ac:${AREE[a].colore}" data-a="${piu[0]}" aria-label="${piu[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</nav>`;
@@ -912,12 +923,13 @@ function viewHome(k) {
   const scM = S.scontrini.filter(s => (s.data || '').startsWith(meseOggi())), scMese = { n: scM.length, u: scM.reduce((a, s) => a + scUscita(s), 0) };
   const [y, m, g] = t.split('-').map(Number);
   return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
-    <div class="tiles t5">
+    <div class="tiles t5 t6">
       ${tile('budget', 'spese', 'Gestione spese', S.pronto.movs ? `<strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}</strong><i>a ${MESI_MIN[+S.mese.slice(5) - 1].slice(0, 3)}</i>` : '')}
       ${tile('calendario', 'tempo', 'Calendario', `<strong>${oggiEv}</strong><i>attività oggi</i>`)}
       ${tile('spesa', 'spesa', 'Lista della spesa', `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
       ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong><i>a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>` : '')}
       ${tile('att', 'attivita', 'Attività', (v => v ? `<strong class="att-tk">${esc(v.nome)}</strong><i>oggi</i>` : `<strong>—</strong><i>oggi</i>`)(attVoce(attDi(t))))}
+      ${tile('doveri', 'doveri', 'Doveri', S.dov.voci ? `<strong>${S.dov.voci.length}</strong><i>doveri</i>` : '')}
     </div>
     <div class="card list home-imp"><button class="row" data-a="area" data-v="generali"><span class="ic sm" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
@@ -2982,6 +2994,85 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'att-data' && el.value && F.kind === 'att-g') { F.data = el.value; $('#att-sh').innerHTML = attShBody(); }
+});
+
+/* ================= DOVERI (v1.95) =================
+   Come sono divisi i compiti di casa tra Sara e Sam. Li vedono tutti gli utenti abilitati.
+   doveri/elenco = { voci:[{id, nome, chi:'sara'|'sam'|'insieme', tipo:'ord'|'str'}] }
+   L'elenco di partenza viene scritto una sola volta, se il documento non esiste ancora sul server. */
+const DOV_CHI = [['sara', 'Sara', '#EC4899'], ['sam', 'Sam', '#0EA5E9'], ['insieme', 'Insieme', '#7B5CFF']];
+const DOV_TIPI = [['ord', 'Ordinari', 'Ordinario'], ['str', 'Straordinari', 'Straordinario']];
+const DOV_INIZIALI = {
+  sara: { ord: ['Fare da mangiare', 'Bidoni', 'Piante', 'Cambio lenzuola', 'Pulizia doccia', 'Cambio teli bagno', 'Apparecchiare', 'Gestione conti correnti', 'Gestione utenze'],
+    str: ['Controllo frigo e dispensa', 'Pulizia fornelli', 'Pulizia lavastoviglie', 'Pulizia balcone', 'Medicine, cerotti, ecc.'] },
+  sam: { ord: ['Pulizie ordinarie', 'Lavatrici', 'Stirare', 'Robertino', 'Lavaggio accappatoi', 'Raccogliere panni', 'Arieggiare', 'Stracciare', 'Gestione affitto'],
+    str: ['Pulizia lavatrice', 'Pulizia cappa', 'Pulizia forno', 'Pulizia microonde', 'Pulizia Dyson', 'Pulizia cassetti cucina', 'Pulizia battiscopa'] },
+  insieme: { ord: ['Lista spesa', 'Stendere i panni', 'Spesa', 'Sparecchiare', 'Lavastoviglie'], str: [] }
+};
+const dovRef = () => doc(db, 'doveri', 'elenco');
+const dovVoci = () => S.dov.voci || [];
+function dovSub() {
+  if (unsub.dov) return;
+  unsub.dov = onSnapshot(dovRef(), { includeMetadataChanges: true }, snap => {
+    if (snap.exists()) { S.dov.voci = snap.data().voci || []; S.dov.pronto = true; render(); }
+    else if (!snap.metadata.fromCache) dovSemina();
+  }, errData);
+}
+let dovSeminato = false;
+function dovSemina() {
+  if (dovSeminato) return; dovSeminato = true;
+  let n = 0; const voci = [];
+  Object.entries(DOV_INIZIALI).forEach(([chi, g]) => Object.entries(g).forEach(([tipo, xs]) => xs.forEach(nome => voci.push({ id: 'd' + (++n), nome, chi, tipo }))));
+  runTransaction(db, async tr => { const d = await tr.get(dovRef()); if (!d.exists()) tr.set(dovRef(), { voci }); }).catch(errData);
+}
+const dovSalva = voci => { S.dov.voci = voci; return scrivi(setDoc(dovRef(), { voci })); };
+function viewDoveri() {
+  if (!S.dov.pronto) return `<div class="card empty">Carico i doveri…</div>`;
+  const vs = dovVoci();
+  let h = `<div class="stats">${DOV_CHI.map(([k, l, c]) => stat(l[0], c, String(vs.filter(v => v.chi === k).length), l, 'dov-vai" data-v="' + k)).join('')}</div>`;
+  DOV_CHI.forEach(([k, l, c]) => {
+    const mie = vs.filter(v => v.chi === k);
+    h += `<div class="sez dov-sez" id="dov-${k}"><h2><span class="dov-dot" style="background:${c}"></span>${l}</h2><span class="muted">${mie.length}</span></div><div class="card list">`;
+    DOV_TIPI.forEach(([t, lt]) => {
+      const xs = mie.filter(v => v.tipo === t);
+      h += `<div class="dov-t">${lt} · ${xs.length}</div>` + (xs.length ? xs.map(v => `<button class="row dov-r" data-a="dov-ed" data-id="${v.id}"><span class="row-main"><b>${esc(v.nome)}</b></span><span class="chev-r">›</span></button>`).join('') : `<div class="dov-vuoto">Nessuno</div>`);
+    });
+    h += `</div>`;
+  });
+  return h;
+}
+function sheetDovere(id, chi) {
+  const v = id ? dovVoci().find(x => x.id === id) : null;
+  F = { kind: 'dov', id, chi: v?.chi || chi || 'sara', tipo: v?.tipo || 'ord' };
+  openSheet(`${shHead(v ? 'Modifica dovere' : 'Nuovo dovere')}
+    <label class="fl" for="dv-nome">Nome</label><input id="dv-nome" class="in" value="${esc(v?.nome || '')}" autocomplete="off">
+    <label class="fl">Di chi è</label><div class="seg seg-sm" id="dv-chi">${dovSegChi()}</div>
+    <label class="fl">Tipo</label><div class="seg seg-sm" id="dv-tipo">${dovSegTipo()}</div>
+    <div class="sh-actions">${v ? '<button class="btn-del" data-a="dov-del">Elimina</button>' : ''}<button class="btn-pri" data-a="dov-salva">Salva</button></div>`);
+  if (!v) setTimeout(() => $('#dv-nome')?.focus(), 250);
+}
+const dovSegChi = () => DOV_CHI.map(([k, l]) => `<button class="${F.chi === k ? 'on' : ''}" data-a="dv-chi" data-v="${k}">${l}</button>`).join('');
+const dovSegTipo = () => DOV_TIPI.map(([k, , l]) => `<button class="${F.tipo === k ? 'on' : ''}" data-a="dv-tipo" data-v="${k}">${l}</button>`).join('');
+function dovSalvaVoce() {
+  const nome = $('#dv-nome').value.trim();
+  if (!nome) { toast('Scrivi il nome del dovere'); return; }
+  if (dovVoci().some(x => x.id !== F.id && x.nome.toLowerCase() === nome.toLowerCase())) { toast('Esiste già un dovere con questo nome'); return; }
+  const voci = F.id ? dovVoci().map(x => x.id === F.id ? { ...x, nome, chi: F.chi, tipo: F.tipo } : x)
+    : [...dovVoci(), { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome, chi: F.chi, tipo: F.tipo }];
+  dovSalva(voci); closeSheet(); render();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const d = t.dataset;
+  switch (d.a) {
+    case 'dov-vai': document.getElementById('dov-' + d.v)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+    case 'dov-nuovo': sheetDovere(null); break;
+    case 'dov-ed': sheetDovere(d.id); break;
+    case 'dv-chi': F.chi = d.v; $('#dv-chi').innerHTML = dovSegChi(); break;
+    case 'dv-tipo': F.tipo = d.v; $('#dv-tipo').innerHTML = dovSegTipo(); break;
+    case 'dov-salva': dovSalvaVoce(); break;
+    case 'dov-del': { const v = dovVoci().find(x => x.id === F.id); if (v && confirm(`Eliminare “${v.nome}”?`)) { dovSalva(dovVoci().filter(x => x.id !== F.id)); closeSheet(); render(); toast('Dovere eliminato'); } break; }
+  }
 });
 
 /* ---------- eventi ---------- */
