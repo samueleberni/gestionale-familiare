@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Gestionale Familiare</title>
 <style>
-:root{--bg:#F3F2FA;--card:#fff;--ink:#16141F;--muted:#8B88A0;--line:#EEEDF5;--pri:#7B5CFF;--red:#E5484D;--green:#16A34A;--r:20px;--sh:0 1px 2px rgba(30,20,80,.04),0 6px 20px rgba(60,40,140,.06)}
+:root{--bg:#F3F2FA;--card:#fff;--ink:#16141F;--muted:#8B88A0;--line:#EEEDF5;--pri:#7B5CFF;--pri-soft:color-mix(in srgb,var(--pri) 13%,#fff);--pri-dark:color-mix(in srgb,var(--pri) 72%,#000);--red:#E5484D;--green:#16A34A;--r:20px;--sh:0 1px 2px rgba(30,20,80,.04),0 6px 20px rgba(60,40,140,.06)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -23,7 +23,7 @@ input{font:inherit;color:inherit}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:4px 2px 12px}
 .top h1{font-size:28px;letter-spacing:-.02em;margin:0;font-weight:750}
 .sub{margin:2px 0 0;color:var(--muted);font-size:14px}
-.btn-plus{width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;font-size:26px;line-height:1;box-shadow:0 6px 16px rgba(123,92,255,.35);flex:none}
+.btn-plus{width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;font-size:26px;line-height:1;box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 35%,transparent);flex:none}
 .mesenav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
 .mesenav button{width:40px;height:40px;border-radius:50%;font-size:26px;color:var(--muted)}
 .mesenav .mese-lbl{width:auto;font-size:18px;font-weight:650;color:var(--ink);padding:0 10px}
@@ -98,7 +98,7 @@ input{font:inherit;color:inherit}
 .chip.on{background:var(--pri);color:#fff}
 .search{width:100%;border:0;border-radius:14px;padding:12px 14px;background:#fff;box-shadow:var(--sh);margin-bottom:6px;outline:none;font-size:16px}
 .day{font-size:13px;font-weight:650;color:var(--muted);margin:14px 6px 6px}
-.note{background:#EEE9FF;color:#4B3AA8;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:6px}
+.note{background:var(--pri-soft);color:var(--pri-dark);border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:6px}
 .note.small{font-size:12.5px;padding:10px 12px;margin-top:12px}
 .badge{background:var(--red);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
 .ord{display:flex;gap:4px}
@@ -109,7 +109,7 @@ input{font:inherit;color:inherit}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:calc(100% - 24px);max-width:520px;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;box-shadow:0 8px 30px rgba(40,30,110,.14);display:flex;padding:6px;z-index:10}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:18px;color:#8B88A0;font-size:11.5px;font-weight:550;position:relative}
 .nav svg{width:23px;height:23px}
-.nav button.on{color:var(--pri);background:#EEE9FF}
+.nav button.on{color:var(--pri);background:var(--pri-soft)}
 .dot{position:absolute;top:2px;right:calc(50% - 22px);background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
 .sheet-wrap{position:fixed;inset:0;z-index:50}
 .sheet-wrap[hidden]{display:none}
@@ -199,7 +199,7 @@ input{font:inherit;color:inherit}
 .tx{text-align:left;display:flex;flex-direction:column;gap:1px;padding:6px 6px;min-width:0}
 .tx small{color:var(--muted);font-size:12.5px}.tx b{font-size:16px;font-weight:650;overflow:hidden;text-overflow:ellipsis}
 .rip{font-style:normal;color:var(--pri)}.rim{color:var(--pri);font-weight:700}
-.chi{font-style:normal;font-size:11.5px;font-weight:600;color:#4B3AA8;background:#EEE9FF;border-radius:6px;padding:0 6px;align-self:flex-start;margin-top:2px}
+.chi{font-style:normal;font-size:11.5px;font-weight:600;color:var(--pri-dark);background:var(--pri-soft);border-radius:6px;padding:0 6px;align-self:flex-start;margin-top:2px}
 .chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--pri);color:#fff;font-weight:800;font-size:15px;justify-self:center}
 .chk.on{background:var(--pri)}
 .fatto .tx b{text-decoration:line-through;color:var(--muted)}.fatto .pill,.fatto .dot-p{opacity:.55}
@@ -226,7 +226,7 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .bconf+.brow{border-top:1px solid var(--line)}
 .bconf button{border:1.5px solid #FED7AA;background:#fff;border-radius:10px;padding:6px 2px;font:inherit;font-size:11.5px;color:#9A3412;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
 .bconf button b{font-size:12px;color:var(--ink,#1F1D2B)}
-.bconf button.on{border-color:#7B5CFF;background:#F1EDFF;color:#4B3AA8}
+.bconf button.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri-dark)}
 
 .nav{padding:5px}.nav button{font-size:10px;padding:7px 0;letter-spacing:-.01em}.nav svg{width:22px;height:22px}
 .row.todo .row-main small{order:-1}
@@ -295,6 +295,11 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
+/* v1.75: mese e schede del budget fermi in alto */
+.bud-fix{position:sticky;top:calc(env(safe-area-inset-top) + 50px);z-index:6;background:var(--bg);margin:0 -16px 10px;padding:8px 16px 8px;box-shadow:0 8px 10px -10px rgba(40,30,110,.25)}
+.page.con-top:has(.bud-fix){padding-top:calc(env(safe-area-inset-top) + 50px)}
+.bud-fix .mesenav{margin:0 0 6px!important}
+.bud-fix .seg{margin-bottom:0!important}
 /* v1.73: barra in alto con sola casina e titolo centrato, pannellini su due righe */
 .topbar{justify-content:flex-start;min-height:34px}
 .home-btn{padding:8px 12px;gap:0}.home-btn svg{width:20px;height:20px}
@@ -411,7 +416,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.74';
+const VERSIONE = 'v1.76';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -701,6 +706,7 @@ function render() {
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
+  document.documentElement.style.setProperty('--pri', a ? AREE[a].colore : '#7B5CFF');
   $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
@@ -708,15 +714,15 @@ function render() {
 const AREE = {
   spese: { nome: 'Gestione spese', ic: '💶', colore: '#7B5CFF', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
   tempo: { nome: 'Calendario', ic: '🗓️', colore: '#E5484D', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
-  spesa: { nome: 'Lista della spesa', ic: '🛒', icTile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
+  spesa: { nome: 'Lista della spesa', ic: '🛍️', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
   scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
 const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
 /* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
-const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'] };
+const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'] };
 function navBar(a) {
-  const piu = NAV_PIU[S.view];
+  const piu = S.view === 'imp-lista' ? (listaCorr() || S.liste.length === 1 ? ['nuovo-prod', 'Aggiungi un prodotto'] : ['nuova-lista', 'Nuova lista']) : NAV_PIU[S.view] || NAV_PIU[AREE[a].voci[0][0]];
   return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}${piu ? `<button class="nav-piu" style="--ac:${AREE[a].colore}" data-a="${piu[0]}" aria-label="${piu[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</nav>`;
 }
 const header = (t, s) => `<header class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div></header>`;
@@ -726,8 +732,7 @@ const diffStat = (v, lbl) => stat(v < 0 ? '!' : '✓', v < 0 ? '#E5484D' : '#16A
 
 function viewBudget(k) {
   const tabs = [['panoramica', 'Panoramica'], ['spese', 'Spese'], ['entrate', 'Entrate']];
-  let h = meseNav() +
-    `<div class="seg">${tabs.map(([id, l]) => `<button class="${S.tab === id ? 'on' : ''}" data-a="tab" data-v="${id}">${l}</button>`).join('')}</div>`;
+  let h = `<div class="bud-fix">${meseNav()}<div class="seg">${tabs.map(([id, l]) => `<button class="${S.tab === id ? 'on' : ''}" data-a="tab" data-v="${id}">${l}</button>`).join('')}</div></div>`;
   if (!S.pronto.cats) return h + `<div class="card empty">Caricamento…</div>`;
   return h + (S.tab === 'panoramica' ? panoramica(k) : elencoCategorie(k, S.tab === 'spese' ? 'uscita' : 'entrata'));
 }
@@ -1406,7 +1411,7 @@ const DURATE = [15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480];
 const isTodo = ev => !ev.data;
 function viewTodo() {
   const xs = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).sort((a, b) => (a.creato || 0) - (b.creato || 0));
-  let h = header('To do list', 'Cose da fare a cui non hai ancora dato un giorno.', 'nuovo-todo');
+  let h = '';
   const fam = famiglia();
   if (fam.length > 1) h += `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
   if (!xs.length) return h + `<div class="card empty">Niente da fare in sospeso.<br>Tocca + per appuntare qualcosa.</div>`;
@@ -2352,9 +2357,7 @@ function viewScontrini() {
   const totCat = f.cat ? r2(xs.reduce((a, s) => a + (s.righe || []).filter(r => r.cat === f.cat).reduce((b, r) => b + (Number(r.imp) || 0), 0), 0)) : 0;
   const nRighe = xs.reduce((a, s) => a + (s.righe || []).filter(r => !f.cat || r.cat === f.cat).length, 0);
   const filtri = f.dal || f.al || f.pv || f.cat;
-  let h = header('Scontrini', 'La spesa al supermercato, riga per riga.', 'sc-nuovo') +
-    `<button class="btn-imp sc" data-a="sc-nuovo">📷 Nuovo scontrino</button>
-    <div class="card sc-filtri">
+  let h = `<div class="card sc-filtri">
       <div class="sc-f2"><label><small>Dal</small><input type="date" class="in" id="scf-dal" value="${f.dal}"></label><label><small>Al</small><input type="date" class="in" id="scf-al" value="${f.al}"></label></div>
       <div class="sc-f2"><select class="in" id="scf-pv"><option value="">Tutti i punti vendita</option>${scPvs().map(p => `<option ${f.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
       <select class="in" id="scf-cat"><option value="">Tutte le categorie</option>${scCatNomi().map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
