@@ -419,7 +419,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.80';
+const VERSIONE = 'v1.82';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -826,7 +826,7 @@ function listaMov() {
   return Object.keys(g).sort().reverse().map(d => `<div class="day">${labelData(d)}</div><div class="card list">${g[d].map(rigaMov).join('')}</div>`).join('');
 }
 function viewFisse() {
-  let h = `<div class="note">Ogni mese l’app crea da sola questi movimenti, alla data indicata. Poi puoi correggerne l’importo (per esempio le bollette) o eliminarli da quel mese.</div>`;
+  let h = '';
   for (const tipo of ['uscita', 'entrata']) {
     const xs = S.ric.filter(r => r.tipo === tipo).sort((a, b) => (a.giorno || 0) - (b.giorno || 0));
     const tot = xs.filter(r => r.attiva !== false).reduce((s, r) => s + cents(r.importo), 0);
@@ -850,7 +850,7 @@ function viewImpSpese() {
 function viewImpCal() {
   return `<div class="sez"><h2>Orari della famiglia</h2></div><div class="card list"><button class="row" data-a="apri-sl"><span class="ic" style="background:${tint(SV_COL, .2)}">⏰</span><span class="row-main"><b>Sveglia e buonanotte</b><small>Giorno per giorno, valgono per tutti</small></span><span class="chev-r">›</span></button></div>
     <div class="sez"><h2>Categorie delle attività</h2></div><div class="card list">${CAL_CATS.map(c => `<div class="row"><span class="ic sm" style="background:${tint(c.colore, .16)}">${c.icona}</span><span class="row-main"><b>${c.nome}</b><small>${c.parole.length ? 'Scelta in automatico con: ' + c.parole.slice(0, 5).join(', ') + '…' : 'Quando nessuna parola corrisponde'}</small></span></div>`).join('')}</div>
-    <p class="note small">Le categorie del calendario sono fisse. Su ogni attività puoi cambiare a mano quella proposta.</p>`;
+    `;
 }
 function viewGenerali() {
   const adm = S.profilo.ruolo === 'admin';
@@ -920,7 +920,6 @@ function sheetMov(id, preset = {}) {
     <label class="fl" for="f-desc">Descrizione</label><input id="f-desc" class="in" placeholder="Es. Conad, Luce, Pizzeria…" value="${esc(x?.descrizione || '')}" maxlength="80">
     <label class="fl" for="f-data">Data</label><input id="f-data" class="in" type="date" value="${data}">
     <label class="fl">Categoria</label><div class="catgrid" id="f-cats">${gridCats()}</div>
-    ${x?.ricorrenteId ? '<p class="note small">Creato dalle spese fisse: le modifiche valgono solo per questo mese.</p>' : ''}
     <div class="sh-actions">${x ? '<button class="btn-del" data-a="del-mov">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-mov">Salva</button></div>`);
   if (!x) setTimeout(() => $('#f-imp')?.focus(), 260);
 }
@@ -941,7 +940,7 @@ function sheetRisparmio() {
   const k = calcolo(), m = S.mese;
   F = { kind: 'sav', mese: m };
   openSheet(`${shHead('Messo da parte · ' + labelMese(m))}
-    <p class="note small">Quanto avete messo da parte questo mese nei conti di risparmio. Non contate gli interessi e gli spostamenti tra un conto di risparmio e l’altro. Se avete preso dai risparmi, scrivete l’importo con il meno davanti.</p>
+    
     <label class="fl" for="f-sav">Messo da parte</label><div class="imp"><input id="f-sav" inputmode="decimal" placeholder="0,00" value="${k.sav != null ? impInput(k.sav) : ''}" autocomplete="off"><span>€</span></div>
     <div class="card sav-kv" id="sav-kv"></div>
     <div class="sh-actions">${k.sav != null ? '<button class="btn-del" data-a="del-sav">Rimuovi</button>' : ''}<button class="btn-pri" data-a="salva-sav">Salva</button></div>`);
@@ -1040,7 +1039,6 @@ function sheetCat(id, tipo) {
     <label class="fl">Icona</label><div class="emo">${EMOJI.map(e => `<button class="${F.icona === e ? 'on' : ''}" data-a="fc-ico" data-v="${e}">${e}</button>`).join('')}</div>
     <label class="fl">Colore</label><div class="pal">${PALETTE.map(p => `<button class="${F.colore === p ? 'on' : ''}" style="background:${p}" data-a="fc-col" data-v="${p}" aria-label="Colore ${p}"></button>`).join('')}</div>
     <label class="sw"><input type="checkbox" id="f-att" ${c?.attiva === false ? '' : 'checked'}><span>Categoria attiva</span></label>
-    ${c ? '<p class="note small">Una categoria disattivata non compare più tra le scelte, ma i movimenti già registrati restano.</p>' : ''}
     <div class="sh-actions">${c ? '<button class="btn-del" data-a="del-cat">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-cat">Salva</button></div>`);
 }
 function salvaCat() {
@@ -1083,7 +1081,7 @@ function sheetRic(id) {
     <div class="two"><div><label class="fl" for="f-dal">Dal mese</label><input id="f-dal" class="in" type="month" placeholder="AAAA-MM" value="${r?.dal || meseOggi()}"></div><div><label class="fl" for="f-al">Al mese (facoltativo)</label><input id="f-al" class="in" type="month" placeholder="AAAA-MM" value="${r?.al || ''}"></div></div>
     <label class="fl">Categoria</label><div class="catgrid" id="f-cats">${gridCats()}</div>
     <label class="sw"><input type="checkbox" id="f-att" ${r?.attiva === false ? '' : 'checked'}><span>Attiva</span></label>
-    <p class="note small">Se il mese di inizio è già passato, vengono creati anche i movimenti dei mesi trascorsi (al massimo 24). Le modifiche valgono per i mesi non ancora creati: i movimenti già registrati non cambiano.</p>
+    
     <div class="sh-actions">${r ? '<button class="btn-del" data-a="del-ric">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-ric">Salva</button></div>`);
 }
 function salvaRic() {
@@ -1266,7 +1264,7 @@ function vistaSettimana(g) {
     cols += `<div class="wcol ${x.s === S.calGiorno ? 'sel' : ''}" data-a="cal-giorno-sett" data-v="${x.s}">${c}</div>`;
   }
   return `<div class="wv card"><div class="wore" style="height:${H}px">${ore}</div><div class="wgrid" style="height:${H}px">${cols}</div></div>
-    <p class="note small">Tocca una colonna per aprire quel giorno, o un’attività per modificarla.</p>`;
+    `;
 }
 
 /* ----- scheda attività ----- */
@@ -1301,8 +1299,6 @@ function sheetEvt(id, occ) {
     <div id="e-rip">${ripHtml()}</div>
     <label class="fl" for="e-note">Note</label><textarea id="e-note" class="in ta" placeholder="Note, indirizzi, numeri di telefono…" maxlength="1000">${esc(ev?.note || '')}</textarea>
     ${ev ? `<button class="btn-sec full mt" data-a="rimanda">↩︎ Rimanda alla to do list${F.serie ? ' (solo ' + labelData(d0) + ')' : ''}</button>` : ''}
-    ${F.serie ? '<p class="note small">Fa parte di una serie: quando salvi o elimini ti chiedo se vale solo per questo giorno, anche per i successivi o per tutta la serie.</p>' : ''}
-    ${ev?.serieId && !F.serie ? '<p class="note small">Evento della serie modificato a parte: le modifiche valgono solo per questo giorno.</p>' : ''}
     <div class="sh-actions">${ev ? '<button class="btn-del" data-a="del-evt">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-evt">Salva</button></div>`);
   if (!ev) setTimeout(() => $('#e-tit')?.focus(), 260);
 }
@@ -1393,7 +1389,7 @@ function sheetSl() {
   F = { kind: 'sl' };
   const sv = S.calSet.sveglia || DEF_SV, lu = S.calSet.luna || DEF_LU;
   openSheet(`${shHead('Sveglia e buonanotte')}
-    <p class="note small">Valgono per tutta la famiglia. Lascia vuoto un orario se quel giorno non serve.</p>
+    
     <div class="card list"><div class="brow slh"><span class="bn"></span><span>⏰ Sveglia</span><span>🌙 Buonanotte</span></div>
     ${GSET.map(w => `<div class="brow"><span class="bn">${GIORNI_LUNGHI[w]}</span><input class="in tm" type="time" data-sv="${w}" value="${sv[w] || ''}"><input class="in tm" type="time" data-lu="${w}" value="${lu[w] || ''}"></div>`).join('')}</div>
     <button class="btn-sec full" data-a="sl-copia">Copia gli orari del lunedì su tutti i feriali</button>
@@ -1418,7 +1414,7 @@ function viewTodo() {
   return h + `<div class="card list">${xs.map(ev => {
     const c = calCat(ev.catId);
     return `<div class="row todo"><span class="ic" style="background:${tint(c.colore, .16)}">${c.icona}</span><button class="row-main" data-a="edit-todo" data-id="${ev.id}"><small>${durLbl(ev.durata || 60)}${ev.perChi && ev.perChi !== 'tutti' ? ' · ' + esc(nomeUtente(ev.perChi)) : ''}${ev.note ? ' · 📝' : ''}</small><b>${esc(ev.titolo)}</b></button><button class="btn-cal" data-a="pianifica" data-id="${ev.id}" aria-label="Metti in calendario">+</button></div>`;
-  }).join('')}</div><p class="note small">Con + accanto a una voce scegli giorno e ora: la voce passa nel calendario.</p>`;
+  }).join('')}</div>`;
 }
 function suggerimenti(q) {
   const n = norm(q).trim(), visti = new Set(), out = [];
@@ -1757,7 +1753,7 @@ function sheetProd(id) {
     <label class="fl">Reparto <small class="muted" id="p-auto">${nuovo ? '· scelto in automatico dal nome' : ''}</small></label><div class="catgrid" id="p-reps">${gridRep()}</div>
     ${S.liste.length > 1 ? `<label class="fl" for="p-lista">Lista</label><select id="p-lista" class="in">${S.liste.map(l => `<option value="${l.id}" ${l.id === (p?.listaId || S.listaId) ? 'selected' : ''}>${l.icona || '🛒'} ${esc(l.nome)}</option>`).join('')}</select>` : ''}
     <label class="fl" for="p-note">Note</label><textarea id="p-note" class="in ta" placeholder="Marca, formato, dove si trova…" maxlength="500">${esc(p?.note || '')}</textarea>
-    <p class="note small">Se cambi reparto o luogo, l’app se lo ricorda: la prossima volta questo prodotto ci andrà da solo.</p>
+    
     <div class="sh-actions">${nuovo ? '<button class="btn-sec" data-a="salva-prod" data-v="altro">Salva e aggiungi altro</button><button class="btn-pri" data-a="salva-prod">Aggiungi</button>' : '<button class="btn-del" data-a="del-prod">Elimina</button><button class="btn-pri" data-a="salva-prod">Salva</button>'}</div>`);
   if (nuovo) setTimeout(() => $('#p-nome')?.focus(), 260);
 }
@@ -1940,7 +1936,7 @@ function viewImpLista() {
     <div class="sez"><h2>Prodotti imparati</h2>${imp.length ? `<small class="muted">${imp.length}</small>` : ''}</div>
     <div class="card list">${imp.map(([k, v]) => { const r = repById(v.rep); return `<div class="row"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${esc(cap1(k))}</b><small>${r.nome}${luogoNome(v.luogo) ? ' · 📍 ' + esc(luogoNome(v.luogo)) : ''}</small></span><button class="btn-mini" data-a="dimentica" data-k="${esc(k)}">Dimentica</button></div>`; }).join('') || '<div class="empty">Quando cambi a mano il reparto o il luogo di un prodotto, l’app lo impara e compare qui.</div>'}</div>
     <div class="sez"><h2>Reparti</h2></div><div class="card list">${[...REPARTI, REP_NC].map(r => `<div class="row"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${r.nome}</b><small>${r.parole.length ? 'Es. ' + r.parole.slice(0, 6).join(', ') + '…' : 'Quando il prodotto non viene riconosciuto'}</small></span></div>`).join('')}</div>
-    <p class="note small">Il luogo predefinito (⭐) viene messo da solo su ogni nuovo prodotto, anche importato; si cambia dalla scheda del prodotto. I reparti sono nell’ordine del supermercato e sono fissi. Il reparto viene scelto in automatico anche se il nome contiene quantità o errori di battitura (es. “Latte 150g”).</p>`;
+    `;
 }
 
 /* ---------- scontrini: funzioni pure (v1.50) ---------- */
@@ -2636,10 +2632,10 @@ function viewImpSc() {
   const nSt = S.scontrini.filter(s => s.fonte === 'storico').length;
   return `<div class="sez"><h2>Punti vendita</h2><button class="link" data-a="scp-nuovo">+ Nuovo</button></div>
     <div class="card list">${scPvs().map(p => `<div class="row"><span class="ic sm" style="background:${tint('#0EA5E9', .13)}">${p === 'Contadino privato' ? '🧺' : '🏪'}</span><span class="row-main"><b>${esc(p)}</b><small>${usoPv[p] ? usoPv[p] + ' scontrin' + (usoPv[p] === 1 ? 'o' : 'i') : 'Nessuno scontrino'}</small></span><button class="btn-mini ico" data-a="scp-ren" data-v="${esc(p)}" aria-label="Rinomina">✏️</button><button class="btn-mini ico" data-a="scp-del" data-v="${esc(p)}" aria-label="Elimina">🗑️</button></div>`).join('')}</div>
-    <p class="note small">Il punto vendita è insegna + città (es. “Spazio Conad Cesena”): dalla foto lo riconosco dall’intestazione dello scontrino.</p>
+    
     <div class="sez"><h2>Categorie</h2><button class="link" data-a="scc-nuova">+ Nuova</button></div>
     <div class="card list">${scCats().map(c => { const x = scCat(c.nome); return `<div class="row"><span class="ic sm" style="background:${tint(x.colore, .16)}">${x.icona}</span><span class="row-main"><b>${esc(c.nome)}</b><small>${esc(c.macro)}${uso[c.nome] ? ' · ' + uso[c.nome] + ' righe' : ''}</small></span>${uso[c.nome] ? '' : `<button class="btn-mini ico" data-a="scc-del" data-v="${esc(c.nome)}" aria-label="Elimina">🗑️</button>`}</div>`; }).join('')}</div>
-    <p class="note small">La macro-categoria segue dalla categoria. Le categorie usate in qualche riga non si possono eliminare.</p>
+    
     <div class="sez"><h2>Storico</h2></div>
     <div class="card list"><label class="row file-row"><span class="ic sm" style="background:${tint('#16A34A', .14)}">📥</span><span class="row-main"><b>Carica lo storico da Excel</b><small>${nSt ? nSt + ' scontrini già importati: ricaricando lo stesso file non si duplicano' : 'Il file Spesa.xlsx con le 6 colonne'}</small></span><input type="file" id="sc-storico" accept=".xlsx,.xls"></label></div>
     <p class="note small">Le righe a 0 € vengono saltate. Le righe con stessa data e stesso punto vendita diventano uno scontrino (spesa = uscita di cassa). Lo storico serve anche a riconoscere in automatico gli articoli abituali: ogni scontrino salvato, con le tue correzioni, insegna per le volte dopo.</p>
