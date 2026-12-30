@@ -111,10 +111,13 @@ input{font:inherit;color:inherit}
 .nav svg{width:23px;height:23px}
 .nav button.on{color:var(--pri);background:var(--pri-soft)}
 .dot{position:absolute;top:2px;right:calc(50% - 22px);background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
-.sheet-wrap{position:fixed;inset:0;z-index:50}
+[hidden]{display:none!important}
+.sheet-wrap{position:fixed;inset:0;z-index:50;overscroll-behavior:contain}
+body.blocca{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.sc-dopo .btn-sec.file2{margin-top:8px}.sc-dopo .btn-pri{margin-top:14px}
 .sheet-wrap[hidden]{display:none}
 .sheet-bg{position:absolute;inset:0;background:rgba(20,15,40,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
-.sheet{position:absolute;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);transition:transform .22s ease}
+.sheet{position:absolute;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:560px;max-height:92vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);transition:transform .22s ease}
 .sheet-wrap.aperto .sheet-bg{opacity:1}
 .sheet-wrap.aperto .sheet{transform:translate(-50%,0)}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -447,7 +450,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.92';
+const VERSIONE = 'v1.94';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -737,7 +740,7 @@ function render() {
   const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag };
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
-  const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
+  const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
   document.documentElement.style.setProperty('--pri', a ? AREE[a].colore : '#7B5CFF');
   $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
@@ -920,16 +923,23 @@ function viewHome(k) {
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
 }
 /* ---------- pannelli (sheet) ---------- */
+/* v1.93: con un pannello aperto la pagina sotto resta ferma (anche su iPhone) */
+let bloccoY = null;
+function bloccaSfondo(on) {
+  const b = document.body;
+  if (on && bloccoY == null) { bloccoY = window.scrollY; b.style.top = -bloccoY + 'px'; b.classList.add('blocca'); }
+  else if (!on && bloccoY != null) { const y = bloccoY; bloccoY = null; b.classList.remove('blocca'); b.style.top = ''; window.scrollTo(0, y); }
+}
 function openSheet(html) {
   const w = $('#sheet');
   w.innerHTML = `<div class="sheet-bg" data-a="chiudi"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-  w.hidden = false;
+  w.hidden = false; bloccaSfondo(true);
   requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('aperto')));
 }
 function closeSheet(subito) {
   const w = $('#sheet'); if (!w || w.hidden) return;
   w.classList.remove('aperto');
-  const fine = () => { w.hidden = true; w.innerHTML = ''; };
+  const fine = () => { w.hidden = true; w.innerHTML = ''; bloccaSfondo(false); };
   subito ? fine() : setTimeout(fine, 220);
 }
 const shHead = t => `<div class="sh-h"><h3>${t}</h3><button class="x" data-a="chiudi" aria-label="Chiudi">✕</button></div>`;
@@ -2125,11 +2135,15 @@ function scLeggi(lines, pvElenco) {
   let i0 = L.findIndex(l => /descrizione|prezzo\s*\(|\(\s*€\s*\)|iva\s*$/i.test(l.t) && !/di cui/i.test(l.t));
   const testa = L.slice(0, i0 >= 0 ? i0 + 1 : Math.min(8, L.length)).map(l => l.t).join(' ');
   if (i0 < 0) i0 = -1;
-  const righe = [], sconti = [], subs = [], cand = []; let fase = 'art', qtaPrima = null, dopoTot = 0;
+  const righe = [], sconti = [], subs = [], cand = [], mezzi = []; let fase = 'art', qtaPrima = null, dopoTot = 0;
   for (let i = i0 + 1; i < L.length; i++) {
     const { t, conf } = L[i];
     if (fase === 'art' && RE_SALTA.test(t) && !RE_SUBTOT.test(t)) continue;
     if (RE_SUBTOT.test(t)) { const p = scPrezzoFinale(t); subs.push(p ? Math.abs(p.v) : null); fase = 'sconti'; dopoTot = 0; continue; }
+    if (fase !== 'art' && (RE_BUONI.test(t) || RE_PREPAG.test(t)) && !/di\s+cui/i.test(t)) {      // ticket / carte prepagate: pagano una parte, come uno sconto
+      const p = scPrezzoFinale(t); if (p && Math.abs(p.v) >= .005) mezzi.push({ desc: RE_BUONI.test(t) ? 'Buoni pasto' : 'Carte prepagate', imp: -Math.abs(p.v), dubbio: !!p.dubbio || conf < 60, dopo: 9 });
+      continue;
+    }
     if (RE_TOTALE.test(t) && !/sconto|taglio|buono|di\s+cui/i.test(t)) {
       const p = scPrezzoFinale(t); if (fase === 'art') subs.push(null);
       fase = 'fine'; dopoTot = 2; if (p) cand.push(Math.abs(p.v)); continue;
@@ -2167,7 +2181,15 @@ function scLeggi(lines, pvElenco) {
       sconti.push({ desc: nome, imp: -Math.abs(p.v), dubbio: !!p.dubbio || conf < 60, dopo: subs.length, ...(p.alt ? { alt: p.alt.map(a => -Math.abs(a)) } : {}) });
     }
   }
-  const subtot = subs.length ? subs[0] : null;
+  let subtot = subs.length ? subs[0] : null;
+  if (mezzi.length) {
+    const tm = mezzi.reduce((a, x) => a + x.imp, 0);
+    /* lordo (totale complessivo) e pagato: due importi letti che differiscono proprio dei buoni */
+    const lordo = cand.find(v => cand.some(w => Math.abs(r2(v + tm) - w) < .005));
+    const base = subtot ?? lordo ?? null, giaSc = sconti.reduce((a, x) => a + x.imp, 0);
+    if (base != null && (lordo == null || Math.abs(r2(base + giaSc) - lordo) < .005 || subtot == null)) { if (subtot == null) subtot = lordo; sconti.push(...mezzi.map(({ desc, imp, dubbio, dopo }) => ({ desc, imp, dubbio, dopo }))); }
+    else if (base == null) sconti.push(...mezzi);
+  }
   /* totale pagato: il valore che torna con subtotale e sconti, altrimenti quello letto più volte */
   let totale = null;
   if (cand.length) {
@@ -2176,7 +2198,7 @@ function scLeggi(lines, pvElenco) {
     if (att != null && cand.some(v => Math.abs(v - att) < .005)) totale = att;
     else { const top = Object.entries(conta).sort((a, b) => b[1] - a[1])[0]; totale = top[1] >= 2 ? +top[0] : (cand.find(v => subtot == null || (v <= subtot + .005 && v >= subtot * .5)) ?? null); }
   }
-  return { righe, sconti, subtot, subs, totale, data: scData(tutto), ...scPuntoVendita(testa, pvElenco || []) };
+  return { righe, sconti, subtot, subs: subtot != null && subs[0] == null ? [subtot, ...subs.slice(1)] : subs, totale, data: scData(tutto), ...scPuntoVendita(testa, pvElenco || []) };
 }
 /* Letture alternative delle cifre che si confondono: 3/8, 1/7, 5/6 (più virgola persa e cifra in più all'inizio). */
 const SC_SCAMBI = { '3': ['8'], '8': ['3', '9', '6', '0'], '1': ['7'], '7': ['1'], '5': ['6'], '6': ['5', '8'], '9': ['8'], '0': ['8'] };
@@ -2364,6 +2386,19 @@ const scPvs = () => (S.scSet.pv && S.scSet.pv.length ? S.scSet.pv : SC_PV);
 const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
 const eur2 = v => v == null || !isFinite(v) ? '—' : fmt(Math.round(v * 100));
 const scSpesa = s => r2((s.righe || []).reduce((a, r) => a + (Number(r.imp) || 0), 0));
+/* v1.94: tipi di sconto dopo il subtotale (Impostazioni → Sconti). Buoni pasto e carte prepagate abbassano l'uscita di cassa come uno sconto. */
+const SC_TIPI_SCONTO = ['Sconto', 'Buoni pasto', 'Carte prepagate'];
+const scTipiSconto = () => (S.scSet.tipiSconto && S.scSet.tipiSconto.length ? S.scSet.tipiSconto : SC_TIPI_SCONTO);
+const RE_BUONI = /ticket|buon[io]\s*pasto|edenred|pellegrini|day\s*risto|up\s*day|sodexo|pluxee/i;
+const RE_PREPAG = /prepagat|gift\s*card|carta\s+regalo|buono\s+regalo/i;
+function scTipoDi(desc) {
+  const t = scTipiSconto(), d = String(desc || '');
+  if (t.includes(d)) return d;
+  const trova = n => t.find(x => x.toLowerCase() === n.toLowerCase());
+  if (RE_BUONI.test(d)) return trova('Buoni pasto') || t[0];
+  if (RE_PREPAG.test(d)) return trova('Carte prepagate') || t[0];
+  return trova('Sconto') || t[0];
+}
 const scSconti = s => r2((s.sconti || []).reduce((a, r) => a + (Number(r.imp) || 0), 0));
 const scUscita = s => s.uscita != null ? s.uscita : r2((s.subtot ?? scSpesa(s)) + scSconti(s));
 const labelDataSc = d => d ? labelData(d) : 'Senza data';
@@ -2397,7 +2432,7 @@ function viewScontrini() {
   const lblSc = mf ? labelMese(mf) : f.dal || f.al ? `${f.dal ? dataCorta(f.dal) : '…'} – ${f.al ? dataCorta(f.al) : '…'}` : 'Tutto lo storico';
   let h = fascia(rigaNav('data-a="sc-mese" data-k="-1"', `<button class="mese-lbl" data-a="sc-periodo">${lblSc}</button>`, 'data-a="sc-mese" data-k="1"'),
     `<div class="chips sc-sel"><select class="chip ${f.pv ? 'on' : ''}" id="scf-pv"><option value="">Tutti i punti vendita</option>${scPvs().map(p => `<option ${f.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select><select class="chip ${f.cat ? 'on' : ''}" id="scf-cat"><option value="">Tutte le categorie</option>${scCatNomi().map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`) +
-    `<div class="stats">${stat('€', '#0EA5E9', eur2(totU), 'Uscita di cassa')}${f.cat ? stat('◎', '#16A34A', eur2(totCat), esc(f.cat)) : stat('◎', '#16A34A', eur2(totS), 'Spesa articoli')}${stat('🧾', '#64748B', String(xs.length), xs.length === 1 ? 'Scontrino' : 'Scontrini')}</div>`;
+    `<div class="stats">${stat('€', '#0EA5E9', fmt0(cents(totU)), 'Uscita di cassa')}${f.cat ? stat('◎', '#16A34A', fmt0(cents(totCat)), esc(f.cat)) : stat('◎', '#16A34A', fmt0(cents(totS)), 'Spesa articoli')}${stat('🧾', '#64748B', String(xs.length), xs.length === 1 ? 'Scontrino' : 'Scontrini')}</div>`;
   if (!S.pronto.scontrini) return h + '<div class="card empty">Caricamento…</div>';
   if (!xs.length) return h + `<div class="card empty">${S.scontrini.length ? 'Nessuno scontrino con questi filtri.' : 'Nessuno scontrino. Fotografa il primo.'}</div>`;
   let mese = '';
@@ -2413,12 +2448,12 @@ function viewScontrini() {
 
 /* ---- nuovo scontrino: foto, più parti, a mano ---- */
 function sheetNuovoSc() {
-  F = { kind: 'sc-foto', gruppi: [], nFoto: 0 };
+  F = { kind: 'sc-foto', gruppi: [], qual: [], nFoto: 0 };
   openSheet(`${shHead('Nuovo scontrino')}
-    <div class="note">Per leggerlo bene: <b>scontrino steso su un fondo scuro e uniforme</b> (un tavolo scuro va benissimo), tutto inquadrato, buona luce, senza ombre. Se è lungo fotografalo <b>in 2–3 pezzi</b>, dall’alto in basso, lasciando qualche riga in comune tra un pezzo e l’altro.</div>
+    <div id="sc-inizio"><div class="note">Per leggerlo bene: <b>scontrino steso su un fondo scuro e uniforme</b> (un tavolo scuro va benissimo), tutto inquadrato, buona luce, senza ombre. Se è lungo fotografalo <b>in 2–3 pezzi</b>, dall’alto in basso, lasciando qualche riga in comune tra un pezzo e l’altro.</div>
     <label class="btn-pri file">📷 Fotografa lo scontrino<input type="file" id="sc-cam" accept="image/*" capture="environment"></label>
     <label class="btn-sec file2">🖼️ Scegli foto già fatte<input type="file" id="sc-gal" accept="image/*" multiple></label>
-    <button class="btn-sec full mt" data-a="sc-mano">✍️ Senza scontrino (a mano, es. contadino)</button>
+    <button class="btn-sec full mt" data-a="sc-mano">✍️ Senza scontrino (a mano, es. contadino)</button></div>
     <div id="sc-stato"></div>`);
 }
 async function scImmagine(file) {
@@ -2467,9 +2502,26 @@ async function scLeggiFoto(worker, file, msg) {
   }
   return r;
 }
+/* dopo una foto restano solo: pezzo successivo, rifotografa l'ultima, rifotografa tutto, ho finito */
+function scDopoFoto() {
+  const st = $('#sc-stato'), ini = $('#sc-inizio'); if (!st) return;
+  if (ini) ini.hidden = true;
+  const n = F.nFoto;
+  st.innerHTML = `<div class="note ok">✓ Ho letto ${n === 1 ? 'la foto' : n + ' foto'}. Se lo scontrino continua, fotografa il pezzo successivo lasciando qualche riga in comune.</div>
+    <div class="sc-dopo">
+      <label class="btn-sec file2">📷 Fotografa il pezzo successivo<input type="file" id="sc-cam2" accept="image/*" capture="environment"></label>
+      <label class="btn-sec file2">↺ Rifotografa l’ultima foto<input type="file" id="sc-cam-ult" accept="image/*" capture="environment"></label>
+      ${n > 1 ? `<label class="btn-sec file2">↺ Rifotografa tutto da capo<input type="file" id="sc-cam-tutto" accept="image/*" capture="environment"></label>` : ''}
+      <button class="btn-pri full" data-a="sc-fine-foto">Ho finito: controlla le righe →</button>
+    </div>`;
+}
+function scTogliFoto(tutte) {
+  const k = tutte ? F.gruppi.length : 1;
+  F.gruppi.splice(-k); F.qual.splice(-k); F.nFoto = F.gruppi.length;
+}
 async function scAvviaOcr(files, daFotocamera) {
   if (!files.length) return;
-  const st = $('#sc-stato'); document.querySelectorAll('#sheet .file, #sheet .file2, #sheet [data-a="sc-mano"], #sheet .sc-dopo').forEach(x => x.hidden = true);
+  const st = $('#sc-stato'); if ($('#sc-inizio')) $('#sc-inizio').hidden = true;
   const msg = (t, p) => { if (st) st.innerHTML = `<div class="prog-t">${t}</div>${p != null ? `<div class="prog"><i style="width:${Math.round(p * 100)}%"></i></div>` : ''}`; };
   let worker;
   try {
@@ -2479,19 +2531,15 @@ async function scAvviaOcr(files, daFotocamera) {
     worker = await Tesseract.createWorker('ita', 1, { logger: m => { if (m.status === 'recognizing text' && fase) msg(fase, m.progress); else if (!fase && m.progress != null) msg('Preparo il lettore di testo…', m.progress); } });
     await worker.setParameters({ preserve_interword_spaces: '1' });
     for (let i = 0; i < files.length; i++) {
-      F.nFoto++;
-      fase = files.length > 1 ? `Leggo la foto ${i + 1} di ${files.length}…` : `Leggo la foto${F.nFoto > 1 ? ' ' + F.nFoto : ''}…`; msg(fase, 0);
+      const nr = F.nFoto + 1;
+      fase = files.length > 1 ? `Leggo la foto ${i + 1} di ${files.length}…` : `Leggo la foto${nr > 1 ? ' ' + nr : ''}…`; msg(fase, 0);
       const r = await scLeggiFoto(worker, files[i], t => msg(t, 0));
-      F.gruppi.push(r.lines); F.qualita = Math.min(F.qualita ?? 100, r.prezzi < 3 ? 0 : r.conf);
+      F.gruppi.push(r.lines); F.qual.push(r.prezzi < 3 ? 0 : r.conf); F.nFoto = F.gruppi.length;
     }
-    if (daFotocamera) {
-      st.innerHTML = `<div class="note ok">✓ Ho letto ${F.nFoto === 1 ? 'la foto' : F.nFoto + ' foto'}. Se lo scontrino continua, fotografa il pezzo successivo (lascia qualche riga in comune).</div>
-        <div class="sc-dopo"><label class="btn-sec file2">📷 Fotografa il pezzo successivo<input type="file" id="sc-cam2" accept="image/*" capture="environment"></label>
-        <button class="btn-pri full" data-a="sc-fine-foto">Ho finito: controlla le righe →</button></div>`;
-    } else scDaFoto();
+    if (daFotocamera) scDopoFoto(); else scDaFoto();
   } catch (e) {
-    msg('⚠️ ' + (e.message || e) + '<br><br>Riprova, oppure inserisci lo scontrino a mano.');
-    document.querySelectorAll('#sheet .file, #sheet .file2, #sheet [data-a="sc-mano"]').forEach(x => x.hidden = false);
+    if (F.nFoto) { scDopoFoto(); st.insertAdjacentHTML('afterbegin', `<div class="note">⚠️ ${esc(String(e.message || e))}. Riprova.</div>`); }
+    else { msg('⚠️ ' + (e.message || e) + '<br><br>Riprova, oppure inserisci lo scontrino a mano.'); if ($('#sc-inizio')) $('#sc-inizio').hidden = false; }
   } finally { try { await worker?.terminate(); } catch (e) {} }
 }
 function scDaFoto() {
@@ -2506,7 +2554,7 @@ function scDaFoto() {
   });
   sc.righe.forEach((r, i) => { if (r.neg && !r.cat && i) r.cat = sc.righe[i - 1].cat || null; });
   scQuadra(sc); scQuadraSconti(sc);
-  S.bozza = { id: null, data: sc.data || '', dataLetta: !!sc.data, pv: sc.pv || '', pvNuovo: !sc.pv && sc.nuovo ? sc.nuovo : null, righe: sc.righe, sconti: sc.sconti.map(({ desc, imp, proposta, dubbio }) => ({ desc, imp, proposta, dubbio })), subtot: sc.subtot, uscita: sc.totale, fonte: 'foto', foto: F.nFoto, malLetta: (F.qualita ?? 100) < 45 || sc.righe.filter(r => r.imp != null).length < 3 };
+  S.bozza = { id: null, data: sc.data || '', dataLetta: !!sc.data, pv: sc.pv || '', pvNuovo: !sc.pv && sc.nuovo ? sc.nuovo : null, righe: sc.righe, sconti: sc.sconti.map(({ desc, imp, proposta, dubbio }) => ({ desc, imp, proposta, dubbio })), subtot: sc.subtot, uscita: sc.totale, fonte: 'foto', foto: F.nFoto, malLetta: (F.qual.length ? Math.min(...F.qual) : 100) < 45 || sc.righe.filter(r => r.imp != null).length < 3 };
   closeSheet(true); S.view = 'scontrino'; window.scrollTo(0, 0); render();
 }
 function scNuovoAMano() {
@@ -2527,8 +2575,11 @@ function rigaSc(r, i) {
   </div>`;
 }
 function rigaSconto(x, i) {
-  return `<div class="sc-r meno ${x.dubbio ? 'dub' : ''}"><div class="sc-r2"><input class="in sc-art" data-ss="${i}" data-k="desc" value="${esc(x.desc)}" placeholder="Descrizione sconto"><input class="in sc-imp" data-ss="${i}" data-k="imp" inputmode="decimal" value="${impTxt(x.imp)}" placeholder="-0,00"><button class="sc-x" data-a="sc-del-s" data-i="${i}" aria-label="Togli lo sconto">✕</button></div>${x.proposta ? `<small class="sc-nota">⚠️ ${esc(x.proposta)}</small>` : ''}</div>`;
+  const tipo = scTipoDi(x.desc), letto = x.desc && x.desc !== tipo && !scTipiSconto().includes(x.desc) ? x.desc : '';
+  return `<div class="sc-r meno ${x.dubbio ? 'dub' : ''}"><div class="sc-r2"><select class="in sc-art" data-ss="${i}" data-k="tipo">${scTipiSconto().map(t => `<option ${t === tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><input class="in sc-imp" data-ss="${i}" data-k="imp" inputmode="decimal" value="${impTxt(x.imp)}" placeholder="-0,00"><button class="sc-x" data-a="sc-del-s" data-i="${i}" aria-label="Togli lo sconto">✕</button></div>${x.proposta || letto ? `<small class="sc-nota">${x.proposta ? '⚠️ ' + esc(x.proposta) : 'letto “' + esc(letto) + '”'}</small>` : ''}</div>`;
 }
+/* l'uscita di cassa segue subtotale + sconti, finché non la scrivi tu a mano */
+function scRicalcUscita() { const b = S.bozza; if (!b || b.uscitaManuale) return; b.uscita = r2((b.subtot ?? scSpesa(b)) + scSconti(b)); }
 function totSc() {
   const b = S.bozza, spesa = scSpesa(b), sconti = scSconti(b), base = b.subtot ?? spesa, attesa = r2(base + sconti);
   const vuote = b.righe.filter(r => r.imp == null || !isFinite(r.imp)).length;
@@ -2544,10 +2595,10 @@ function totSc() {
   }
   else if (b.fonte === 'foto') chk = `<div class="sc-ko">Non ho letto il subtotale: scrivilo per controllare la somma.</div>`;
   let chkU = '';
-  if (b.uscita != null && Math.abs(r2(b.uscita - attesa)) >= .005) { const d = r2(b.uscita - attesa); chkU = `<div class="sc-ko">❌ Subtotale + sconti fa ${eur2(attesa)}, ma il totale pagato è ${eur2(b.uscita)} (differenza ${eur2(d)}).${d < 0 ? ` Controlla il totale sullo scontrino; se manca uno sconto: <button class="link" data-a="sc-diff-sconto" data-v="${d}">＋ aggiungi ${eur2(d)} come sconto</button>` : ''}</div>`; }
+  if (b.uscita != null && Math.abs(r2(b.uscita - attesa)) >= .005) { const d = r2(b.uscita - attesa); chkU = `<div class="sc-ko">❌ Subtotale + sconti fa ${eur2(attesa)}, ma il totale pagato è ${eur2(b.uscita)} (differenza ${eur2(d)}). <button class="link" data-a="sc-usa-attesa">Ho pagato ${eur2(attesa)}: correggi il totale pagato</button>${d < 0 ? ` Controlla il totale sullo scontrino; se manca uno sconto: <button class="link" data-a="sc-diff-sconto" data-v="${d}">＋ aggiungi ${eur2(d)} come sconto</button>` : ''}</div>`; }
   return `<div class="sc-kv"><span>Spesa (somma articoli)</span><b>${eur2(spesa)}</b></div>
     <div class="sc-kv"><span>Subtotale sullo scontrino</span><input class="in sc-imp" id="sc-subtot" inputmode="decimal" value="${impTxt(b.subtot)}" placeholder="${b.fonte === 'foto' ? 'da scrivere' : 'facoltativo'}"></div>${chk}
-    <div class="sc-kv"><span>Sconti a valle</span><b>${eur2(sconti)}</b></div>
+    <div class="sc-kv"><span>Sconti e buoni</span><b>${eur2(sconti)}</b></div>
     <div class="sc-kv big"><span>Uscita di cassa<small>totale pagato</small></span><input class="in sc-imp" id="sc-uscita" inputmode="decimal" value="${impTxt(b.uscita)}" placeholder="${impTxt(attesa)}"></div>${chkU}`;
 }
 function scDoppio(b) {
@@ -2571,9 +2622,9 @@ function viewScontrino() {
     <div class="sez"><h2>Articoli (${b.righe.length})</h2>${nc ? `<small class="warn-t">${nc} da classificare</small>` : dub ? `<small class="muted">${dub} da controllare</small>` : ''}</div>
     <div class="card sc-righe">${b.righe.map(rigaSc).join('') || '<div class="empty small">Nessuna riga.</div>'}
       <button class="cat-add sc-add" data-a="sc-add-r"><span>+</span>Aggiungi una riga</button></div>
-    <div class="sez"><h2>Sconti dopo il subtotale</h2></div>
+    <div class="sez"><h2>Sconti e buoni dopo il subtotale</h2></div>
     <div class="card sc-righe">${b.sconti.map(rigaSconto).join('') || '<div class="empty small">Nessuno sconto.</div>'}
-      <button class="cat-add sc-add" data-a="sc-add-s"><span>+</span>Aggiungi uno sconto</button></div>
+      <button class="cat-add sc-add" data-a="sc-add-s"><span>+</span>Aggiungi sconto o buono</button></div>
     <div class="card sc-tot" id="sc-tot">${totSc()}</div>
     <div class="sh-actions sc-act">${b.id ? '<button class="btn-del" data-a="sc-del">Elimina</button>' : '<button class="btn-sec" data-a="sc-annulla">Annulla</button>'}<button class="btn-pri" data-a="sc-salva">Salva scontrino</button></div>`;
   return h;
@@ -2591,7 +2642,7 @@ async function scSalva() {
   if (nc && !confirm(`${nc} righ${nc === 1 ? 'a è' : 'e sono'} ancora da classificare. Salvare lo stesso? Restano evidenziate.`)) return;
   const dop = !b.id && scDoppio(b);
   if (dop && !confirm(`Sembra già registrato (${dop.pv}, ${labelDataSc(dop.data)}, stessa spesa). Salvare lo stesso?`)) return;
-  const spesa = r2(righe.reduce((a, r) => a + r.imp, 0)), sconti = b.sconti.filter(x => x.imp != null && isFinite(x.imp) && x.imp !== 0).map(x => ({ desc: (x.desc || 'Sconto').trim(), imp: -Math.abs(r2(x.imp)) }));
+  const spesa = r2(righe.reduce((a, r) => a + r.imp, 0)), sconti = b.sconti.filter(x => x.imp != null && isFinite(x.imp) && x.imp !== 0).map(x => ({ desc: scTipoDi(x.desc), imp: -Math.abs(r2(x.imp)) }));
   const subtot = b.subtot ?? spesa, uscita = b.uscita ?? r2(subtot + sconti.reduce((a, x) => a + x.imp, 0));
   const dati = { data: b.data, pv: b.pv, righe: righe.map(r => ({ art: r.art.trim(), cat: r.cat || '', imp: r2(r.imp) })), sconti, subtot: r2(subtot), spesa, uscita: r2(uscita), fonte: b.fonte || 'foto', modificato: Date.now() };
   if (b.id) scrivi(updateDoc(doc(db, 'scontrini', b.id), dati));
@@ -2663,6 +2714,10 @@ function viewImpSc() {
     <div class="sez"><h2>Categorie</h2><button class="link" data-a="scc-nuova">+ Nuova</button></div>
     <div class="card list">${scCats().map(c => { const x = scCat(c.nome); return `<div class="row"><span class="ic sm" style="background:${tint(x.colore, .16)}">${x.icona}</span><span class="row-main"><b>${esc(c.nome)}</b><small>${esc(c.macro)}${uso[c.nome] ? ' · ' + uso[c.nome] + ' righe' : ''}</small></span>${uso[c.nome] ? '' : `<button class="btn-mini ico" data-a="scc-del" data-v="${esc(c.nome)}" aria-label="Elimina">🗑️</button>`}</div>`; }).join('')}</div>
     
+    <div class="sez"><h2>Sconti</h2><button class="link" data-a="sct-nuovo">+ Nuovo</button></div>
+    <div class="card list">${scTipiSconto().map(t => { const n = S.scontrini.reduce((a, s) => a + (s.sconti || []).filter(x => scTipoDi(x.desc) === t).length, 0); return `<div class="row"><span class="ic sm" style="background:${tint('#0EA5E9', .13)}">${/pasto/i.test(t) ? '🍽️' : /prepagat|regalo|carta/i.test(t) ? '💳' : '🏷️'}</span><span class="row-main"><b>${esc(t)}</b><small>${n ? n + ' us' + (n === 1 ? 'o' : 'i') : 'Mai usato'}</small></span>${n || scTipiSconto().length < 2 ? '' : `<button class="btn-mini ico" data-a="sct-del" data-v="${esc(t)}" aria-label="Elimina">🗑️</button>`}</div>`; }).join('')}</div>
+    <p class="muted small">Buoni pasto e carte prepagate si scrivono come uno sconto: l’uscita di cassa è quello che hai pagato davvero.</p>
+
     <div class="sez"><h2>Come fotografare</h2></div>
     <div class="card note-card">📷 Scontrino <b>steso su un fondo scuro e uniforme</b>, tutto inquadrato, buona luce e niente ombre. Se è lungo, fotografalo in 2–3 pezzi lasciando qualche riga in comune. La foto viene letta sul telefono, senza mandarla a nessuno.</div>`;
 }
@@ -2682,10 +2737,13 @@ document.addEventListener('click', e => {
     case 'sc-pv-nuovo': { const n = nuovoPv(d.v); if (n && b) { b.pv = n; render(); } break; }
     case 'sc-add-r': if (b) { b.righe.push({ art: '', cat: '', imp: null }); render(); setTimeout(() => document.querySelector(`[data-sr="${b.righe.length - 1}"][data-k="art"]`)?.focus(), 30); } break;
     case 'sc-del-r': if (b) { b.righe.splice(+d.i, 1); render(); } break;
-    case 'sc-add-s': if (b) { b.sconti.push({ desc: 'Sconto', imp: null }); render(); setTimeout(() => document.querySelector(`[data-ss="${b.sconti.length - 1}"][data-k="imp"]`)?.focus(), 30); } break;
-    case 'sc-del-s': if (b) { b.sconti.splice(+d.i, 1); render(); } break;
+    case 'sc-add-s': if (b) { b.sconti.push({ desc: scTipiSconto()[0], imp: null }); render(); setTimeout(() => document.querySelector(`[data-ss="${b.sconti.length - 1}"][data-k="imp"]`)?.focus(), 30); } break;
+    case 'sc-del-s': if (b) { b.sconti.splice(+d.i, 1); scRicalcUscita(); render(); } break;
+    case 'sc-usa-attesa': if (b) { b.uscita = r2((b.subtot ?? scSpesa(b)) + scSconti(b)); b.uscitaManuale = false; render(); } break;
+    case 'sct-nuovo': { const n = (prompt('Nuovo tipo di sconto (es. Buono regalo):') || '').trim(); if (!n) break; const t = scTipiSconto(); if (t.some(x => x.toLowerCase() === n.toLowerCase())) { toast('Questo tipo c’è già'); break; } const tipiSconto = [...t, n]; S.scSet = { ...S.scSet, tipiSconto }; scrivi(setDoc(doc(db, 'impostazioni', 'scontrini'), { tipiSconto }, { merge: true })); render(); break; }
+    case 'sct-del': { if (scTipiSconto().length < 2 || !confirm(`Togliere il tipo “${d.v}”?`)) break; const tipiSconto = scTipiSconto().filter(x => x !== d.v); S.scSet = { ...S.scSet, tipiSconto }; scrivi(setDoc(doc(db, 'impostazioni', 'scontrini'), { tipiSconto }, { merge: true })); render(); break; }
     case 'sc-usa-alt': if (b) { const r = b.righe[+d.i]; if (r) { r.letto = r.letto ?? r.imp; r.imp = +d.v; r.proposta = `letto ${impTxt(r.letto)}, corretto a mano`; render(); } } break;
-    case 'sc-diff-sconto': if (b) { b.sconti.push({ desc: 'Sconto (da descrivere)', imp: r2(+d.v), dubbio: true }); render(); } break;
+    case 'sc-diff-sconto': if (b) { b.sconti.push({ desc: scTipiSconto()[0], imp: r2(+d.v), dubbio: true }); render(); } break;
     case 'sc-mese': { const m = scMeseF(S.scF); scSetMese(m ? addMese(m, +d.k) : meseOggi()); render(); break; }
     case 'sc-periodo': sheetScPeriodo(); break;
     case 'sc-per': if (d.v === 'mese') scSetMese(meseOggi()); else if (d.v === 'tutto') S.scF = { ...S.scF, dal: '', al: '' }; else S.scF = { ...S.scF, dal: $('#scp-dal').value, al: $('#scp-al').value }; closeSheet(); render(); break;
@@ -2716,14 +2774,17 @@ document.addEventListener('input', e => {
     } else if (el.dataset.k === 'imp') { const v = parseImp(el.value); r.imp = el.value.trim() === '' || !isFinite(v) ? null : v; scAggiornaTot(); }
   } else if (el.dataset.ss !== undefined) {
     const x = b.sconti[+el.dataset.ss]; if (!x) return;
-    if (el.dataset.k === 'desc') x.desc = el.value; else { const v = parseImp(el.value); x.imp = el.value.trim() === '' || !isFinite(v) ? null : -Math.abs(v); scAggiornaTot(); }
+    if (el.dataset.k === 'imp') { const v = parseImp(el.value); x.imp = el.value.trim() === '' || !isFinite(v) ? null : -Math.abs(v); scRicalcUscita(); scAggiornaTot(); }
   } else if (el.id === 'sc-subtot' || el.id === 'sc-uscita') {
-    const v = parseImp(el.value), k = el.id === 'sc-subtot' ? 'subtot' : 'uscita'; b[k] = el.value.trim() === '' || !isFinite(v) ? null : v; scAggiornaTot();
+    const v = parseImp(el.value), k = el.id === 'sc-subtot' ? 'subtot' : 'uscita'; b[k] = el.value.trim() === '' || !isFinite(v) ? null : v;
+    if (k === 'uscita') b.uscitaManuale = b.uscita != null; else scRicalcUscita();
+    scAggiornaTot();
   }
 });
 document.addEventListener('change', e => {
   const el = e.target, id = el.id, b = S.bozza;
   if (id === 'sc-cam' || id === 'sc-cam2') { scAvviaOcr([...el.files], true); return; }
+  if ((id === 'sc-cam-ult' || id === 'sc-cam-tutto') && el.files.length) { scTogliFoto(id === 'sc-cam-tutto'); scAvviaOcr([...el.files], true); return; }
   if (id === 'sc-gal') { scAvviaOcr([...el.files], false); return; }
   if (id && id.startsWith('scf-')) { S.scF = { ...S.scF, [id.slice(4)]: el.value }; render(); return; }
   if (!b || S.view !== 'scontrino') return;
@@ -2731,6 +2792,8 @@ document.addEventListener('change', e => {
   else if (id === 'sc-pv') {
     if (el.value === '__nuovo') { const n = nuovoPv(); b.pv = n || b.pv; render(); }
     else { b.pv = el.value; render(); }
+  } else if (el.dataset.ss !== undefined && el.dataset.k === 'tipo') {
+    const x = b.sconti[+el.dataset.ss]; if (x) x.desc = el.value;
   } else if (el.dataset.sr !== undefined && el.dataset.k === 'cat') {
     const i = +el.dataset.sr, r = b.righe[i];
     if (el.value === '__nuova') { sheetNuovaCatSc(nome => { r.cat = nome; r.catManuale = true; render(); }); el.value = r.cat || ''; return; }
