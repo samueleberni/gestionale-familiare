@@ -289,6 +289,19 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
+/* risparmio del mese (v1.60) */
+.sav-card{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sav-card .sav-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#FDF2F8;flex:none}
+.sav-card.ok{background:#F0FDF4}
+.sav-card.ok .sav-ic{background:#16A34A;color:#fff;font-weight:800}
+.sav-card.ok b{color:#15803D}
+.sav-card b{white-space:normal;overflow:visible;text-overflow:clip}
+.sav-card small{display:block;color:var(--muted);font-size:12.5px}
+.warn{color:#B45309}
+.sav-kv{padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.sav-kv>div{display:flex;justify-content:space-between;gap:10px}
+.sav-kv>div.tot{border-top:1px solid #EEEDF5;padding-top:6px;font-weight:700}
+.sav-kv p{margin:2px 0 0;font-size:12.5px}
 /* scontrini (v1.50) */
 .btn-imp.sc{background:#E0F2FE;color:#0369A1}
 .sc-filtri{padding:10px 12px}
@@ -339,7 +352,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.50';
+const VERSIONE = 'v1.60';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -415,6 +428,7 @@ function parseImp(s) {
   s = String(s || '').trim().replace(/€|\s/g, '');
   if (!s) return 0;
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); /* 1.000 = mille (v1.60) */
   const n = Number(s);
   return isFinite(n) ? Math.round(n * 100) / 100 : NaN;
 }
@@ -425,7 +439,7 @@ const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.
 /* ---------- stato ---------- */
 const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: '', al: '', pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false } };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
-const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset'];
+const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
 function stopAll() { Object.values(unsub).forEach(f => { try { f(); } catch (e) {} }); unsub = {}; }
 const errData = e => toast('Errore di lettura: ' + (e.code || e.message));
@@ -434,7 +448,7 @@ const catById = id => S.cats.find(c => c.id === id) || { id, nome: 'Senza catego
 /* ---------- autenticazione ---------- */
 onAuthStateChanged(auth, user => {
   stopAll(); closeSheet(true);
-  S.user = user; S.profilo = null; S.cats = []; S.movs = []; S.ric = []; S.utenti = []; S.budget = {}; S.eventi = []; S.calSet = {};
+  S.user = user; S.risparmi = {}; S.profilo = null; S.cats = []; S.movs = []; S.ric = []; S.utenti = []; S.budget = {}; S.eventi = []; S.calSet = {};
   S.pronto = { cats: false, movs: false };
   if (!user) { renderLogin(); return; }
   renderSplash();
@@ -546,6 +560,7 @@ function startData() {
   unsub.prodotti = onSnapshot(collection(db, 'prodotti'), snap => { S.prodotti = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, errData);
   unsub.spesaset = onSnapshot(doc(db, 'impostazioni', 'spesa'), snap => { S.spesaSet = snap.exists() ? snap.data() : {}; render(); }, errData);
   unsub.scontrini = onSnapshot(collection(db, 'scontrini'), snap => { S.scontrini = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.pronto.scontrini = true; if (S.view !== 'scontrino') render(); }, errData);
+  unsub.risparmi = onSnapshot(collection(db, 'risparmi'), snap => { S.risparmi = {}; snap.docs.forEach(d => { S.risparmi[d.id] = d.data().importo; }); if (S.view !== 'scontrino') render(); }, errData);
   unsub.scset = onSnapshot(doc(db, 'impostazioni', 'scontrini'), snap => { S.scSet = snap.exists() ? snap.data() : {}; if (S.view !== 'scontrino') render(); }, errData);
 }
 function subMovs() {
@@ -607,8 +622,16 @@ function calcolo() {
   const bud = id => cents(S.budget[`${m}_${id}`]);
   let budU = 0, budE = 0;
   S.cats.forEach(c => { if (c.tipo === 'entrata') budE += bud(c.id); else budU += bud(c.id); });
-  return { sp, en, totU, totE, budU, budE, bud };
+  /* v1.60: "messo da parte" del mese → spese non tracciate = risparmio dalle spese segnate − messo da parte (solo se positivo) */
+  const totUtr = totU, sav = (S.risparmi || {})[m];
+  let nt = 0, ecc = 0;
+  if (sav != null) { const d = totE - totU - cents(sav); if (d > 0) { nt = d; sp[NT_ID] = (sp[NT_ID] || 0) + d; totU += d; } else ecc = -d; }
+  return { sp, en, totU, totE, budU, budE, bud, totUtr, sav, nt, ecc };
 }
+const NT_ID = 'cat_nontracciate';
+const ultimoGiorno = m => { const [y, mm] = m.split('-').map(Number); return `${m}-${pad(new Date(y, mm, 0).getDate())}`; };
+const movNT = k => ({ id: '_nt', virt: true, data: ultimoGiorno(S.mese), descrizione: 'Spese non tracciate', importo: k.nt / 100, tipo: 'uscita', catId: NT_ID });
+const movsK = k => k.nt ? [movNT(k), ...S.movs] : S.movs;
 const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva !== false || (tipo === 'uscita' ? k.sp[c.id] : k.en[c.id]) || k.bud(c.id)));
 
 /* ---------- viste ---------- */
@@ -647,12 +670,19 @@ function viewBudget(k) {
   return h + (S.tab === 'panoramica' ? panoramica(k) : elencoCategorie(k, S.tab === 'spese' ? 'uscita' : 'entrata'));
 }
 function panoramica(k) {
-  const ultimi = S.movs.slice(0, 6);
+  const ultimi = movsK(k).slice(0, 6), rr = k.totE - k.totU, ra = k.budE - k.budU;
   return `<div class="card donut-card">${donut(k)}</div>
+    <div class="stats">${stat('↘', '#16A34A', fmt(k.totE), 'Entrate')}${stat('◎', '#0EA5E9', fmt(k.budE), 'Budget entrate', 'apri-budget')}${diffStat(k.totE - k.budE, 'Differenza')}</div>
     <div class="stats">${stat('↗', '#F97316', fmt(k.totU), 'Speso')}${stat('◎', '#7B5CFF', fmt(k.budU), 'Budget spese', 'apri-budget')}${diffStat(k.budU - k.totU, 'Differenza')}</div>
-    <div class="stats">${stat('↘', '#16A34A', fmt(k.totE), 'Entrate')}${stat('◎', '#0EA5E9', fmt(k.budE), 'Budget entrate', 'apri-budget')}${diffStat(k.totE - k.totU, 'Saldo del mese')}</div>
+    <div class="stats">${stat('€', '#0F766E', fmt(rr), 'Risparmio reale', null, rr < 0 ? 'neg' : '')}${stat('◎', '#A855F7', fmt(ra), 'Risparmio atteso', null, ra < 0 ? 'neg' : '')}${diffStat(rr - ra, 'Differenza')}</div>
+    ${cardRisparmio(k)}
     <div class="sez"><h2>Ultimi movimenti</h2><button class="link" data-a="vai" data-v="movimenti">Vedi tutti</button></div>
     <div class="card list">${!S.pronto.movs ? '<div class="empty">Caricamento…</div>' : ultimi.length ? ultimi.map(rigaMov).join('') : '<div class="empty">Nessun movimento in questo mese.</div>'}</div>`;
+}
+function cardRisparmio(k) {
+  const ml = labelMese(S.mese).split(' ')[0];
+  if (k.sav == null) return `<button class="sav-card" data-a="risparmio"><span class="sav-ic">🐷</span><span class="row-main"><b>Quanto avete messo da parte a ${ml}?</b><small>Indicalo a mese chiuso: le spese non segnate si aggiungono da sole.</small></span><span class="chev-r">›</span></button>`;
+  return `<button class="sav-card ok" data-a="risparmio"><span class="sav-ic">✓</span><span class="row-main"><b>Risparmio già validato</b><small>${k.ecc ? '<span class="warn">Messo da parte più del risparmio dell’app: controlla entrate e spese.</span>' : 'Tocca per modificarlo.'}</small></span><span class="chev-r">›</span></button>`;
 }
 function donut(k) {
   const segs = S.cats.filter(c => c.tipo === 'uscita' && k.sp[c.id] > 0).map(c => ({ c, v: k.sp[c.id] }));
@@ -675,6 +705,7 @@ function donut(k) {
 }
 function rigaMov(x) {
   const c = catById(x.catId), e = x.tipo === 'entrata';
+  if (x.virt) return `<button class="row" data-a="risparmio"><span class="ic" style="background:${tint(c.colore, .15)}">${c.icona}</span><span class="row-main"><b>${esc(x.descrizione)}</b><small>${labelData(x.data)} · ${esc(c.nome)} · <i class="tag">automatica</i></small></span><span class="amt">−${fmt(cents(x.importo))}</span></button>`;
   return `<button class="row" data-a="edit-mov" data-id="${x.id}"><span class="ic" style="background:${tint(c.colore, .15)}">${c.icona}</span><span class="row-main"><b>${esc(x.descrizione)}</b><small>${labelData(x.data)} · ${esc(c.nome)}${x.ricorrenteId ? ' · <i class="tag">fissa</i>' : ''}</small></span><span class="amt ${e ? 'pos' : ''}">${e ? '+' : '−'}${fmt(cents(x.importo))}</span></button>`;
 }
 function elencoCategorie(k, tipo) {
@@ -688,14 +719,14 @@ function elencoCategorie(k, tipo) {
 function cardCat(c, k, isU) {
   const v = (isU ? k.sp[c.id] : k.en[c.id]) || 0, b = k.bud(c.id);
   const pct = b > 0 ? Math.round(v / b * 100) : null, over = isU && b > 0 && v > b, open = !!S.open[c.id];
-  const right = b > 0 ? (over ? `<span class="neg">${fmt0(v)}</span> / ${fmt0(b)}` : `${pct}% / ${fmt0(b)}`) : `${fmt0(v)} <span class="muted">· senza budget</span>`;
+  const right = b > 0 ? `${over ? `<span class="neg">${fmt0(v)}</span>` : fmt0(v)} / ${fmt0(b)}` : `${fmt0(v)} <span class="muted">· senza budget</span>`;
   let h = `<div class="card cat ${open ? 'open' : ''}" style="--cc:${c.colore};--ct:${tint(c.colore, .06)}">
     <button class="cat-h" data-a="toggle-cat" data-id="${c.id}"><span class="ic" style="background:${tint(c.colore, .16)}">${c.icona}</span><b>${esc(c.nome)}${c.attiva === false ? ' <small class="muted">(disattivata)</small>' : ''}</b><span class="cat-r">${right}</span><span class="chev">▲</span></button>`;
   if (open) {
-    const movs = S.movs.filter(x => x.catId === c.id && x.tipo === c.tipo);
+    const movs = movsK(k).filter(x => x.catId === c.id && x.tipo === c.tipo);
     const terza = b > 0 ? `<div><span>${isU ? (over ? 'Sforato di' : 'Residuo') : (v >= b ? 'Sopra budget' : 'Mancano')}</span><b class="${over ? 'neg' : ''}">${fmt(Math.abs(b - v))}</b></div>` : '';
     h += `<div class="cat-b"><div class="cat-top">${ring(pct, c.colore, over)}<div class="cat-kv"><div><span>${isU ? 'Speso' : 'Incassato'}</span><b>${fmt(v)}</b></div><div><span>Budget</span><b>${b > 0 ? fmt(b) : '—'}</b></div>${terza}</div></div>
-      <div class="cat-list">${movs.length ? movs.map(x => `<button class="crow" data-a="edit-mov" data-id="${x.id}"><span><b>${esc(x.descrizione)}</b><small>${labelData(x.data)}${x.ricorrenteId ? ' · <i class="tag">fissa</i>' : ''}</small></span><b>${fmt(cents(x.importo))}</b></button>`).join('') : '<div class="empty small">Nessun movimento in questo mese.</div>'}</div>
+      <div class="cat-list">${movs.length ? movs.map(x => `<button class="crow" ${x.virt ? 'data-a="risparmio"' : `data-a="edit-mov" data-id="${x.id}"`}><span><b>${esc(x.descrizione)}</b><small>${labelData(x.data)}${x.ricorrenteId ? ' · <i class="tag">fissa</i>' : ''}${x.virt ? ' · <i class="tag">automatica</i>' : ''}</small></span><b>${fmt(cents(x.importo))}</b></button>`).join('') : '<div class="empty small">Nessun movimento in questo mese.</div>'}</div>
       <button class="cat-add" data-a="nuovo-mov" data-cat="${c.id}" data-tipo="${c.tipo}"><span>+</span>Aggiungi ${isU ? 'spesa' : 'entrata'} in ${esc(c.nome)}</button></div>`;
   }
   return h + `</div>`;
@@ -715,7 +746,7 @@ function viewMovimenti(k) {
 function listaMov() {
   if (!S.pronto.movs) return `<div class="card empty">Caricamento…</div>`;
   const q = S.cerca.trim().toLowerCase();
-  const xs = S.movs.filter(x => (S.filtro === 'tutti' || x.tipo === S.filtro) && (!q || (x.descrizione || '').toLowerCase().includes(q) || catById(x.catId).nome.toLowerCase().includes(q)));
+  const xs = movsK(calcolo()).filter(x => (S.filtro === 'tutti' || x.tipo === S.filtro) && (!q || (x.descrizione || '').toLowerCase().includes(q) || catById(x.catId).nome.toLowerCase().includes(q)));
   if (!xs.length) return `<div class="card empty">Nessun movimento.</div>`;
   const g = {}; xs.forEach(x => (g[x.data] = g[x.data] || []).push(x));
   return Object.keys(g).sort().reverse().map(d => `<div class="day">${labelData(d)}</div><div class="card list">${g[d].map(rigaMov).join('')}</div>`).join('');
@@ -838,6 +869,37 @@ function salvaMov() {
   toast(data.slice(0, 7) !== S.mese ? `Salvato in ${labelMese(data.slice(0, 7))}` : (F.id ? 'Movimento aggiornato' : 'Movimento salvato'));
 }
 
+function sheetRisparmio() {
+  const k = calcolo(), m = S.mese;
+  F = { kind: 'sav', mese: m };
+  openSheet(`${shHead('Messo da parte · ' + labelMese(m))}
+    <p class="note small">Quanto avete messo da parte questo mese nei conti di risparmio. Non contate gli interessi e gli spostamenti tra un conto di risparmio e l’altro. Se avete preso dai risparmi, scrivete l’importo con il meno davanti.</p>
+    <label class="fl" for="f-sav">Messo da parte</label><div class="imp"><input id="f-sav" inputmode="decimal" placeholder="0,00" value="${k.sav != null ? impInput(k.sav) : ''}" autocomplete="off"><span>€</span></div>
+    <div class="card sav-kv" id="sav-kv"></div>
+    <div class="sh-actions">${k.sav != null ? '<button class="btn-del" data-a="del-sav">Rimuovi</button>' : ''}<button class="btn-pri" data-a="salva-sav">Salva</button></div>`);
+  savAnteprima();
+  if (k.sav == null) setTimeout(() => $('#f-sav')?.focus(), 260);
+}
+function savAnteprima() {
+  const el = $('#sav-kv'); if (!el) return;
+  const k = calcolo(), rApp = k.totE - k.totUtr, t = $('#f-sav').value.trim(), v = parseImp(t);
+  let h = `<div><span>Entrate del mese</span><b>${fmt(k.totE)}</b></div><div><span>Spese segnate</span><b>${fmt(k.totUtr)}</b></div><div><span>Risparmio dalle spese segnate</span><b>${fmt(rApp)}</b></div>`;
+  if (t && isFinite(v)) {
+    const d = rApp - Math.round(v * 100);
+    h += `<div><span>Messo da parte</span><b>${fmt(Math.round(v * 100))}</b></div>` + (d > 0 ? `<div class="tot"><span>Spese non tracciate</span><b class="neg">${fmt(d)}</b></div><p class="muted small">Si aggiunge una voce automatica in “Spese non tracciate”. Se poi segnate una spesa dimenticata, la voce si riduce da sola.</p>`
+      : d < 0 ? `<div class="tot"><span>Messo da parte in più</span><b>${fmt(-d)}</b></div><p class="warn small">Avete messo da parte più del risparmio dell’app: forse manca un’entrata o una spesa è segnata due volte. Non aggiungo nessuna voce.</p>`
+      : `<div class="tot"><span>Spese non tracciate</span><b>${fmt(0)}</b></div><p class="muted small">Torna al centesimo.</p>`);
+  }
+  el.innerHTML = h;
+}
+function salvaRisparmio() {
+  const t = $('#f-sav').value.trim(), v = parseImp(t);
+  if (!t || !isFinite(v)) return toast('Inserisci un importo valido');
+  const b = writeBatch(db);
+  if (!S.cats.some(c => c.id === NT_ID)) b.set(doc(db, 'categorie', NT_ID), { nome: 'Spese non tracciate', icona: '💸', colore: '#94A3B8', tipo: 'uscita', ordine: 99, attiva: true });
+  b.set(doc(db, 'risparmi', F.mese), { mese: F.mese, importo: Math.round(v * 100) / 100, da: S.user.uid, modificato: Date.now() });
+  scrivi(b.commit()); closeSheet(); toast('Risparmio validato');
+}
 function sheetBudget() {
   const m = S.mese;
   const row = c => `<div class="brow"><span class="ic sm" style="background:${tint(c.colore, .15)}">${c.icona}</span><span class="bn">${esc(c.nome)}</span><div class="imp sm"><input inputmode="decimal" data-bud="${c.id}" value="${impInput(S.budget[m + '_' + c.id])}" placeholder="0,00" aria-label="Budget ${esc(c.nome)}"><span>€</span></div></div>`;
@@ -2705,6 +2767,9 @@ document.addEventListener('click', e => {
     case 'chiudi': closeSheet(); break;
     case 'nuovo-mov': sheetMov(null, { cat: d.cat, tipo: d.tipo }); break;
     case 'edit-mov': sheetMov(d.id); break;
+    case 'risparmio': sheetRisparmio(); break;
+    case 'salva-sav': salvaRisparmio(); break;
+    case 'del-sav': if (confirm('Togliere il risparmio indicato per ' + labelMese(F.mese) + '? La voce delle spese non tracciate sparisce.')) { scrivi(deleteDoc(doc(db, 'risparmi', F.mese))); closeSheet(); toast('Risparmio tolto'); } break;
     case 'salva-mov': salvaMov(); break;
     case 'del-mov': if (confirm('Eliminare questo movimento?')) { scrivi(deleteDoc(doc(db, 'movimenti', F.id))); closeSheet(); toast('Movimento eliminato'); } break;
     case 'f-tipo': {
@@ -2768,6 +2833,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.dataset && e.target.dataset.imp !== undefined) { const i = +e.target.dataset.imp; F.righe[i].testo = e.target.value; const r = repById(indovinaRep(leggiProdotto(e.target.value).nome, imparati()).rep); const el = $('#imp-r' + i); if (el) { el.textContent = r.icona; el.title = r.nome; } }
   else if (e.target.id === 'p-nome' && F.kind === 'prod') nomeProdCambiato();
+  else if (e.target.id === 'f-sav') savAnteprima();
   else if (e.target.id === 'cerca') { S.cerca = e.target.value; $('#movlist').innerHTML = listaMov(); }
   else if (e.target.dataset && e.target.dataset.bud !== undefined) totBudget();
   else if (e.target.id === 'e-tit' && (F.kind === 'evt' || F.kind === 'todo')) {
