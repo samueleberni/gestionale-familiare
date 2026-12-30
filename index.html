@@ -309,8 +309,8 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .sav-card .sav-ic{width:36px;height:36px}.sav-card .sav-ic svg{width:28px;height:28px}
 .page.con-top .mesenav{margin:-6px 0 6px}
 .page.con-top .mesenav+.seg{margin-bottom:10px}
-.donut-wrap{max-width:300px}
-@media(max-height:760px){.donut-wrap{max-width:180px}.donut-c b{font-size:16px}.donut-c small{font-size:11px}.donut-c .link{font-size:12px}.page.con-top .mesenav{margin:-10px 0 2px}.page.con-top .mesenav+.seg{margin-bottom:8px}.page.con-top .mesenav+.seg button{padding:7px 6px}}
+.donut-wrap{max-width:clamp(130px,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 545px) * 1.07),300px);max-width:clamp(130px,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 545px) * 1.07),300px)}
+@media(max-height:760px){.donut-c b{font-size:16px}.donut-c small{font-size:11px}.donut-c .link{font-size:12px}.page.con-top .mesenav{margin:-10px 0 2px}.page.con-top .mesenav+.seg{margin-bottom:8px}.page.con-top .mesenav+.seg button{padding:7px 6px}}
 @media(max-width:380px){.stat{padding:9px 8px 8px}.stat-r{gap:5px}.stat-r .stat-ic{width:20px;height:20px;font-size:11px;border-radius:6px}.stat b{font-size:14.5px}.stat small{font-size:11px}}
 
 /* v1.72: home a tutta altezza, senza scorrere */
@@ -411,7 +411,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.73';
+const VERSIONE = 'v1.74';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
