@@ -413,6 +413,29 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .sc-act{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 64px);background:var(--bg);padding:10px 0 16px;z-index:5;margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px}
 .chips.wrap{flex-wrap:wrap}
 .note-card{padding:14px 16px;font-size:14px;line-height:1.45}
+/* v1.90: sezione Attività */
+.att-cat{padding:0;overflow:hidden;margin-bottom:8px}
+.att-ch{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;text-align:left}
+.att-dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.att-cn{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.att-cn b{font-size:15px}
+.att-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.att-bar i{display:block;height:100%;border-radius:3px}
+.att-n{display:flex;flex-direction:column;align-items:flex-end;flex:none}.att-n b{font-size:16px}.att-n small{color:var(--muted);font-size:12px}
+.att-cat .chev{font-size:10px;color:var(--muted);transform:rotate(180deg);transition:transform .2s}.att-cat.open .chev{transform:none}
+.att-vl{border-top:1px solid var(--line);padding:4px 14px 8px 38px}
+.att-vr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}.att-vr+.att-vr{border-top:1px solid var(--line)}
+.att-g{min-height:0;padding:11px 14px}.att-gd{width:52px;white-space:nowrap;flex:none;color:var(--muted);font-size:13px;font-weight:600}
+.att-g .row-main b{font-weight:600}.att-g.vuoto .row-main b{color:var(--pri);font-weight:550}
+.att-pill{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;white-space:nowrap;flex:none}
+.att-piu{color:var(--pri);font-size:22px;font-weight:600;line-height:1;width:22px;text-align:center}
+.att-sez h2{display:flex;align-items:center;gap:8px}.att-sez h2 button{font-weight:700}
+.att-add{margin-top:16px}.att-add b{color:var(--pri)}
+.att-gr{margin-top:14px}.att-gr small{display:block;font-weight:700;font-size:12.5px;margin:0 0 6px 2px;text-transform:uppercase;letter-spacing:.03em}
+.att-gr .chips{gap:6px}.att-gr .chip{padding:7px 12px;font-size:13.5px}
+.att-arch-t{display:flex;justify-content:space-between;width:100%;margin-top:18px;padding:11px 14px;border-radius:14px;background:#fff;box-shadow:var(--sh);font-weight:650;color:var(--muted)}
+.tiles.t5{gap:10px}.tiles.t5 .tile{padding:12px 18px}.tiles.t5 .tile-ic{width:50px;height:50px;font-size:26px;border-radius:15px}
+@media(max-height:700px){.tiles.t5 .tile{padding:9px 16px}.tiles.t5 .tile-ic{width:44px;height:44px;font-size:23px}.tiles.t5 .tile b{font-size:18px}.tiles.t5 .tile-k strong{font-size:19px}}
+.tile-k .att-tk{font-size:15px;max-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-row input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -424,7 +447,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.83';
+const VERSIONE = 'v1.91';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -509,9 +532,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false } };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {} };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
-const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi'];
+const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi', 'attcfg'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
 function stopAll() { Object.values(unsub).forEach(f => { try { f(); } catch (e) {} }); unsub = {}; }
 const errData = e => toast('Errore di lettura: ' + (e.code || e.message));
@@ -521,7 +544,7 @@ const catById = id => S.cats.find(c => c.id === id) || { id, nome: 'Senza catego
 onAuthStateChanged(auth, user => {
   stopAll(); closeSheet(true);
   S.user = user; S.risparmi = {}; S.profilo = null; S.cats = []; S.movs = []; S.ric = []; S.utenti = []; S.budget = {}; S.eventi = []; S.calSet = {};
-  S.pronto = { cats: false, movs: false };
+  S.pronto = { cats: false, movs: false }; S.att = { cfg: null, anni: {}, pronto: false };
   if (!user) { renderLogin(); return; }
   renderSplash();
   unsub.profilo = onSnapshot(doc(db, 'utenti', user.uid), async snap => {
@@ -633,6 +656,7 @@ function startData() {
   unsub.spesaset = onSnapshot(doc(db, 'impostazioni', 'spesa'), snap => { S.spesaSet = snap.exists() ? snap.data() : {}; render(); }, errData);
   unsub.scontrini = onSnapshot(collection(db, 'scontrini'), snap => { S.scontrini = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.pronto.scontrini = true; if (S.view !== 'scontrino') render(); }, errData);
   unsub.risparmi = onSnapshot(collection(db, 'risparmi'), snap => { S.risparmi = {}; snap.docs.forEach(d => { S.risparmi[d.id] = d.data().importo; }); if (S.view !== 'scontrino') render(); }, errData);
+  attSub();
   unsub.scset = onSnapshot(doc(db, 'impostazioni', 'scontrini'), snap => { S.scSet = snap.exists() ? snap.data() : {}; if (S.view !== 'scontrino') render(); }, errData);
 }
 function subMovs() {
@@ -710,7 +734,7 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc };
+  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag };
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
@@ -723,12 +747,13 @@ const AREE = {
   spese: { nome: 'Gestione spese', ic: '💶', colore: '#7B5CFF', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
   tempo: { nome: 'Calendario', ic: '🗓️', colore: '#E5484D', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
   spesa: { nome: 'Lista della spesa', ic: '🛍️', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
-  scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
+  scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } },
+  attivita: { nome: 'Attività', ic: '📒', colore: '#D97706', voci: [['att', 'Panoramica', ICON.pie], ['att-giorni', 'Giorni', ICON.cal], ['att-anag', 'Anagrafica', ICON.gear]] }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
 const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
 /* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
-const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'] };
+const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'], att: ['att-nuovo', 'Attività di oggi'], 'att-giorni': ['att-nuovo', 'Attività di oggi'], 'att-anag': ['att-nuovo', 'Attività di oggi'] };
 function navBar(a) {
   const piu = S.view === 'imp-lista' ? (listaCorr() || S.liste.length === 1 ? ['nuovo-prod', 'Aggiungi un prodotto'] : ['nuova-lista', 'Nuova lista']) : NAV_PIU[S.view] || NAV_PIU[AREE[a].voci[0][0]];
   return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}${piu ? `<button class="nav-piu" style="--ac:${AREE[a].colore}" data-a="${piu[0]}" aria-label="${piu[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</nav>`;
@@ -871,6 +896,7 @@ function viewGenerali() {
       return `<div class="row"><span class="ic" style="background:${tint('#7B5CFF', .12)}">👤</span><span class="row-main"><b>${esc(u.nome || u.email)}</b><small>${esc(u.email)} · ${st}</small></span>${act}</div>`;
     }).join('') || '<div class="empty">Nessun utente.</div>'}</div>`;
   }
+  if (S.att.pronto && !attOn()) h += `<div class="sez"><h2>Attività</h2></div><div class="card list"><label class="row file-row" style="position:relative"><span class="ic" style="background:${tint('#D97706', .14)}">📒</span><span class="row-main"><b>Importa storico attività</b><small>File Excel già pulito (Data, Attività, Categoria)</small></span><span class="chev-r">›</span><input id="att-storico" type="file" accept=".xlsx,.xls"></label></div>`;
   h += `<div class="sez"><h2>Account</h2></div><div class="card list"><div class="row"><span class="ic" style="background:${tint('#7B5CFF', .12)}">🙂</span><span class="row-main"><b>${esc(S.profilo.nome || S.user.email)}</b><small>${esc(S.user.email)}</small></span><button class="btn-mini" data-a="esci">Esci</button></div></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
   return h;
@@ -884,11 +910,12 @@ function viewHome(k) {
   const scM = S.scontrini.filter(s => (s.data || '').startsWith(meseOggi())), scMese = { n: scM.length, u: scM.reduce((a, s) => a + scUscita(s), 0) };
   const [y, m, g] = t.split('-').map(Number);
   return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
-    <div class="tiles">
+    <div class="tiles t5">
       ${tile('budget', 'spese', 'Gestione spese', S.pronto.movs ? `<strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}</strong><i>a ${MESI_MIN[+S.mese.slice(5) - 1].slice(0, 3)}</i>` : '')}
       ${tile('calendario', 'tempo', 'Calendario', `<strong>${oggiEv}</strong><i>attività oggi</i>`)}
       ${tile('spesa', 'spesa', 'Lista della spesa', `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
       ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong><i>a ${MESI_MIN[+meseOggi().slice(5) - 1].slice(0, 3)}</i>` : '')}
+      ${tile('att', 'attivita', 'Attività', (v => v ? `<strong class="att-tk">${esc(v.nome)}</strong><i>oggi</i>` : `<strong>—</strong><i>oggi</i>`)(attVoce(attDi(t))))}
     </div>
     <div class="card list home-imp"><button class="row" data-a="area" data-v="generali"><span class="ic sm" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
@@ -2778,6 +2805,233 @@ document.addEventListener('change', e => {
     if (el.dataset.k === 'imp' || id === 'sc-subtot' || id === 'sc-uscita') { const v = parseImp(el.value); if (el.value.trim() && isFinite(v)) el.value = impTxt(el.dataset.ss !== undefined ? -Math.abs(v) : v); }
     const nc = b.righe.filter(r => !r.cat).length; const w = document.querySelector('.warn-t'); if (w) w.textContent = nc ? nc + ' da classificare' : '';
   }
+});
+
+
+/* ================= ATTIVITÀ (v1.90) =================
+   Gli impegni di Samuele, un'attività al giorno; la sezione la vedono tutti gli utenti abilitati (v1.91: dati condivisi).
+   attivita/cfg = { categorie:[{id,nome,colore}], voci:[{id,nome,cat,arch}] }
+   attivita/anno_AAAA = { g: { 'MM-GG': idVoce } } */
+const ATT_COL = ['#D97706', '#E5484D', '#0EA5E9', '#7B5CFF', '#16A34A', '#F59E0B', '#14B8A6', '#64748B', '#A16207', '#EC4899', '#8B5CF6', '#0F766E', '#F97316', '#84CC16'];
+const ATT_ORD = ['Sara', 'Amici', 'Famiglia', 'Parrocchia', 'Campo', 'Trofeo Benedetto', 'Sport', 'Lavoro', 'Casa', 'Eventi', 'Pasquaroli', 'AVO'];
+const attRef = () => doc(db, 'attivita', 'cfg');
+const attAnnoRef = y => doc(db, 'attivita', 'anno_' + y);
+const attOn = () => !!S.att.cfg;
+const attCats = () => S.att.cfg?.categorie || [];
+const attVoci = () => S.att.cfg?.voci || [];
+const attVoce = id => attVoci().find(v => v.id === id);
+const attCat = id => attCats().find(c => c.id === id) || { id, nome: 'Senza categoria', colore: '#9CA3AF' };
+const attDi = d => (S.att.anni[d.slice(0, 4)] || {})[d.slice(5)] || null;
+const attNuovoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function attSub() {
+  if (unsub.attcfg) return;
+  unsub.attcfg = onSnapshot(collection(db, 'attivita'), snap => {
+    S.att.cfg = null; S.att.anni = {};
+    snap.docs.forEach(d => { if (d.id === 'cfg') S.att.cfg = d.data(); else if (d.id.startsWith('anno_')) S.att.anni[d.id.slice(5)] = d.data().g || {}; });
+    S.att.pronto = true; render();
+  }, errData);
+}
+/* giorni del periodo (fino a oggi) con il conteggio per voce e per categoria */
+function attConta(dal, al) {
+  const fine = al < oggi() ? al : oggi(), perV = {}, perC = {};
+  let fatti = 0, vuoti = 0;
+  for (let d = dal; d <= fine; d = addG(d, 1)) {
+    const v = attDi(d);
+    if (!v) { vuoti++; continue; }
+    fatti++; perV[v] = (perV[v] || 0) + 1;
+    const c = attVoce(v)?.cat || '_'; perC[c] = (perC[c] || 0) + 1;
+  }
+  return { fatti, vuoti, perV, perC };
+}
+const attPeriodo = () => S.attTab === 'anno' ? [S.attAnno + '-01-01', S.attAnno + '-12-31'] : [S.attMese + '-01', ultimoGiorno(S.attMese)];
+function viewAtt() {
+  const anno = S.attTab === 'anno';
+  const nav = anno ? rigaNav('data-a="att-per" data-k="-1"', `<button class="mese-lbl" data-a="att-oggi">${S.attAnno}</button>`, 'data-a="att-per" data-k="1"')
+    : rigaNav('data-a="att-per" data-k="-1"', `<button class="mese-lbl" data-a="att-oggi">${labelMese(S.attMese)}</button>`, 'data-a="att-per" data-k="1"');
+  let h = fascia(nav, schede([['mese', 'Mese'], ['anno', 'Anno']], 'att-tab', S.attTab));
+  const [dal, al] = attPeriodo(), k = attConta(dal, al);
+  h += `<div class="stats">${stat('✓', '#16A34A', String(k.fatti), 'Giorni', null)}${stat('!', k.vuoti ? '#D97706' : '#9CA3AF', String(k.vuoti), 'Da compilare', k.vuoti ? 'att-vai-vuoti' : null)}${stat('≡', '#7B5CFF', String(Object.keys(k.perV).length), 'Attività diverse')}</div>`;
+  if (!k.fatti) return h + `<div class="card empty">Nessun giorno compilato in questo periodo.</div>`;
+  const cats = [...attCats(), ...(k.perC._ ? [{ id: '_', nome: 'Senza categoria', colore: '#9CA3AF' }] : [])].filter(c => k.perC[c.id]).sort((a, b) => k.perC[b.id] - k.perC[a.id]);
+  const max = Math.max(...cats.map(c => k.perC[c.id]));
+  h += `<div class="sez"><h2>Per categoria</h2></div>` + cats.map(c => {
+    const n = k.perC[c.id], open = !!S.attOpen[c.id];
+    const vs = Object.keys(k.perV).filter(v => (attVoce(v)?.cat || '_') === c.id).sort((a, b) => k.perV[b] - k.perV[a]);
+    return `<div class="card att-cat ${open ? 'open' : ''}"><button class="att-ch" data-a="att-apri" data-id="${c.id}"><span class="att-dot" style="background:${c.colore}"></span><span class="att-cn"><b>${esc(c.nome)}</b><span class="att-bar"><i style="width:${Math.max(n / max * 100, 3).toFixed(1)}%;background:${c.colore}"></i></span></span><span class="att-n"><b>${n}</b><small>${Math.round(n / k.fatti * 100)}%</small></span><span class="chev">▲</span></button>${open ? `<div class="att-vl">${vs.map(v => `<div class="att-vr"><span>${esc(attVoce(v)?.nome || '—')}</span><b>${k.perV[v]}</b></div>`).join('')}</div>` : ''}</div>`;
+  }).join('');
+  return h;
+}
+function viewAttGiorni() {
+  let h = fascia(rigaNav('data-a="att-mese" data-k="-1"', `<button class="mese-lbl" data-a="att-mese-oggi">${labelMese(S.attMese)}</button>`, 'data-a="att-mese" data-k="1"'));
+  const m = S.attMese, fine = m === meseOggi() ? oggi() : ultimoGiorno(m);
+  if (m > meseOggi()) return h + `<div class="card empty">Questo mese non è ancora cominciato.</div>`;
+  const rows = [];
+  for (let d = fine; d >= m + '-01'; d = addG(d, -1)) {
+    const v = attVoce(attDi(d)), c = v ? attCat(v.cat) : null;
+    rows.push(v ? `<button class="row att-g" data-a="att-giorno" data-v="${d}"><span class="att-gd">${GIORNI[dow(d)]} ${+d.slice(8)}</span><span class="row-main"><b>${esc(v.nome)}</b></span><span class="att-pill" style="background:${tint(c.colore, .14)};color:${c.colore}">${esc(c.nome)}</span></button>`
+      : `<button class="row att-g vuoto" data-a="att-giorno" data-v="${d}"><span class="att-gd">${GIORNI[dow(d)]} ${+d.slice(8)}</span><span class="row-main"><b>Da compilare</b></span><span class="att-piu">+</span></button>`);
+  }
+  return h + `<div class="card list">${rows.join('')}</div>`;
+}
+function viewAttAnag() {
+  const cats = attCats(), cnt = attContaTutto();
+  let h = '';
+  cats.forEach((c, i) => {
+    const vs = attVoci().filter(v => v.cat === c.id).sort((a, b) => (!!a.arch - !!b.arch) || (cnt[b.id] || 0) - (cnt[a.id] || 0) || a.nome.localeCompare(b.nome));
+    h += `<div class="sez att-sez"><h2><span class="att-dot" style="background:${c.colore}"></span><button data-a="att-cat-ed" data-id="${c.id}">${esc(c.nome)}</button></h2><span class="ord"><button data-a="att-cat-ord" data-id="${c.id}" data-k="-1" ${i === 0 ? 'disabled' : ''} aria-label="Sposta su">↑</button><button data-a="att-cat-ord" data-id="${c.id}" data-k="1" ${i === cats.length - 1 ? 'disabled' : ''} aria-label="Sposta giù">↓</button></span></div>
+      <div class="card list">${vs.map(v => `<button class="row ${v.arch ? 'off' : ''}" data-a="att-voce-ed" data-id="${v.id}"><span class="row-main"><b>${esc(v.nome)}</b>${v.arch ? '<small>archiviata</small>' : ''}</span><span class="muted">${cnt[v.id] || 0}</span></button>`).join('') || '<div class="empty small">Nessuna attività.</div>'}</div>`;
+  });
+  return h + `<div class="card list att-add"><button class="row" data-a="att-voce-ed"><span class="row-main"><b>+ Nuova attività</b></span></button><button class="row" data-a="att-cat-ed"><span class="row-main"><b>+ Nuova categoria</b></span></button></div>`;
+}
+function attContaTutto() { const n = {}; Object.values(S.att.anni).forEach(g => Object.values(g).forEach(v => { n[v] = (n[v] || 0) + 1; })); return n; }
+
+/* scelta dell'attività del giorno: pulsanti per categoria, archiviate in fondo */
+function sheetAttGiorno(d) {
+  F = { kind: 'att-g', data: d || oggi(), arch: false };
+  openSheet(`${shHead('Attività del giorno')}<div id="att-sh">${attShBody()}</div>`);
+}
+function attShBody() {
+  const cur = attDi(F.data), vs = attVoci(), arch = vs.filter(v => v.arch);
+  const gruppo = xs => attCats().map(c => { const g = xs.filter(v => v.cat === c.id); return g.length ? `<div class="att-gr"><small style="color:${c.colore}">${esc(c.nome)}</small><div class="chips wrap">${g.map(v => `<button class="chip ${cur === v.id ? 'on' : ''}" data-a="att-scegli" data-id="${v.id}">${esc(v.nome)}</button>`).join('')}</div></div>` : ''; }).join('');
+  return `<label class="fl" for="att-data">Giorno</label><input id="att-data" class="in" type="date" value="${F.data}" max="${oggi()}">
+    ${gruppo(vs.filter(v => !v.arch)) || '<div class="empty small">Nessuna attività: aggiungila qui sotto.</div>'}
+    ${arch.length ? `<button class="att-arch-t" data-a="att-arch">Archiviate (${arch.length}) <span>${F.arch ? '▲' : '▼'}</span></button>${F.arch ? gruppo(arch) : ''}` : ''}
+    <div class="sh-actions">${cur ? '<button class="btn-del" data-a="att-togli">Togli</button>' : ''}<button class="btn-sec" data-a="att-voce-ed" data-v="giorno">+ Nuova attività</button></div>`;
+}
+function attSalvaGiorno(d, v) {
+  const y = d.slice(0, 4), g = { ...(S.att.anni[y] || {}) };
+  if (v) g[d.slice(5)] = v; else delete g[d.slice(5)];
+  S.att.anni = { ...S.att.anni, [y]: g };
+  return scrivi(setDoc(attAnnoRef(y), { g }));
+}
+function attSalvaCfg(cfg) { S.att.cfg = { categorie: [], voci: [], ...S.att.cfg, ...cfg }; return scrivi(setDoc(attRef(), S.att.cfg)); }
+
+function sheetAttVoce(id, daGiorno) {
+  const v = id ? attVoce(id) : null, cnt = id ? attContaTutto()[id] || 0 : 0;
+  F = { ...(daGiorno ? { dataG: F.data } : {}), kind: 'att-v', id, cat: v?.cat || attCats()[0]?.id, arch: !!v?.arch, daGiorno };
+  const altre = attVoci().filter(x => x.id !== id).sort((a, b) => a.nome.localeCompare(b.nome));
+  openSheet(`${shHead(v ? 'Modifica attività' : 'Nuova attività')}
+    <label class="fl" for="av-nome">Nome</label><input id="av-nome" class="in" value="${esc(v?.nome || '')}" autocomplete="off">
+    <label class="fl">Categoria</label><div class="chips wrap" id="av-cats">${attChipsCat()}</div>
+    ${v ? `<label class="sw"><input type="checkbox" id="av-arch" ${v.arch ? "checked" : ""}><span>Archiviata</span></label>
+      <label class="fl" for="av-unisci">Unisci a un'altra attività</label><select id="av-unisci" class="in"><option value="">— no —</option>${altre.map(x => `<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>
+      <p class="muted small">${cnt} giorn${cnt === 1 ? 'o' : 'i'} con questa attività.</p>` : ''}
+    <div class="sh-actions">${v && !cnt ? '<button class="btn-del" data-a="att-voce-del">Elimina</button>' : ''}<button class="btn-pri" data-a="att-voce-salva">Salva</button></div>`);
+  if (!v) setTimeout(() => $('#av-nome')?.focus(), 250);
+}
+const attChipsCat = () => attCats().map(c => `<button class="chip ${F.cat === c.id ? 'on' : ''}" data-a="av-cat" data-id="${c.id}">${esc(c.nome)}</button>`).join('');
+async function attSalvaVoce() {
+  const nome = $('#av-nome').value.trim();
+  if (!nome) { toast('Scrivi il nome dell’attività'); return; }
+  if (!F.cat) { toast('Scegli una categoria'); return; }
+  if (attVoci().some(x => x.id !== F.id && x.nome.toLowerCase() === nome.toLowerCase())) { toast('Esiste già un’attività con questo nome'); return; }
+  const unisci = $('#av-unisci')?.value;
+  if (unisci) {
+    const dest = attVoce(unisci);
+    if (!confirm(`Spostare tutti i giorni di “${attVoce(F.id).nome}” su “${dest.nome}” ed eliminare “${attVoce(F.id).nome}”?`)) return;
+    const b = writeBatch(db);
+    Object.entries(S.att.anni).forEach(([y, g]) => { if (Object.values(g).includes(F.id)) { const ng = Object.fromEntries(Object.entries(g).map(([k, x]) => [k, x === F.id ? unisci : x])); S.att.anni[y] = ng; b.set(attAnnoRef(y), { g: ng }); } });
+    S.att.cfg = { ...S.att.cfg, voci: attVoci().filter(x => x.id !== F.id).map(x => x.id === unisci ? { ...x, arch: false } : x) };
+    b.set(attRef(), S.att.cfg); await scrivi(b.commit()); closeSheet(); toast('Attività unite'); render(); return;
+  }
+  const arch = !!$('#av-arch')?.checked;
+  let voci;
+  if (F.id) voci = attVoci().map(x => x.id === F.id ? { ...x, nome, cat: F.cat, arch } : x);
+  else { const id = attNuovoId('v'); voci = [...attVoci(), { id, nome, cat: F.cat, arch: false }]; F.nuovoId = id; }
+  attSalvaCfg({ voci });
+  if (F.daGiorno && F.nuovoId) { attSalvaGiorno(F.dataG, F.nuovoId); closeSheet(); toast('Attività salvata'); render(); return; }
+  closeSheet(); render();
+}
+function sheetAttCat(id) {
+  const c = id ? attCats().find(x => x.id === id) : null, nv = c ? attVoci().filter(v => v.cat === c.id).length : 0;
+  F = { kind: 'att-c', id, colore: c?.colore || ATT_COL[attCats().length % ATT_COL.length] };
+  openSheet(`${shHead(c ? 'Modifica categoria' : 'Nuova categoria')}
+    <label class="fl" for="ac-nome">Nome</label><input id="ac-nome" class="in" value="${esc(c?.nome || '')}" autocomplete="off">
+    <label class="fl">Colore</label><div class="pal">${ATT_COL.map(x => `<button class="${x === F.colore ? 'on' : ''}" style="background:${x}" data-a="ac-col" data-v="${x}" aria-label="Colore ${x}"></button>`).join('')}</div>
+    <div class="sh-actions">${c && !nv ? '<button class="btn-del" data-a="att-cat-del">Elimina</button>' : ''}<button class="btn-pri" data-a="att-cat-salva">Salva</button></div>`);
+}
+function attSalvaCat() {
+  const nome = $('#ac-nome').value.trim(); if (!nome) { toast('Scrivi il nome della categoria'); return; }
+  const categorie = F.id ? attCats().map(c => c.id === F.id ? { ...c, nome, colore: F.colore } : c) : [...attCats(), { id: attNuovoId('c'), nome, colore: F.colore }];
+  attSalvaCfg({ categorie }); closeSheet(); render();
+}
+
+/* import dello storico (temporaneo, solo v1.90): Excel con Data | Attività | Categoria */
+async function attLeggiStorico(file) {
+  try {
+    toast('Leggo il file…');
+    await caricaXlsx();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, blankrows: false });
+    const giorni = {}, catDi = {}, cnt = {}; let scarto = 0;
+    for (const r of rows) {
+      if (!r || !r[0]) continue;
+      const d = dataDaCella(r[0]), nome = String(r[1] || '').trim(), cat = String(r[2] || '').trim();
+      if (!d) continue;                                   // intestazione
+      if (!nome || !cat) { scarto++; continue; }
+      giorni[d] = nome; catDi[nome] = cat; cnt[nome] = (cnt[nome] || 0) + 1;
+    }
+    const ds = Object.keys(giorni).sort();
+    if (!ds.length) { toast('Nel file non ho trovato righe valide'); return; }
+    const nomiCat = [...new Set(Object.values(catDi))].sort((a, b) => ((ATT_ORD.indexOf(a) + 1) || 99) - ((ATT_ORD.indexOf(b) + 1) || 99));
+    const categorie = nomiCat.map((n, i) => ({ id: 'c' + (i + 1), nome: n, colore: ATT_COL[i % ATT_COL.length] }));
+    const cid = Object.fromEntries(categorie.map(c => [c.nome, c.id]));
+    const nomi = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+    const voci = nomi.map((n, i) => ({ id: 'v' + (i + 1), nome: n, cat: cid[catDi[n]], arch: cnt[n] === 1 }));
+    const vid = Object.fromEntries(voci.map(v => [v.nome, v.id])), anni = {};
+    ds.forEach(d => { (anni[d.slice(0, 4)] ||= {})[d.slice(5)] = vid[giorni[d]]; });
+    F = { kind: 'att-imp', categorie, voci, anni };
+    openSheet(`${shHead('Storico attività')}
+      <div class="card list"><div class="row"><span class="row-main"><b>${ds.length} giorni</b><small>dal ${dataCorta(ds[0])} al ${dataCorta(ds.at(-1))}</small></span></div>
+      <div class="row"><span class="row-main"><b>${voci.length} attività</b><small>${voci.filter(v => v.arch).length} comparse una volta sola, che partono archiviate</small></span></div>
+      <div class="row"><span class="row-main"><b>${categorie.length} categorie</b><small>${categorie.map(c => esc(c.nome)).join(', ')}</small></span></div></div>
+      ${scarto ? `<p class="warn small">${scarto} righe senza attività o categoria saltate.</p>` : ''}
+      ${attOn() ? '<p class="warn small">Hai già dei dati nella sezione Attività: verranno sostituiti.</p>' : ''}
+      <div class="sh-actions"><button class="btn-pri" data-a="att-imp-ok">Importa</button></div>`);
+  } catch (e) { console.error(e); toast('Non riesco a leggere il file: ' + (e.message || e)); }
+}
+async function attImporta() {
+  const { categorie, voci, anni } = F, b = writeBatch(db);
+  b.set(attRef(), { categorie, voci, creato: Date.now() });
+  Object.keys(S.att.anni).forEach(y => { if (!anni[y]) b.delete(attAnnoRef(y)); });
+  Object.entries(anni).forEach(([y, g]) => b.set(attAnnoRef(y), { g }));
+  await scrivi(b.commit());
+  S.att.cfg = { categorie, voci }; S.att.anni = anni;
+  closeSheet(); toast('Storico attività importato'); S.view = 'att'; window.scrollTo(0, 0); render();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const d = t.dataset;
+  switch (d.a) {
+    case 'att-tab': S.attTab = d.v; render(); break;
+    case 'att-per': if (S.attTab === 'anno') S.attAnno += +d.k; else S.attMese = addMese(S.attMese, +d.k); render(); break;
+    case 'att-oggi': S.attAnno = +oggi().slice(0, 4); S.attMese = meseOggi(); render(); break;
+    case 'att-apri': S.attOpen[d.id] = !S.attOpen[d.id]; render(); break;
+    case 'att-vai-vuoti': S.view = 'att-giorni'; if (S.attTab === 'anno' && String(S.attAnno) !== oggi().slice(0, 4)) S.attMese = S.attAnno + '-12'; window.scrollTo(0, 0); render(); break;
+    case 'att-mese': S.attMese = addMese(S.attMese, +d.k); render(); break;
+    case 'att-mese-oggi': S.attMese = meseOggi(); render(); break;
+    case 'att-nuovo': sheetAttGiorno(oggi()); break;
+    case 'att-giorno': sheetAttGiorno(d.v); break;
+    case 'att-arch': F.arch = !F.arch; $('#att-sh').innerHTML = attShBody(); break;
+    case 'att-scegli': attSalvaGiorno(F.data, d.id); closeSheet(); render(); break;
+    case 'att-togli': attSalvaGiorno(F.data, null); closeSheet(); render(); break;
+    case 'att-voce-ed': sheetAttVoce(d.id || null, d.v === 'giorno'); break;
+    case 'av-cat': F.cat = d.id; $('#av-cats').innerHTML = attChipsCat(); break;
+    case 'att-voce-salva': attSalvaVoce(); break;
+    case 'att-voce-del': if (confirm('Eliminare questa attività?')) { attSalvaCfg({ voci: attVoci().filter(x => x.id !== F.id) }); closeSheet(); render(); } break;
+    case 'att-cat-ed': sheetAttCat(d.id || null); break;
+    case 'ac-col': F.colore = d.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); break;
+    case 'att-cat-salva': attSalvaCat(); break;
+    case 'att-cat-del': if (confirm('Eliminare questa categoria?')) { attSalvaCfg({ categorie: attCats().filter(c => c.id !== F.id) }); closeSheet(); render(); } break;
+    case 'att-cat-ord': { const xs = [...attCats()], i = xs.findIndex(c => c.id === d.id), j = i + +d.k; if (j < 0 || j >= xs.length) break; [xs[i], xs[j]] = [xs[j], xs[i]]; attSalvaCfg({ categorie: xs }); render(); break; }
+    case 'att-imp-ok': attImporta(); break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'att-storico') { const f = el.files[0]; el.value = ''; if (f) attLeggiStorico(f); }
+  else if (el.id === 'att-data' && el.value && F.kind === 'att-g') { F.data = el.value; $('#att-sh').innerHTML = attShBody(); }
 });
 
 /* ---------- eventi ---------- */
