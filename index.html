@@ -113,10 +113,10 @@ input{font:inherit;color:inherit}
 .dot{position:absolute;top:2px;right:calc(50% - 22px);background:var(--red);color:#fff;font-style:normal;font-size:10px;border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
 .sheet-wrap{position:fixed;inset:0;z-index:50}
 .sheet-wrap[hidden]{display:none}
-.sheet-bg{position:absolute;inset:0;background:rgba(20,15,40,.35);opacity:0;transition:opacity .2s}
+.sheet-bg{position:absolute;inset:0;background:rgba(20,15,40,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
 .sheet{position:absolute;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);transition:transform .22s ease}
-.sheet-wrap.in .sheet-bg{opacity:1}
-.sheet-wrap.in .sheet{transform:translate(-50%,0)}
+.sheet-wrap.aperto .sheet-bg{opacity:1}
+.sheet-wrap.aperto .sheet{transform:translate(-50%,0)}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sh-h h3{margin:0;font-size:19px}
 .x{width:34px;height:34px;border-radius:50%;background:#E9E7F3;color:#5E5A75}
@@ -295,6 +295,39 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
+/* v1.71: home compatta, tutto in una schermata */
+.page.home{padding-top:calc(env(safe-area-inset-top) + 12px)}
+.home-h{margin:2px 2px 14px}.home-h img{width:46px;height:46px;border-radius:13px}.home-h h1{font-size:23px}
+.tiles{grid-template-columns:1fr!important;gap:10px;margin-bottom:12px}
+.tile{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:14px 16px;border-radius:20px}
+.tile:after{right:-30px;top:-50px;width:110px;height:110px}
+.tile-ic{width:48px;height:48px;border-radius:15px;font-size:24px;margin:0;flex:none}
+.tile-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.tile b{font-size:17px}.tile-t small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-k{margin:0;padding:0;align-items:flex-end;text-align:right;flex:none;position:relative}
+.tile-k strong{font-size:17px}.tile-k i{font-size:11.5px}
+.home-imp .row{min-height:0;padding:9px 14px}.home-imp b{font-size:14.5px}
+.home .ver{margin-top:10px}
+
+/* v1.70: + nel menu, reparti chiudibili, calendario con parte alta fissa */
+.nav-piu{flex:none!important;width:54px;height:54px;align-self:center;margin-left:4px;border-radius:50%!important;background:var(--ac,#7B5CFF)!important;color:#fff!important;display:grid!important;place-items:center;padding:0!important;box-shadow:0 6px 16px color-mix(in srgb,var(--ac,#7B5CFF) 45%,transparent)}
+.nav-piu svg{width:28px;height:28px}
+.nav-piu:active{transform:scale(.94)}
+.rep-tools{display:flex;justify-content:flex-end;gap:8px;margin:10px 2px 0}
+button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
+.rep-h .rep-chev{margin-left:auto;font-style:normal;color:var(--muted);font-size:22px;line-height:1;transform:rotate(90deg);transition:transform .15s}
+.rep-h.chiuso .rep-chev{transform:none}
+.rep-h.chiuso{margin-bottom:4px}
+.cal-fix{position:sticky;top:calc(env(safe-area-inset-top) + 50px);z-index:6;background:var(--bg);margin:0 -16px;padding:2px 16px 6px;box-shadow:0 8px 10px -10px rgba(40,30,110,.25)}
+.cal-fix .top{margin:0 2px 8px;align-items:center}
+.cal-fix .seg{margin-bottom:8px;padding:3px}.cal-fix .seg button{padding:7px}
+.cal-fix .chips{margin-bottom:6px}
+.cal-fix .wk{margin-bottom:0;padding:4px 2px}
+.cal-fix .oggi-btn{margin:0;background:#fff;color:var(--pri);box-shadow:var(--sh)}
+.rep-tools .btn-mini{background:#fff;box-shadow:var(--sh);color:#4B4861}
+.page.con-top:has(.cal-fix){padding-top:calc(env(safe-area-inset-top) + 54px)}
+.tl .qui{scroll-margin-top:260px}
+
 /* risparmio del mese (v1.60) */
 .sav-card{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .sav-card .sav-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#FDF2F8;flex:none}
@@ -358,7 +391,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.61';
+const VERSIONE = 'v1.71';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -653,17 +686,20 @@ function render() {
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
 }
 const AREE = {
-  spese: { nome: 'Gestione spese', ic: '💶', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
-  tempo: { nome: 'Calendario', ic: '🗓️', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
-  spesa: { nome: 'Lista della spesa', ic: '🛒', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
-  scontrini: { nome: 'Scontrini', ic: '🧾', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
+  spese: { nome: 'Gestione spese', ic: '💶', colore: '#7B5CFF', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
+  tempo: { nome: 'Calendario', ic: '🗓️', colore: '#E5484D', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
+  spesa: { nome: 'Lista della spesa', ic: '🛒', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
+  scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
 const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home">‹ <svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg> Home</button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
+/* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
+const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'] };
 function navBar(a) {
-  return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}</nav>`;
+  const piu = NAV_PIU[S.view];
+  return `<nav class="nav">${AREE[a].voci.map(([v, l, i]) => `<button class="${S.view === v || (AREE[a].altre && AREE[a].altre[S.view] === v) ? 'on' : ''}" data-a="vai" data-v="${v}">${i}<span>${l}</span></button>`).join('')}${piu ? `<button class="nav-piu" style="--ac:${AREE[a].colore}" data-a="${piu[0]}" aria-label="${piu[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</nav>`;
 }
-const header = (t, s, plus = 'nuovo-mov') => `<header class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div>${plus ? `<button class="btn-plus" data-a="${plus}" aria-label="Aggiungi">+</button>` : ''}</header>`;
+const header = (t, s) => `<header class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div></header>`;
 const meseNav = () => `<div class="mesenav"><button data-a="mese" data-k="-1" aria-label="Mese precedente">‹</button><button class="mese-lbl" data-a="mese-oggi">${labelMese(S.mese)}</button><button data-a="mese" data-k="1" aria-label="Mese successivo">›</button></div>`;
 const stat = (ic, col, val, lbl, act, cls = '') => `<div class="stat ${act ? 'click' : ''}" ${act ? `data-a="${act}"` : ''}><span class="stat-ic" style="background:${tint(col, .14)};color:${col}">${ic}</span><b class="${cls}">${val}</b><small>${lbl}</small></div>`;
 const diffStat = (v, lbl) => stat(v < 0 ? '!' : '✓', v < 0 ? '#E5484D' : '#16A34A', fmt(v), lbl, null, v < 0 ? 'neg' : '');
@@ -809,6 +845,7 @@ function viewGenerali() {
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
   return h;
 }
+const tile = (v, a, nome, riga, big) => `<button class="tile" data-a="area" data-v="${v}" style="--tc:${AREE[a].colore}"><span class="tile-ic">${AREE[a].ic}</span><span class="tile-t"><b>${nome}</b><small>${riga}</small></span><span class="tile-k">${big}</span></button>`;
 function viewHome(k) {
   const nome = S.profilo.nome ? esc(S.profilo.nome.split(' ')[0]) : '';
   const t = oggi(), oggiEv = eventiDel(t).length, nTodo = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).length;
@@ -818,16 +855,12 @@ function viewHome(k) {
   const [y, m, g] = t.split('-').map(Number);
   return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
     <div class="tiles">
-      <button class="tile" data-a="area" data-v="budget" style="--tc:#7B5CFF"><span class="tile-ic">💶</span><b>Gestione spese</b><small>Budget, movimenti e spese fisse</small>
-        <span class="tile-k">${S.pronto.movs ? `<span>Speso a ${MESI_MIN[+S.mese.slice(5) - 1]}</span><strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}${k.budU ? ' <i>/ ' + fmt0(k.budU) + '</i>' : ''}</strong>` : '<span>Caricamento…</span>'}</span></button>
-      <button class="tile" data-a="area" data-v="calendario" style="--tc:#E5484D"><span class="tile-ic">🗓️</span><b>Calendario</b><small>Calendario e to do list</small>
-        <span class="tile-k"><span>Oggi</span><strong>${oggiEv} ${oggiEv === 1 ? 'attività' : 'attività'}</strong><span>${nTodo} da fare senza data</span></span></button>
-      <button class="tile" data-a="area" data-v="spesa" style="--tc:#16A34A"><span class="tile-ic">🛒</span><b>Lista della spesa</b><small>Liste, prodotti e import dal Bimby</small>
-        <span class="tile-k"><span>Da prendere</span><strong>${nSpesa} ${nSpesa === 1 ? 'prodotto' : 'prodotti'}</strong><span>${S.liste.length} ${S.liste.length === 1 ? 'lista' : 'liste'}</span></span></button>
-      <button class="tile" data-a="area" data-v="scontrini" style="--tc:#0EA5E9"><span class="tile-ic">🧾</span><b>Scontrini</b><small>La spesa al supermercato, dalla foto dello scontrino</small>
-        <span class="tile-k">${S.pronto.scontrini ? `<span>Uscite a ${MESI_MIN[+meseOggi().slice(5) - 1]}</span><strong>${fmt0(cents(scMese.u))}</strong><span>${scMese.n} ${scMese.n === 1 ? 'scontrino' : 'scontrini'}</span>` : '<span>Caricamento…</span>'}</span></button>
+      ${tile('budget', 'spese', 'Gestione spese', S.pronto.movs ? `Speso a ${MESI_MIN[+S.mese.slice(5) - 1]}${k.budU ? ' · budget ' + fmt0(k.budU) : ''}` : 'Caricamento…', S.pronto.movs ? `<strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}</strong>` : '')}
+      ${tile('calendario', 'tempo', 'Calendario', `Oggi · ${nTodo} da fare senza data`, `<strong>${oggiEv}</strong><i>attività</i>`)}
+      ${tile('spesa', 'spesa', 'Lista della spesa', `Da prendere · ${S.liste.length} ${S.liste.length === 1 ? 'lista' : 'liste'}`, `<strong>${nSpesa}</strong><i>${nSpesa === 1 ? 'prodotto' : 'prodotti'}</i>`)}
+      ${tile('scontrini', 'scontrini', 'Scontrini', S.pronto.scontrini ? `Uscite a ${MESI_MIN[+meseOggi().slice(5) - 1]} · ${scMese.n} ${scMese.n === 1 ? 'scontrino' : 'scontrini'}` : 'Caricamento…', S.pronto.scontrini ? `<strong>${fmt0(cents(scMese.u))}</strong>` : '')}
     </div>
-    <div class="card list"><button class="row" data-a="area" data-v="generali"><span class="ic" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b><small>Utenti, account e versione</small></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
+    <div class="card list home-imp"><button class="row" data-a="area" data-v="generali"><span class="ic sm" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
 }
 /* ---------- pannelli (sheet) ---------- */
@@ -835,11 +868,11 @@ function openSheet(html) {
   const w = $('#sheet');
   w.innerHTML = `<div class="sheet-bg" data-a="chiudi"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   w.hidden = false;
-  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('in')));
+  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('aperto')));
 }
 function closeSheet(subito) {
   const w = $('#sheet'); if (!w || w.hidden) return;
-  w.classList.remove('in');
+  w.classList.remove('aperto');
   const fine = () => { w.hidden = true; w.innerHTML = ''; };
   subito ? fine() : setTimeout(fine, 220);
 }
@@ -1114,12 +1147,11 @@ const fattoOcc = (ev, s) => (ev.fatti || []).includes(s);
 function viewCalendario() {
   const g = S.calGiorno, [y, m, gg] = g.split('-').map(Number), giorno = S.calVista === 'giorno';
   const tit = giorno ? `${gg} ${MESI_MIN[m - 1]} <span>${y}</span>` : `${MESI_MIN[m - 1]} <span>${y}</span>`;
-  let h = `<header class="top"><label class="cal-tit">${tit} <i>›</i><input type="date" id="cal-date" value="${g}" aria-label="Scegli il giorno"></label><button class="btn-plus" data-a="nuovo-evt" aria-label="Nuova attività">+</button></header>
+  let h = `<div class="cal-fix"><header class="top"><label class="cal-tit">${tit} <i>›</i><input type="date" id="cal-date" value="${g}" aria-label="Scegli il giorno"></label>${g !== oggi() ? `<button class="btn-mini oggi-btn" data-a="cal-oggi">Oggi</button>` : ''}</header>
     <div class="seg">${[['giorno', 'Giorno'], ['settimana', 'Settimana']].map(([v, l]) => `<button class="${S.calVista === v ? 'on' : ''}" data-a="cal-vista" data-v="${v}">${l}</button>`).join('')}</div>`;
   const fam = famiglia();
   if (fam.length > 1) h += `<div class="chips scroll">${[['tutti', 'Tutti'], ...fam.map(u => [u.id, u.nome || u.email])].map(([v, l]) => `<button class="chip ${S.calChi === v ? 'on' : ''}" data-a="cal-chi" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
-  h += striscia();
-  if (g !== oggi()) h += `<button class="link oggi-btn" data-a="cal-oggi">Torna a oggi</button>`;
+  h += striscia() + '</div>';
   return h + (giorno ? vistaGiorno(g) : vistaSettimana(g));
 }
 function striscia() {
@@ -1599,6 +1631,9 @@ const imparati = () => S.spesaSet.imparati || {};
 const luogoDef = () => (luoghi().some(l => l.id === S.spesaSet.luogoDef) ? S.spesaSet.luogoDef : null);
 const luogoNome = id => (luoghi().find(l => l.id === id) || {}).nome || '';
 const prodDi = id => S.prodotti.filter(p => p.listaId === id);
+/* Reparti chiusi: si ricordano su questo telefono (non nel database). */
+const repChiusi = () => { try { return JSON.parse(localStorage.getItem('gf-rep-chiusi') || '[]'); } catch (e) { return S._repChiusi || []; } };
+function setRepChiusi(xs) { S._repChiusi = xs; try { localStorage.setItem('gf-rep-chiusi', JSON.stringify(xs)); } catch (e) {} }
 const listaCorr = () => S.liste.find(l => l.id === S.listaId) || null;
 function viewListe() {
   let h = header('Le nostre liste', 'Tocca una lista per aprirla.', 'nuova-lista');
@@ -1622,15 +1657,14 @@ function viewLista() {
   if (fl !== 'tutti') xs = xs.filter(p => fl === 'nessuno' ? !luogoNome(p.luogo) : p.luogo === fl);
   const da = xs.filter(p => !p.fatto), presi = xs.filter(p => p.fatto).sort((a, b) => (b.fattoIl || 0) - (a.fattoIl || 0));
   let h = `<header class="top"><div><h1>${L.icona || '🛒'} ${esc(L.nome)}</h1><p class="sub">${da.length ? `${da.length} da prendere` : 'Niente da prendere'}</p></div><button class="btn-ico" data-a="lista-opz" aria-label="Opzioni della lista">⋯</button></header>
-    <button class="addbar" data-a="nuovo-prod"><span>＋</span><b>Aggiungi un prodotto</b></button>
     <button class="btn-imp" data-a="importa">📷 Importa da screenshot del Bimby</button>`;
   if (luoghi().length) h += `<div class="chips scroll">${[['tutti', 'Tutti i luoghi'], ...luoghi().map(l => [l.id, '📍 ' + l.nome]), ['nessuno', 'Senza luogo']].map(([v, l]) => `<button class="chip ${fl === v ? 'on' : ''}" data-a="luogo-f" data-v="${v}">${esc(l)}</button>`).join('')}</div>`;
-  if (!da.length && !presi.length) return h + `<div class="card empty">La lista è vuota.<br>Scrivi qui sopra cosa comprare o importa gli screenshot.</div>`;
-  for (const rid of REP_ORD) {
-    const g = da.filter(p => (REP_ORD.includes(p.rep) ? p.rep : 'nc') === rid).sort((a, b) => (a.creato || 0) - (b.creato || 0));
-    if (!g.length) continue;
-    const r = repById(rid);
-    h += `<div class="rep-h" style="--rc:${r.colore}"><span>${r.icona}</span><b>${r.nome}</b><small>${g.length}</small></div><div class="card list">${g.map(rigaProd).join('')}</div>`;
+  if (!da.length && !presi.length) return h + `<div class="card empty">La lista è vuota.<br>Tocca il + verde in basso per aggiungere un prodotto, o importa gli screenshot.</div>`;
+  const gruppi = REP_ORD.map(rid => [rid, da.filter(p => (REP_ORD.includes(p.rep) ? p.rep : 'nc') === rid).sort((a, b) => (a.creato || 0) - (b.creato || 0))]).filter(x => x[1].length);
+  if (gruppi.length) h += `<div class="rep-tools"><button class="btn-mini" data-a="rep-tutti" data-v="0">Apri tutte</button><button class="btn-mini" data-a="rep-tutti" data-v="1">Chiudi tutte</button></div>`;
+  for (const [rid, g] of gruppi) {
+    const r = repById(rid), chiuso = repChiusi().includes(rid);
+    h += `<button class="rep-h ${chiuso ? 'chiuso' : ''}" style="--rc:${r.colore}" data-a="rep-toggle" data-v="${rid}" aria-expanded="${!chiuso}"><span>${r.icona}</span><b>${r.nome}</b><small>${g.length}</small><i class="rep-chev">›</i></button>${chiuso ? '' : `<div class="card list">${g.map(rigaProd).join('')}</div>`}`;
   }
   if (presi.length) h += `<div class="sez"><h2>Completati (${presi.length})</h2><button class="link" data-a="cancella-presi">Cancella completati</button></div><div class="card list">${presi.map(rigaProd).join('')}</div>`;
   return h;
@@ -2745,6 +2779,8 @@ document.addEventListener('click', e => {
     case 'lista-opz': sheetOpzLista(); break;
     case 'luogo-f': S.luogoF = d.v; render(); break;
     case 'nuovo-prod': sheetProd(null); break;
+    case 'rep-toggle': { const xs = repChiusi(); setRepChiusi(xs.includes(d.v) ? xs.filter(x => x !== d.v) : [...xs, d.v]); render(); break; }
+    case 'rep-tutti': setRepChiusi(d.v === '1' ? [...REP_ORD] : []); render(); break;
     case 'p-sugg': {
       const p = S.prodotti.find(x => x.id === d.id); if (!p) break;
       const q = leggiProdotto($('#p-nome').value);
