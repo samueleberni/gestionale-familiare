@@ -463,7 +463,12 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .tile:after{background:#fff;opacity:.13}
 .tile-ic{background:rgba(255,255,255,.22);box-shadow:none}
 .tile b,.tile-k strong{color:#fff}.tile-k,.tile-k i,.tile small{color:rgba(255,255,255,.82)}
-.tile .neg{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.tile .neg{color:#fff!important;text-decoration:none}
+.tiles .tile:after{right:-28px;top:auto;bottom:12px;width:150px;height:150px}
+/* v1.99.1: anche la barra col nome della sezione nel colore della sezione */
+.topbar{background:var(--pri);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tb-t{color:#fff}
+.home-btn{background:rgba(255,255,255,.22);color:#fff;box-shadow:none}
 .fascia{background:var(--pri);box-shadow:0 8px 12px -10px rgba(20,10,60,.45)}
 .fascia .mesenav button{color:rgba(255,255,255,.85)}.fascia .mesenav .mese-lbl{color:#fff}
 .fascia .seg{background:rgba(255,255,255,.2)}.fascia .seg button{color:rgba(255,255,255,.92)}.fascia .seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 4px rgba(20,10,60,.15)}
@@ -481,7 +486,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.98';
+const VERSIONE = 'v2.00';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -774,6 +779,7 @@ function render() {
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
   document.documentElement.style.setProperty('--pri', a ? AREE[a].colore : '#7B5CFF');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', S.view === 'home' ? '#F3F2FA' : a ? AREE[a].colore : '#7B5CFF');
   $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.p, keep.p); } catch (e) {} } }
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
