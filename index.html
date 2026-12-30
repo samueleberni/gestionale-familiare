@@ -221,6 +221,12 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .in.tm{width:0;min-width:0;flex:1;font-size:16px;min-height:40px;padding:8px 10px;box-shadow:none;background:#F5F4FA}
 .slh span:not(.bn){flex:1;font-size:12.5px;font-weight:600;color:var(--muted)}
 .brow .bn{flex:0 0 84px}
+.brow.conf{background:#FFF7ED}
+.bconf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 10px;background:#FFF7ED}
+.bconf+.brow{border-top:1px solid var(--line)}
+.bconf button{border:1.5px solid #FED7AA;background:#fff;border-radius:10px;padding:6px 2px;font:inherit;font-size:11.5px;color:#9A3412;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.bconf button b{font-size:12px;color:var(--ink,#1F1D2B)}
+.bconf button.on{border-color:#7B5CFF;background:#F1EDFF;color:#4B3AA8}
 
 .nav{padding:5px}.nav button{font-size:10px;padding:7px 0;letter-spacing:-.01em}.nav svg{width:22px;height:22px}
 .row.todo .row-main small{order:-1}
@@ -352,7 +358,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.60';
+const VERSIONE = 'v1.61';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -919,12 +925,38 @@ function totBudget() {
   }
 }
 function copiaBudget() {
+  /* v1.61: le voci vuote prendono il mese precedente; quelle già compilate si scelgono caso per caso */
   const prev = addMese(F.mese, -1), inputs = [...document.querySelectorAll('[data-bud]')];
-  const trovati = inputs.filter(i => S.budget[prev + '_' + i.dataset.bud]);
-  if (!trovati.length) return toast(`Nessun budget in ${labelMese(prev)}`);
-  if (inputs.some(i => i.value.trim()) && !confirm('Sostituire gli importi già scritti con quelli del mese precedente?')) return;
-  inputs.forEach(i => { i.value = impInput(S.budget[prev + '_' + i.dataset.bud]); });
-  totBudget(); toast('Copiato: controlla e premi Salva');
+  document.querySelectorAll('.bconf').forEach(e => e.remove());
+  document.querySelectorAll('.brow.conf').forEach(e => e.classList.remove('conf'));
+  if (!inputs.some(i => S.budget[prev + '_' + i.dataset.bud])) return toast(`Nessun budget in ${labelMese(prev)}`);
+  let nCopia = 0, nConf = 0;
+  inputs.forEach(i => {
+    const p = Number(S.budget[prev + '_' + i.dataset.bud]) || 0, c = parseImp(i.value);
+    if (!p) return;
+    if (!(c > 0)) { i.value = impInput(p); nCopia++; return; }
+    if (Math.round(c * 100) === Math.round(p * 100)) return;
+    nConf++;
+    const row = i.closest('.brow'), id = i.dataset.bud, som = Math.round((c + p) * 100) / 100;
+    row.classList.add('conf');
+    row.insertAdjacentHTML('afterend', `<div class="bconf" data-id="${id}" data-p="${p}" data-c="${c}">
+      <button data-a="bconf" data-k="p">Precedente<b>${fmt(cents(p))}</b></button>
+      <button class="on" data-a="bconf" data-k="c">Mantieni<b>${fmt(cents(c))}</b></button>
+      <button data-a="bconf" data-k="s">Somma<b>${fmt(cents(som))}</b></button>
+      <button data-a="bconf" data-k="m">A mano<b>✎</b></button></div>`);
+  });
+  totBudget();
+  if (nConf) { const el = document.querySelector('.bconf'); el?.previousElementSibling?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  toast(nConf ? `${nConf} ${nConf === 1 ? 'voce aveva' : 'voci avevano'} già un importo: scegli caso per caso` : nCopia ? 'Copiato: controlla e premi Salva' : 'Il budget era già uguale al mese precedente');
+}
+function sceltaBudget(btn) {
+  const box = btn.closest('.bconf'), i = document.querySelector(`[data-bud="${box.dataset.id}"]`), p = +box.dataset.p, c = +box.dataset.c, k = btn.dataset.k;
+  box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  if (k === 'p') i.value = impInput(p);
+  else if (k === 'c') i.value = impInput(c);
+  else if (k === 's') i.value = impInput(Math.round((c + p) * 100) / 100);
+  else { i.value = ''; i.focus(); }
+  totBudget();
 }
 function salvaBudget() {
   const m = F.mese, b = writeBatch(db); let err = false;
@@ -2781,6 +2813,7 @@ document.addEventListener('click', e => {
     case 'f-cat': F.catId = d.id; document.querySelectorAll('#f-cats .cg').forEach(b => b.classList.toggle('on', b.dataset.id === d.id)); break;
     case 'apri-budget': sheetBudget(); break;
     case 'copia-budget': copiaBudget(); break;
+    case 'bconf': sceltaBudget(t); break;
     case 'salva-budget': salvaBudget(); break;
     case 'nuova-cat': sheetCat(null, d.tipo); break;
     case 'edit-cat': sheetCat(d.id); break;
