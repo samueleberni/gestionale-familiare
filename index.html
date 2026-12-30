@@ -295,6 +295,11 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
+/* v1.83: tutte le pagine senza fascia partono alla stessa altezza */
+.page.con-top>:first-child:not(.fascia){margin-top:4px!important}
+.page.con-top>.sez:first-child h2{margin-top:0}
+.tl .qui{scroll-margin-top:190px}
+.page.con-top:has(.sav-card){padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
 /* v1.80: fascia comandi comune, ferma sotto la barra (riga 1 ‹ dove sono ›, riga 2 schede, riga 3 filtri) */
 .fascia{position:sticky;top:calc(env(safe-area-inset-top) + 50px);z-index:6;background:var(--bg);margin:0 -16px 10px;padding:8px 16px;box-shadow:0 8px 10px -10px rgba(40,30,110,.25);display:flex;flex-direction:column;gap:8px}
 .page.con-top:has(.fascia){padding-top:calc(env(safe-area-inset-top) + 50px)}
@@ -419,7 +424,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.82';
+const VERSIONE = 'v1.83';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -745,14 +750,12 @@ function viewBudget(k) {
   return h + (S.tab === 'panoramica' ? panoramica(k) : elencoCategorie(k, S.tab === 'spese' ? 'uscita' : 'entrata'));
 }
 function panoramica(k) {
-  const ultimi = movsK(k).slice(0, 6), rr = k.totE - k.totU, ra = k.budE - k.budU;
+  const rr = k.totE - k.totU, ra = k.budE - k.budU;
   return `<div class="card donut-card">${donut(k)}</div>
     <div class="stats">${stat('↘', '#16A34A', fmt0(k.totE), 'Entrate')}${stat('◎', '#0EA5E9', fmt0(k.budE), 'Budget entrate', 'apri-budget')}${diffStat(k.totE - k.budE, 'Differenza')}</div>
     <div class="stats">${stat('↗', '#F97316', fmt0(k.totU), 'Speso')}${stat('◎', '#7B5CFF', fmt0(k.budU), 'Budget spese', 'apri-budget')}${diffStat(k.budU - k.totU, 'Differenza')}</div>
     <div class="stats">${stat('€', '#0F766E', fmt0(rr), 'Risparmio reale', null, rr < 0 ? 'neg' : '')}${stat('◎', '#A855F7', fmt0(ra), 'Risparmio atteso', null, ra < 0 ? 'neg' : '')}${diffStat(rr - ra, 'Differenza')}</div>
-    ${cardRisparmio(k)}
-    <div class="sez"><h2>Ultimi movimenti</h2><button class="link" data-a="vai" data-v="movimenti">Vedi tutti</button></div>
-    <div class="card list">${!S.pronto.movs ? '<div class="empty">Caricamento…</div>' : ultimi.length ? ultimi.map(rigaMov).join('') : '<div class="empty">Nessun movimento in questo mese.</div>'}</div>`;
+    ${cardRisparmio(k)}`;
 }
 function cardRisparmio(k) {
   const ml = labelMese(S.mese).split(' ')[0].toLowerCase();
@@ -785,8 +788,7 @@ function rigaMov(x) {
 }
 function elencoCategorie(k, tipo) {
   const isU = tipo === 'uscita', tot = isU ? k.totU : k.totE, bud = isU ? k.budU : k.budE;
-  let h = `<div class="stats">${stat(isU ? '↗' : '↘', isU ? '#F97316' : '#16A34A', fmt0(tot), isU ? 'Speso' : 'Incassato')}${stat('◎', '#7B5CFF', fmt0(bud), 'Budget', 'apri-budget')}${diffStat(isU ? bud - tot : tot - bud, 'Differenza')}</div>
-    <button class="btn-sec full" data-a="apri-budget">Modifica budget di ${labelMese(S.mese)}</button>`;
+  let h = `<div class="stats">${stat(isU ? '↗' : '↘', isU ? '#F97316' : '#16A34A', fmt0(tot), isU ? 'Speso' : 'Incassato')}${stat('◎', '#7B5CFF', fmt0(bud), 'Budget', 'apri-budget')}${diffStat(isU ? bud - tot : tot - bud, 'Differenza')}</div>`;
   const list = catsDelMese(tipo, k);
   if (!list.length) h += `<div class="card empty">Nessuna categoria di ${isU ? 'spesa' : 'entrata'}: aggiungila dalle Impostazioni.</div>`;
   return h + list.map(c => cardCat(c, k, isU)).join('');
@@ -822,8 +824,7 @@ function listaMov() {
   const q = S.cerca.trim().toLowerCase();
   const xs = movsK(calcolo()).filter(x => (S.filtro === 'tutti' || x.tipo === S.filtro) && (!q || (x.descrizione || '').toLowerCase().includes(q) || catById(x.catId).nome.toLowerCase().includes(q)));
   if (!xs.length) return `<div class="card empty">Nessun movimento.</div>`;
-  const g = {}; xs.forEach(x => (g[x.data] = g[x.data] || []).push(x));
-  return Object.keys(g).sort().reverse().map(d => `<div class="day">${labelData(d)}</div><div class="card list">${g[d].map(rigaMov).join('')}</div>`).join('');
+  return `<div class="card list">${xs.map(rigaMov).join('')}</div>`;
 }
 function viewFisse() {
   let h = '';
@@ -1176,7 +1177,7 @@ function viewCalendario() {
   const tit = giorno ? `${gg} ${MESI_MIN[m - 1]} ${y}` : `${cap1(MESI_MIN[m - 1])} ${y}`, pas = giorno ? 1 : 7;
   const lbl = `<label class="mese-lbl cal-lbl">${tit}<input type="date" id="cal-date" value="${g}" aria-label="Scegli il giorno"></label>`;
   const h = fascia(rigaNav(`data-a="cal-sett" data-k="-${pas}"`, lbl, `data-a="cal-sett" data-k="${pas}"`, g !== oggi() ? `<button class="btn-mini oggi-btn" data-a="cal-oggi">Oggi</button>` : ''),
-    schede([['giorno', 'Giorno'], ['settimana', 'Settimana']], 'cal-vista', S.calVista), chipsChi(), striscia());
+    schede([['giorno', 'Giorno'], ['settimana', 'Settimana']], 'cal-vista', S.calVista), chipsChi());
   return h + (giorno ? vistaGiorno(g) : vistaSettimana(g));
 }
 function striscia() {
@@ -1678,10 +1679,11 @@ function viewLista() {
   if (fl !== 'tutti') xs = xs.filter(p => fl === 'nessuno' ? !luogoNome(p.luogo) : p.luogo === fl);
   const da = xs.filter(p => !p.fatto), presi = xs.filter(p => p.fatto).sort((a, b) => (b.fattoIl || 0) - (a.fattoIl || 0));
   const gruppi = REP_ORD.map(rid => [rid, da.filter(p => (REP_ORD.includes(p.rep) ? p.rep : 'nc') === rid).sort((a, b) => (a.creato || 0) - (b.creato || 0))]).filter(x => x[1].length);
-  const r1 = S.liste.length > 1 ? `<div class="mesenav solo"><span class="mese-lbl">${L.icona || '🛒'} ${esc(L.nome)}</span></div>` : '';
-  const r3 = luoghi().length ? `<div class="chips scroll">${[['tutti', 'Tutti i luoghi'], ...luoghi().map(l => [l.id, '📍 ' + l.nome]), ['nessuno', 'Senza luogo']].map(([v, l]) => `<button class="chip ${fl === v ? 'on' : ''}" data-a="luogo-f" data-v="${v}">${esc(l)}</button>`).join('')}</div>` : '';
-  const rt = gruppi.length ? `<div class="rep-tools"><button class="btn-mini" data-a="rep-tutti" data-v="0">Apri tutte</button><button class="btn-mini" data-a="rep-tutti" data-v="1">Chiudi tutte</button></div>` : '';
-  let h = r1 || r3 || rt ? fascia(r1, r3, rt) : '';
+  const nomeL = `<span class="mese-lbl">${L.icona || '🛒'} ${esc(L.nome)}</span>`;
+  const r1 = S.liste.length > 1 ? rigaNav('data-a="lista-giro" data-k="-1"', nomeL, 'data-a="lista-giro" data-k="1"') : `<div class="mesenav solo">${nomeL}</div>`;
+  const tutteChiuse = gruppi.length && gruppi.every(([rid]) => repChiusi().includes(rid));
+  const r3 = `<div class="chips scroll"><button class="chip" data-a="vai" data-v="liste">☰ Tutte le liste</button>${gruppi.length ? `<button class="chip" data-a="rep-tutti" data-v="${tutteChiuse ? 0 : 1}">${tutteChiuse ? 'Apri tutte' : 'Chiudi tutte'}</button>` : ''}${luoghi().length ? [['tutti', 'Tutti i luoghi'], ...luoghi().map(l => [l.id, '📍 ' + l.nome]), ['nessuno', 'Senza luogo']].map(([v, l]) => `<button class="chip ${fl === v ? 'on' : ''}" data-a="luogo-f" data-v="${v}">${esc(l)}</button>`).join('') : ''}</div>`;
+  let h = fascia(r1, r3);
   if (!da.length && !presi.length) return h + `<div class="card empty">La lista è vuota.<br>Tocca il + verde in basso per aggiungere un prodotto, o importa gli screenshot del Bimby dalle Impostazioni.</div>`;
   for (const [rid, g] of gruppi) {
     const r = repById(rid), chiuso = repChiusi().includes(rid);
@@ -2365,14 +2367,11 @@ function viewScontrini() {
   const xs = scFiltrati(), f = S.scF;
   const totU = r2(xs.reduce((a, s) => a + scUscita(s), 0)), totS = r2(xs.reduce((a, s) => a + scSpesa(s), 0));
   const totCat = f.cat ? r2(xs.reduce((a, s) => a + (s.righe || []).filter(r => r.cat === f.cat).reduce((b, r) => b + (Number(r.imp) || 0), 0), 0)) : 0;
-  const nRighe = xs.reduce((a, s) => a + (s.righe || []).filter(r => !f.cat || r.cat === f.cat).length, 0);
   const mf = scMeseF(f);
   const lblSc = mf ? labelMese(mf) : f.dal || f.al ? `${f.dal ? dataCorta(f.dal) : '…'} – ${f.al ? dataCorta(f.al) : '…'}` : 'Tutto lo storico';
   let h = fascia(rigaNav('data-a="sc-mese" data-k="-1"', `<button class="mese-lbl" data-a="sc-periodo">${lblSc}</button>`, 'data-a="sc-mese" data-k="1"'),
     `<div class="chips sc-sel"><select class="chip ${f.pv ? 'on' : ''}" id="scf-pv"><option value="">Tutti i punti vendita</option>${scPvs().map(p => `<option ${f.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select><select class="chip ${f.cat ? 'on' : ''}" id="scf-cat"><option value="">Tutte le categorie</option>${scCatNomi().map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`) +
-    `<div class="card sc-sum"><div><small>${xs.length} scontrin${xs.length === 1 ? 'o' : 'i'}</small><b>${eur2(totU)}</b><small>uscita di cassa</small></div>
-      <div><small>Spesa (somma articoli)</small><b class="sm">${eur2(totS)}</b>${f.cat ? `<small>di cui ${esc(f.cat)}: <b>${eur2(totCat)}</b></small>` : ''}</div></div>
-    <button class="btn-sec full" data-a="sc-export" ${nRighe ? '' : 'disabled'}>⬇️ Esporta in Excel (${nRighe} righ${nRighe === 1 ? 'a' : 'e'})</button>`;
+    `<div class="stats">${stat('€', '#0EA5E9', eur2(totU), 'Uscita di cassa')}${f.cat ? stat('◎', '#16A34A', eur2(totCat), esc(f.cat)) : stat('◎', '#16A34A', eur2(totS), 'Spesa articoli')}${stat('🧾', '#64748B', String(xs.length), xs.length === 1 ? 'Scontrino' : 'Scontrini')}</div>`;
   if (!S.pronto.scontrini) return h + '<div class="card empty">Caricamento…</div>';
   if (!xs.length) return h + `<div class="card empty">${S.scontrini.length ? 'Nessuno scontrino con questi filtri.' : 'Nessuno scontrino. Fotografa il primo, oppure carica lo storico da Excel nelle Impostazioni.'}</div>`;
   let mese = '';
@@ -2627,10 +2626,13 @@ async function scEsporta() {
 
 /* ---- impostazioni e storico ---- */
 function viewImpSc() {
+  const fx = S.scF, nRx = scFiltrati().reduce((a, s) => a + (s.righe || []).filter(r => !fx.cat || r.cat === fx.cat).length, 0);
+  const perX = scMeseF(fx) ? labelMese(scMeseF(fx)) : fx.dal || fx.al ? `${fx.dal ? dataCorta(fx.dal) : '…'} – ${fx.al ? dataCorta(fx.al) : '…'}` : 'tutto lo storico';
   const uso = {}; S.scontrini.forEach(s => (s.righe || []).forEach(r => uso[r.cat] = (uso[r.cat] || 0) + 1));
   const usoPv = {}; S.scontrini.forEach(s => usoPv[s.pv] = (usoPv[s.pv] || 0) + 1);
   const nSt = S.scontrini.filter(s => s.fonte === 'storico').length;
-  return `<div class="sez"><h2>Punti vendita</h2><button class="link" data-a="scp-nuovo">+ Nuovo</button></div>
+  return `<div class="sez"><h2>Esporta</h2></div><div class="card list"><button class="row" data-a="sc-export" ${nRx ? '' : 'disabled'}><span class="ic sm">⬇️</span><span class="row-main"><b>Esporta in Excel</b><small>${esc(perX)}${fx.pv ? ' · ' + esc(fx.pv) : ''}${fx.cat ? ' · ' + esc(fx.cat) : ''} · ${nRx} righ${nRx === 1 ? 'a' : 'e'}</small></span></button></div>
+    <div class="sez"><h2>Punti vendita</h2><button class="link" data-a="scp-nuovo">+ Nuovo</button></div>
     <div class="card list">${scPvs().map(p => `<div class="row"><span class="ic sm" style="background:${tint('#0EA5E9', .13)}">${p === 'Contadino privato' ? '🧺' : '🏪'}</span><span class="row-main"><b>${esc(p)}</b><small>${usoPv[p] ? usoPv[p] + ' scontrin' + (usoPv[p] === 1 ? 'o' : 'i') : 'Nessuno scontrino'}</small></span><button class="btn-mini ico" data-a="scp-ren" data-v="${esc(p)}" aria-label="Rinomina">✏️</button><button class="btn-mini ico" data-a="scp-del" data-v="${esc(p)}" aria-label="Elimina">🗑️</button></div>`).join('')}</div>
     
     <div class="sez"><h2>Categorie</h2><button class="link" data-a="scc-nuova">+ Nuova</button></div>
@@ -2812,6 +2814,7 @@ document.addEventListener('click', e => {
     case 'luogo-f': S.luogoF = d.v; render(); break;
     case 'nuovo-prod': sheetProd(null); break;
     case 'rep-toggle': { const xs = repChiusi(); setRepChiusi(xs.includes(d.v) ? xs.filter(x => x !== d.v) : [...xs, d.v]); render(); break; }
+    case 'lista-giro': { const xs = S.liste, i = xs.findIndex(l => l.id === S.listaId); S.listaId = xs[(i + +d.k + xs.length) % xs.length].id; S.luogoF = 'tutti'; window.scrollTo(0, 0); render(); break; }
     case 'rep-tutti': setRepChiusi(d.v === '1' ? [...REP_ORD] : []); render(); break;
     case 'p-sugg': {
       const p = S.prodotti.find(x => x.id === d.id); if (!p) break;
