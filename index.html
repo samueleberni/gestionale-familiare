@@ -288,6 +288,46 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-in{flex:1;min-width:0;min-height:40px;padding:8px 10px;box-shadow:none;background:#F7F6FB;font-size:16px}
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
+
+/* scontrini (v1.50) */
+.btn-imp.sc{background:#E0F2FE;color:#0369A1}
+.sc-filtri{padding:10px 12px}
+.sc-f2{display:flex;gap:8px;align-items:center}.sc-f2+.sc-f2{margin-top:8px}.sc-f2>*{flex:1;min-width:0}
+.sc-f2 label{display:flex;flex-direction:column;gap:2px}.sc-f2 label small{font-size:11.5px;color:var(--muted);font-weight:600;padding-left:4px}
+.sc-filtri .in{box-shadow:none;background:#F5F4FA;min-height:42px;padding:8px 10px}
+.sc-filtri .link{margin-top:8px}
+.sc-sum{display:flex;gap:12px;padding:14px 16px}.sc-sum>div{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.sc-sum>div+div{border-left:1px solid var(--line);padding-left:12px}
+.sc-sum b{font-size:22px;font-weight:750}.sc-sum b.sm{font-size:17px}.sc-sum small{font-size:12px;color:var(--muted)}.sc-sum small b{font-size:13px;color:var(--ink)}
+.tag.warn{background:#FEF3C7;color:#92400E}
+.warn-t{color:#B45309;font-weight:650;font-size:13px}
+.note.warn{background:#FEF3C7;color:#78350F}.note.ok{background:#DCFCE7;color:#14532D;margin-top:14px}
+.btn-sec.file2{display:block;text-align:center;margin-top:10px;position:relative;overflow:hidden}.btn-sec.file2 input,.file-row input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file-row{position:relative;overflow:hidden;cursor:pointer}
+.mt{margin-top:10px}
+.sc-head{padding:4px 14px 14px}.sc-head .in{box-shadow:none;background:#F5F4FA}.in.manca{border-color:#F59E0B;background:#FFFBEB!important}
+.sc-righe{padding:6px 10px}
+.sc-r{padding:8px 4px;border-left:3px solid transparent;padding-left:8px;margin-left:-4px}.sc-r+.sc-r{border-top:1px solid var(--line)}
+.sc-r.nc{background:#FFFBEB;border-left-color:#F59E0B;border-radius:8px}.sc-r.dub .sc-imp{border-color:#F87171}
+.sc-r1,.sc-r2{display:flex;gap:6px;align-items:center}.sc-r2{margin-top:6px}
+.sc-r .in{box-shadow:none;background:#F5F4FA;min-height:40px;padding:8px 10px;font-size:16px}
+.sc-art{flex:1;min-width:0;font-weight:600;text-transform:uppercase}
+.sc-cat{flex:1;min-width:0;font-size:14px!important;padding-right:30px!important}
+.sc-imp{width:96px;flex:none;text-align:right;font-weight:650}
+.sc-r.meno .sc-imp{color:var(--red)}
+.sc-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:16px}
+.sc-x{width:32px;height:32px;border-radius:9px;background:#F1EFF8;color:#8B88A0;flex:none}
+.sc-nota{display:block;color:#92400E;font-size:12px;margin:4px 2px 0}
+.sc-add{color:#0369A1;--cc:#0EA5E9;padding:10px 4px 6px}
+.sc-tot{padding:8px 16px 12px}
+.sc-kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}.sc-kv+.sc-kv{border-top:1px solid var(--line)}
+.sc-kv span{color:#6E6A85;font-size:14px;display:flex;flex-direction:column}.sc-kv span small{font-size:11.5px}
+.sc-kv .in{box-shadow:none;background:#F5F4FA;min-height:40px;padding:8px 10px;width:110px}
+.sc-kv.big span{color:var(--ink);font-weight:700}.sc-kv.big .in{font-size:18px}
+.sc-ok{color:#15803D;font-size:13.5px;font-weight:600;padding:2px 0 8px}.sc-ko{color:var(--red);font-size:13.5px;padding:2px 0 8px}.sc-ko .link{font-size:13.5px}
+.sc-kvs{padding:6px 16px}
+.sc-act{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 64px);background:var(--bg);padding:10px 0 16px;z-index:5;margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px}
+.chips.wrap{flex-wrap:wrap}
+.note-card{padding:14px 16px;font-size:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -299,7 +339,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.42';
+const VERSIONE = 'v1.50';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -347,6 +387,7 @@ const ICON = {
   list: `<svg ${SV}><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>`,
   rep: `<svg ${SV}><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
   cal: `<svg ${SV}><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg>`,
+  receipt: `<svg ${SV}><path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>`,
   cart: `<svg ${SV}><path d="M3 4h2.5l2.2 11h10.6l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>`,
   todo: `<svg ${SV}><path d="M3.5 6.5l2 2 3.5-4M3.5 15.5l2 2 3.5-4"/><path d="M12 7h9M12 16h9"/></svg>`,
   gear: `<svg ${SV}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`
@@ -382,9 +423,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false } };
+const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: '', al: '', pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false } };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
-const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset'];
+const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
 function stopAll() { Object.values(unsub).forEach(f => { try { f(); } catch (e) {} }); unsub = {}; }
 const errData = e => toast('Errore di lettura: ' + (e.code || e.message));
@@ -504,6 +545,8 @@ function startData() {
   }, errData);
   unsub.prodotti = onSnapshot(collection(db, 'prodotti'), snap => { S.prodotti = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, errData);
   unsub.spesaset = onSnapshot(doc(db, 'impostazioni', 'spesa'), snap => { S.spesaSet = snap.exists() ? snap.data() : {}; render(); }, errData);
+  unsub.scontrini = onSnapshot(collection(db, 'scontrini'), snap => { S.scontrini = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.pronto.scontrini = true; if (S.view !== 'scontrino') render(); }, errData);
+  unsub.scset = onSnapshot(doc(db, 'impostazioni', 'scontrini'), snap => { S.scSet = snap.exists() ? snap.data() : {}; if (S.view !== 'scontrino') render(); }, errData);
 }
 function subMovs() {
   if (unsub.movs) unsub.movs();
@@ -572,7 +615,7 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista };
+  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc };
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
@@ -583,7 +626,8 @@ function render() {
 const AREE = {
   spese: { nome: 'Gestione spese', ic: '💶', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
   tempo: { nome: 'Calendario', ic: '🗓️', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
-  spesa: { nome: 'Lista della spesa', ic: '🛒', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } }
+  spesa: { nome: 'Lista della spesa', ic: '🛒', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
+  scontrini: { nome: 'Scontrini', ic: '🧾', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
 const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home">‹ <svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg> Home</button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
@@ -733,6 +777,7 @@ function viewHome(k) {
   const t = oggi(), oggiEv = eventiDel(t).length, nTodo = S.eventi.filter(ev => isTodo(ev) && visibile(ev)).length;
   const nAtt = S.profilo.ruolo === 'admin' ? S.utenti.filter(u => u.stato === 'in_attesa').length : 0;
   const nSpesa = S.prodotti.filter(p => !p.fatto && S.liste.some(l => l.id === p.listaId)).length;
+  const scM = S.scontrini.filter(s => (s.data || '').startsWith(meseOggi())), scMese = { n: scM.length, u: scM.reduce((a, s) => a + scUscita(s), 0) };
   const [y, m, g] = t.split('-').map(Number);
   return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
     <div class="tiles">
@@ -742,6 +787,8 @@ function viewHome(k) {
         <span class="tile-k"><span>Oggi</span><strong>${oggiEv} ${oggiEv === 1 ? 'attività' : 'attività'}</strong><span>${nTodo} da fare senza data</span></span></button>
       <button class="tile" data-a="area" data-v="spesa" style="--tc:#16A34A"><span class="tile-ic">🛒</span><b>Lista della spesa</b><small>Liste, prodotti e import dal Bimby</small>
         <span class="tile-k"><span>Da prendere</span><strong>${nSpesa} ${nSpesa === 1 ? 'prodotto' : 'prodotti'}</strong><span>${S.liste.length} ${S.liste.length === 1 ? 'lista' : 'liste'}</span></span></button>
+      <button class="tile" data-a="area" data-v="scontrini" style="--tc:#0EA5E9"><span class="tile-ic">🧾</span><b>Scontrini</b><small>La spesa al supermercato, dalla foto dello scontrino</small>
+        <span class="tile-k">${S.pronto.scontrini ? `<span>Uscite a ${MESI_MIN[+meseOggi().slice(5) - 1]}</span><strong>${fmt0(cents(scMese.u))}</strong><span>${scMese.n} ${scMese.n === 1 ? 'scontrino' : 'scontrini'}</span>` : '<span>Caricamento…</span>'}</span></button>
     </div>
     <div class="card list"><button class="row" data-a="area" data-v="generali"><span class="ic" style="background:${tint('#7B5CFF', .12)}">⚙️</span><span class="row-main"><b>Impostazioni generali</b><small>Utenti, account e versione</small></span>${nAtt ? `<span class="badge">${nAtt}</span>` : ''}<span class="chev-r">›</span></button></div>
     <p class="ver">Gestionale Familiare ${VERSIONE}</p>`;
@@ -1740,6 +1787,836 @@ function viewImpLista() {
     <div class="sez"><h2>Reparti</h2></div><div class="card list">${[...REPARTI, REP_NC].map(r => `<div class="row"><span class="ic sm" style="background:${tint(r.colore, .16)}">${r.icona}</span><span class="row-main"><b>${r.nome}</b><small>${r.parole.length ? 'Es. ' + r.parole.slice(0, 6).join(', ') + '…' : 'Quando il prodotto non viene riconosciuto'}</small></span></div>`).join('')}</div>
     <p class="note small">Il luogo predefinito (⭐) viene messo da solo su ogni nuovo prodotto, anche importato; si cambia dalla scheda del prodotto. I reparti sono nell’ordine del supermercato e sono fissi. Il reparto viene scelto in automatico anche se il nome contiene quantità o errori di battitura (es. “Latte 150g”).</p>`;
 }
+
+/* ---------- scontrini: funzioni pure (v1.50) ---------- */
+const SC_CATS = [
+  ['Latticini e uova', 'Alimentari', '🥛', '#3B82F6'], ['Carne e pesce', 'Alimentari', '🥩', '#EF4444'], ['Frutta e verdura', 'Alimentari', '🥦', '#16A34A'],
+  ['Dolci, colazione e snack', 'Alimentari', '🍪', '#EC4899'], ['Panetteria', 'Alimentari', '🥖', '#A16207'], ['Dispensa', 'Alimentari', '🥫', '#F97316'],
+  ['Bevande alcoliche', 'Alimentari', '🍷', '#9F1239'], ['Bevande analcoliche', 'Alimentari', '🧃', '#06B6D4'], ['Cura casa e pulizia', 'Cura casa', '🧽', '#8B5CF6'],
+  ['Cura persona', 'Cura persona', '🧴', '#D946EF'], ['Casalinghi e varie', 'Altro/Non alimentare', '🍳', '#64748B'], ['Cancelleria/Varie', 'Altro/Non alimentare', '✏️', '#6366F1'],
+  ['Piante e giardino', 'Altro/Non alimentare', '🌱', '#22C55E']
+];
+const SC_MACRO = ['Alimentari', 'Cura casa', 'Cura persona', 'Altro/Non alimentare'];
+const SC_PV = ['Spazio Conad Cesena', 'Eurospin Cesenatico', 'Eccomi Cesena', 'Contadino privato'];
+const SC_INSEGNE = ['spazio conad', 'conad', 'eurospin', 'eccomi', 'coop', 'esselunga', 'lidl', 'despar', 'interspar', 'eurospar', 'carrefour', 'famila', 'iper', 'penny', 'aldi', 'pam', 'sigma', 'crai', 'tigre', 'todis', 'ikea', 'decathlon', 'acqua & sapone', 'tigota'];
+/* Parole chiave per gli articoli mai visti (sigle come sono stampate sugli scontrini). Vince la più lunga. */
+const SC_PAROLE = {
+  'Latticini e uova': ['latte', 'yog', 'yogurt', 'mozz', 'mozzarella', 'uova', 'uovo', 'formag', 'grana', 'padano', 'parmig', 'reggiano', 'ricotta', 'burro', 'panna', 'stracchino', 'squac', 'squacquerone', 'mascarpone', 'scamorza', 'provola', 'asiago', 'fontina', 'gorgonzola', 'pecorino', 'emmental', 'philadelphia', 'kefir', 'skyr', 'biraghi', 'certosa', 'crescenza', 'caciotta', 'feta', 'brie', 'bel paese', 'sottilette', 'robiola'],
+  'Carne e pesce': ['prosc', 'prosciutto', 'crudo', 'cotto', 'salame', 'mortad', 'mortadella', 'bresaola', 'speck', 'pancetta', 'salsiccia', 'wurstel', 'pollo', 'petto', 'tacch', 'tacchino', 'suino', 'maiale', 'bovino', 'manzo', 'vitello', 'hamburger', 'macinato', 'costine', 'fesa', 'arrosto', 'cotoletta', 'tonno', 'salmone', 'merluzzo', 'nasello', 'gamberi', 'cozze', 'vongole', 'acciughe', 'alici', 'sgombro', 'orata', 'branzino', 'pesce', 'filetti', 'coppa', 'carpaccio', 'polpette', 'lonza', 'piadina'],
+  'Frutta e verdura': ['mele', 'mela', 'pere', 'banane', 'banana', 'arance', 'limoni', 'mandarini', 'clementine', 'kiwi', 'uva', 'fragole', 'pesche', 'albicocche', 'ananas', 'frutta', 'verdura', 'insalata', 'lattuga', 'rucola', 'spinaci', 'pomodori', 'pomodorini', 'zucchine', 'melanzane', 'peperoni', 'carote', 'patate', 'cipolle', 'cipolla', 'aglio', 'basilico', 'prezzemolo', 'funghi', 'champignon', 'zucca', 'finocchi', 'sedano', 'cavolfiore', 'broccoli', 'cavolo', 'radicchio', 'ortofr', 'valfrutta', 'legumi', 'piselli', 'fagiolini', 'minestrone', 'avocado', 'castagne'],
+  'Dolci, colazione e snack': ['bisc', 'biscotti', 'fette', 'cereali', 'muesli', 'merendine', 'cornetti', 'brioche', 'croissant', 'torta', 'crostat', 'nutella', 'marmellata', 'confettura', 'miele', 'cioccolat', 'ciocc', 'milka', 'kinder', 'ferrero', 'haribo', 'caramelle', 'golia', 'chewing', 'gomme', 'patatine', 'chips', 'fonzies', 'pringles', 'san carlo', 'crackers', 'grissini', 'taralli', 'snack', 'wafer', 'gelato', 'pandoro', 'panettone', 'nastrine', 'plumcake', 'tav', 'mulino bianco', 'pavesini', 'oro saiwa', 'popcorn', 'arachidi', 'pistacchi', 'noci', 'mandorle', 'frutta secca', 'pizzoli'],
+  'Panetteria': ['pane', 'panino', 'panini', 'baguette', 'ciabatta', 'focaccia', 'tramezzino', 'pancarre', 'pan carre', 'bauletto', 'rosetta', 'filone', 'pangrattato'],
+  'Dispensa': ['pasta', 'penne', 'fusilli', 'spaghetti', 'rigatoni', 'maccheroni', 'farfalle', 'tagliatelle', 'lasagne', 'gnocchi', 'tortellini', 'ravioli', 'riso', 'farina', 'zucchero', 'sale', 'olio', 'aceto', 'passata', 'pass', 'polpa', 'pelati', 'sugo', 'ragu', 'pesto', 'tonno', 'legumi', 'fagioli', 'ceci', 'lenticchie', 'mais', 'lievito', 'caffe', 'te', 'infuso', 'tisana', 'camomilla', 'brodo', 'dado', 'spezie', 'pepe', 'origano', 'maionese', 'ketchup', 'senape', 'sfoglia', 'brisee', 'pizza', 'surgel', 'surgelati', 'garofalo', 'barilla', 'de cecco', 'mutti', 'cirio', 'parboiled', 'orzo', 'cous', 'polenta', 'grana grattugiato', 'pangrattato', 'besciamella', 'olive', 'capperi', 'sottaceti', 'conserva'],
+  'Bevande alcoliche': ['vino', 'birra', 'prosecco', 'spumante', 'lambrusco', 'sangiovese', 'chianti', 'moretti', 'peroni', 'heineken', 'ichnusa', 'nastro azzurro', 'amaro', 'grappa', 'liquore', 'limoncello', 'vodka', 'gin', 'rum', 'whisky', 'aperol', 'spritz', 'martini', 'franciacorta', 'champagne', 'trebbiano', 'albana', 'pignoletto'],
+  'Bevande analcoliche': ['acqua', 'aranciata', 'cola', 'coca', 'pepsi', 'sprite', 'fanta', 'chinotto', 'gassosa', 'succo', 'succhi', 'nettare', 'the freddo', 'estathe', 'tea', 'bibita', 'tonica', 'energy', 'red bull', 'gatorade', 'san benedetto', 'levissima', 'sant anna', 'lete', 'ferrarelle', 'sanpellegrino', 'frizzante', 'naturale'],
+  'Cura casa e pulizia': ['det', 'detersivo', 'deterg', 'lavast', 'lavastoviglie', 'lavatrice', 'brillant', 'brillantante', 'ammorbid', 'ammorbidente', 'candeggina', 'sgrass', 'sgrassatore', 'anticalcare', 'pavimenti', 'vetri', 'fairy', 'svelto', 'dixan', 'omino', 'dash', 'finish', 'chanteclair', 'ace', 'spugne', 'spugna', 'panno', 'panni', 'carta igienica', 'carta ig', 'scottex', 'tovaglioli', 'rotoloni', 'carta cucina', 'sacchi', 'sacchetti', 'insetticida', 'deodorante amb', 'pastiglie', 'caps', 'pods'],
+  'Cura persona': ['shampoo', 'balsamo', 'bagnosch', 'bagnoschiuma', 'docciasch', 'doccia', 'sapone', 'deodor', 'deodorante', 'dentifricio', 'dentif', 'spazzolino', 'collut', 'colluttorio', 'rasoi', 'rasoio', 'schiuma barba', 'crema', 'assorbenti', 'salvaslip', 'cotone', 'cotton fioc', 'pannolini', 'salviette', 'fazzoletti', 'tempo', 'cerotti', 'lacca', 'gel', 'struccante', 'nivea', 'dove', 'colgate', 'mentadent', 'neutro roberts'],
+  'Casalinghi e varie': ['shopper', 'busta', 'borsa', 'pellicola', 'alluminio', 'carta forno', 'carta da re', 'stoviglie', 'piatti', 'bicchieri', 'posate', 'tortiera', 'teglia', 'padella', 'pentola', 'contenitori', 'candele', 'pile', 'batterie', 'lampadina', 'palline', 'addobbi', 'accendino', 'fiammiferi', 'stuzzicadenti', 'cannucce', 'tovaglia', 'rotolo'],
+  'Cancelleria/Varie': ['penna', 'penne bic', 'quaderno', 'matita', 'matite', 'colla', 'scotch', 'nastro adesivo', 'forbici', 'pennarelli', 'evidenz', 'cartoncino', 'busta lettera', 'buste', 'biglietto', 'auguri', 'giornale', 'rivista', 'ricarica'],
+  'Piante e giardino': ['pianta', 'piante', 'fiori', 'vaso', 'terriccio', 'concime', 'semi', 'bulbi', 'orchidea', 'stella di natale', 'ciclamino', 'basilico vaso', 'giardino']
+};
+const SC_GENERICHE = new Set(['conad', 'conadd', 'cona', 'gr', 'ml', 'kg', 'cl', 'lt', 'pz', 'bio', 'x', 'g', 'con', 'di', 'da', 'al', 'alla', 'e', 'il', 'la', 'le', 'per', 'pac', 'conf', 'eurosp', 'eurospin', 'vn', 'cpq', 'sf', 'dop', 'igp', 'ml.', 'gr.']);
+
+const scNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/* Chiave di un articolo: solo lettere e cifre, spazi singoli. */
+const scChiave = s => scNorm(s).replace(/[^a-z0-9]+/g, ' ').trim();
+const scToken = s => scChiave(s).split(' ').filter(w => w.length >= 2 && !/^\d+$/.test(w) && !SC_GENERICHE.has(w));
+function scLev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[n];
+}
+const scSimile = (a, b) => { a = a.replace(/ /g, ''); b = b.replace(/ /g, ''); const L = Math.max(a.length, b.length); return L ? 1 - scLev(a, b) / L : 0; };
+
+/* Indice per classificare: dalle righe già salvate (storico compreso). L'ultima categoria data a un articolo vince. */
+function scIndice(righe) {
+  const nomi = new Map(), tok = new Map();
+  const xs = [...righe].sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+  for (const r of xs) {
+    if (!r.art || !r.cat || r.imp < 0) continue;
+    const k = scChiave(r.art); if (!k) continue;
+    nomi.set(k, { art: r.art, cat: r.cat });
+    for (const w of new Set(scToken(r.art).filter(w => w.length >= 4))) { const m = tok.get(w) || {}; m[r.cat] = (m[r.cat] || 0) + 1; tok.set(w, m); }
+  }
+  return { nomi, tok, lista: [...nomi.entries()] };
+}
+/* Restituisce { cat, art?, come } — come: 'storico' (stesso articolo), 'simile' (letto con qualche errore: propone il nome dello storico), 'parole', null se non riconosciuto. */
+function scClassifica(art, idx, cats) {
+  const k = scChiave(art); if (!k) return { cat: null, come: null };
+  const valida = c => !cats || cats.includes(c);
+  const es = idx.nomi.get(k); if (es && valida(es.cat)) return { cat: es.cat, come: 'storico' };
+  if (k.length >= 6) {
+    let best = null, bs = 0;
+    for (const [kk, v] of idx.lista) { if (Math.abs(kk.length - k.length) > 4) continue; const s = scSimile(k, kk); if (s > bs) { bs = s; best = v; } }
+    if (best && bs >= .84 && valida(best.cat)) return { cat: best.cat, art: best.art, come: 'simile' };
+  }
+  /* parole già viste nello storico, se quasi sempre nella stessa categoria */
+  const sc = {}; let tot = 0;
+  for (const w of scToken(art).filter(w => w.length >= 4)) { const m = idx.tok.get(w); if (!m) continue; const n = Object.values(m).reduce((a, b) => a + b, 0); for (const [c, v] of Object.entries(m)) { if (!valida(c)) continue; sc[c] = (sc[c] || 0) + v / n * Math.min(n, 4); } tot += Math.min(n, 4); }
+  const top = Object.entries(sc).sort((a, b) => b[1] - a[1])[0];
+  if (top && tot && top[1] / tot >= .6 && top[1] >= 1.5) return { cat: top[0], come: 'parole' };
+  /* parole chiave */
+  const t = ' ' + k + ' ';
+  let bc = null, bl = 0;
+  for (const [c, ps] of Object.entries(SC_PAROLE)) {
+    if (!valida(c)) continue;
+    for (const p of ps) { const q = scChiave(p); if (q.length > bl && (t.includes(' ' + q + ' ') || (q.length >= 4 && t.includes(' ' + q)))) { bl = q.length; bc = c; } }
+  }
+  if (bc) return { cat: bc, come: 'parole' };
+  return { cat: null, come: null };
+}
+
+/* ---------- lettura del testo dello scontrino ---------- */
+const RE_PREZZO = /(-?)\s?(\d{1,3})\s?[.,:]\s?(\d{2})(?!\d)/g;
+function scPrezzoFinale(t) {
+  /* l'ultimo importo della riga, seguito al massimo da una sigla IVA o da qualche segno sporco */
+  let m, last = null;
+  RE_PREZZO.lastIndex = 0;
+  while ((m = RE_PREZZO.exec(t))) last = { v: +(m[2] + '.' + m[3]) * (m[1] ? -1 : 1), i: m.index, fine: m.index + m[0].length, neg: !!m[1] };
+  if (last && /^(\s+[^\s\d]{1,4}){0,3}\s*$/.test(t.slice(last.fine))) return { ...last, dubbio: t.length - last.fine > 6 };
+  /* "719 È" → 7,19 (virgola persa) */
+  /* "719 È" → 7,19 (virgola persa); "2198" → 2,19 (cifra in più) con 21,98 come alternativa */
+  const s = t.match(/(?:^|\s)(-?)(\d{3,4})((?:\s+[^\s\d]{1,3}){0,3})\s*$/);
+  if (s && !/^0+$/.test(s[2])) {
+    const n = s[2], sg = s[1] ? -1 : 1, i = t.lastIndexOf(n);
+    if (n.length === 3) return { v: +(n[0] + '.' + n.slice(1)) * sg, i, fine: t.length, dubbio: true, neg: !!s[1] };
+    return { v: +(n[0] + '.' + n.slice(1, 3)) * sg, alt: [+(n.slice(0, 2) + '.' + n.slice(2)) * sg, +(n[0] + '.' + n[1] + n[3]) * sg], i, fine: t.length, dubbio: true, neg: !!s[1] };
+  }
+  /* "2.189" → 2,18 (alternative 2,19 e 2,89) */
+  const s3 = t.match(/(-?)(\d{1,2})[.,](\d)(\d)(\d)((?:\s+[^\s\d]{1,3}){0,3})\s*$/);
+  if (s3) { const sg = s3[1] ? -1 : 1, a = s3[2], b = s3[3], c = s3[4], d = s3[5]; return { v: +(a + '.' + b + c) * sg, alt: [+(a + '.' + b + d) * sg, +(a + '.' + c + d) * sg], i: t.lastIndexOf(s3[2] + s3[0].slice(s3[1].length + s3[2].length, s3[1].length + s3[2].length + 1)), fine: t.length, dubbio: true, neg: !!s3[1] }; }
+  if (last && t.length - last.fine <= 14) return { ...last, dubbio: true };
+  return null;
+}
+const scPulisciNome = s => String(s || '').replace(/^\s*(?:(?:[^\w\s]+|\w|\d{1,2})(?:\s{3,}|\s+(?=\S+\s+\S)))+/, '').replace(/[“”"‘’'«»©®|{}\[\]<>_~^`]/g, ' ').replace(/^[\s\W]+/, '').replace(/[\s:;,\-–—+*\/\\]+$/, '').replace(/\s+/g, ' ').trim();
+const RE_QTA_PRIMA = /^\W*(\d{1,2})\s?[.,]?\s?\d?\s*[xX×*]\s*(\d{1,3})\s?[.,:]?\s?(\d{2})\W*$/;
+const RE_QTA_DOPO = /^\W*n\s?[.,]?\s?(\d{1,3})\s*[*xX×]\s*(\d{1,3})\s?[.,:]\s?(\d{2})/i;
+const RE_SALTA = /carta\s+insieme|carta\s+fedelt|carta\s+conad|^\W*=+.*fine spesa|fine spesa al volo|documento commerciale|vendita o prestazione|^\W*descrizione|prezzo\s*\(|^\W*euro\s*$/i;
+const RE_SUBTOT = /s\s?u\s?b\s?-?\s?t\s?o\s?t/i;
+const RE_TOTALE = /totale|tot\.?\s*complessivo|pless|importo\s+pa[gc]ato|pa[gc]amento|elettronico|contante|carta\s+di\s+credito|bancomat|resto/i;
+const RE_FINE = /di\s+cui\s+iva|cui\s+iva|iva\s+\d|^\W*[a-h]\s*[:;]\s*iva|n\.?\s*documento|documento\s+n|matricola|grazie|arrivederci/i;
+function scData(testo) {
+  const out = [];
+  const re = /(\d{2})\s?[\/\-.]\s?(\d{2})\s?[\/\-.]\s?(\d{4}|\d{2})(?!\d)/g; let m;
+  while ((m = re.exec(testo))) {
+    let [_, g, me, a] = m; a = a.length === 2 ? '20' + a : a;
+    const d = new Date(+a, +me - 1, +g);
+    if (d.getDate() === +g && d.getMonth() === +me - 1 && +a >= 2020 && d <= new Date(Date.now() + 864e5)) out.push(`${a}-${me}-${g}`);
+  }
+  return out.length ? out[out.length - 1] : null;
+}
+function scPuntoVendita(testa, elenco) {
+  const t = ' ' + scChiave(testa) + ' ', parole = t.trim().split(' ');
+  const ha = w => t.includes(' ' + w + ' ') || (w.length >= 5 && parole.some(p => p.length >= 5 && scLev(p, w) <= 1));
+  const ins = SC_INSEGNE.find(i => t.includes(' ' + scChiave(i) + ' ')) || null;
+  let best = null, bs = 0;
+  for (const pv of elenco) {
+    const ws = scChiave(pv).split(' ').filter(w => w.length >= 3);
+    if (!ws.length) continue;
+    const insPv = SC_INSEGNE.find(i => (' ' + scChiave(pv) + ' ').includes(' ' + scChiave(i) + ' '));
+    if (!insPv || !scChiave(insPv).split(' ').some(ha)) continue;
+    const s = ws.filter(ha).length / ws.length + ws.filter(ha).length * .01;
+    if (s > bs) { bs = s; best = pv; }
+  }
+  if (best && bs >= .5) return { pv: best, nuovo: null };
+  return { pv: null, nuovo: ins ? ins.replace(/\b\w/g, c => c.toUpperCase()) : null };
+}
+/* Unisce le righe di più foto dello stesso scontrino togliendo quelle ripetute dove le foto si sovrappongono. */
+function scUnisciFoto(gruppi) {
+  let out = [];
+  for (const g of gruppi) {
+    if (!out.length) { out = [...g]; continue; }
+    const k = x => scChiave(x.text).replace(/ /g, '');
+    let salta = 0;
+    for (let n = Math.min(12, out.length, g.length); n >= 1; n--) {
+      let ok = 0;
+      for (let i = 0; i < n; i++) { const a = k(out[out.length - n + i]), b = k(g[i]); if (a.length >= 3 && scSimile(a, b) >= .7) ok++; }
+      if (ok >= Math.max(1, Math.ceil(n * .7))) { salta = n; break; }
+    }
+    out = out.concat(g.slice(salta));
+  }
+  return out;
+}
+/* Da righe di testo (OCR) allo scontrino: righe articolo, sconti a valle, subtotale, totale pagato, data, punto vendita. */
+function scLeggi(lines, pvElenco) {
+  const L = lines.map(l => ({ t: String(l.text || '').replace(/\s+/g, ' ').trim(), conf: l.conf ?? 90 })).filter(l => l.t);
+  const tutto = L.map(l => l.t).join('\n');
+  let i0 = L.findIndex(l => /descrizione|prezzo\s*\(|\(\s*€\s*\)|iva\s*$/i.test(l.t) && !/di cui/i.test(l.t));
+  const testa = L.slice(0, i0 >= 0 ? i0 + 1 : Math.min(8, L.length)).map(l => l.t).join(' ');
+  if (i0 < 0) i0 = -1;
+  const righe = [], sconti = [], subs = [], cand = []; let fase = 'art', qtaPrima = null, dopoTot = 0;
+  for (let i = i0 + 1; i < L.length; i++) {
+    const { t, conf } = L[i];
+    if (fase === 'art' && RE_SALTA.test(t) && !RE_SUBTOT.test(t)) continue;
+    if (RE_SUBTOT.test(t)) { const p = scPrezzoFinale(t); subs.push(p ? Math.abs(p.v) : null); fase = 'sconti'; dopoTot = 0; continue; }
+    if (RE_TOTALE.test(t) && !/sconto|taglio|buono|di\s+cui/i.test(t)) {
+      const p = scPrezzoFinale(t); if (fase === 'art') subs.push(null);
+      fase = 'fine'; dopoTot = 2; if (p) cand.push(Math.abs(p.v)); continue;
+    }
+    if (RE_FINE.test(t)) { if (fase !== 'art') fase = 'fine'; continue; }
+    if (fase === 'fine') { if (dopoTot-- > 0 && !/[a-z]{3}/i.test(t)) { const p = scPrezzoFinale(t); if (p) cand.push(Math.abs(p.v)); } continue; }
+    const tq = scPulisciNome(t);
+    const q1 = tq.match(RE_QTA_PRIMA) || t.match(RE_QTA_PRIMA);
+    if (fase === 'art' && q1 && !/[a-z]{3}/i.test(t.replace(/x/gi, ''))) { qtaPrima = { q: +q1[1], p: +(q1[2] + '.' + q1[3]) }; continue; }
+    const q2 = tq.match(RE_QTA_DOPO) || t.match(RE_QTA_DOPO);
+    if (fase === 'art' && q2) {
+      const r = righe[righe.length - 1];
+      if (r) { const pu = +(q2[2] + '.' + q2[3]), att = Math.round(+q2[1] * pu * 100) / 100; r.qta = +q2[1]; r.pu = pu; if (r.imp == null) r.imp = att; else if (Math.abs(r.imp - att) > .005) { r.alt = [att, ...(r.alt || [])]; r.dubbio = true; } }
+      continue;
+    }
+    const p = scPrezzoFinale(t);
+    let nome = scPulisciNome(p ? t.slice(0, p.i) : t);
+    if (!/[a-z]{3,}/i.test(nome)) { if (p && fase === 'art' && Math.abs(p.v) >= .01 && righe.length && righe[righe.length - 1].imp == null) righe[righe.length - 1].imp = p.v; continue; }
+    if (fase === 'art') {
+      if (p && Math.abs(p.v) < .005) { qtaPrima = null; continue; }      // righe a 0 € (REF. SPESA SMART, RILETTURA OK…)
+      const r = { art: nome, imp: p ? p.v : null, dubbio: !p || p.dubbio || conf < 60, conf, ...(p?.alt ? { alt: p.alt } : {}) };
+      if (/^(reparto|vari)\b/i.test(nome)) r.art = 'FRUTTA E VERDURA';
+      if (/offerta|sconto|promo|taglio prezzo|\b\d\s?x\s?\d\b/i.test(nome) && (p?.neg || /offerta|sconto|taglio/i.test(nome))) { r.neg = true; if (r.imp != null) r.imp = -Math.abs(r.imp); if (r.alt) r.alt = r.alt.map(a => -Math.abs(a)); }
+      if (qtaPrima && !r.neg) {
+        const att = Math.round(qtaPrima.q * qtaPrima.p * 100) / 100;
+        r.qta = qtaPrima.q; r.pu = qtaPrima.p;
+        if (r.imp == null) r.imp = att; else if (Math.abs(r.imp - att) > .005) { r.alt = [att, ...(r.alt || [])]; r.dubbio = true; }
+      }
+      qtaPrima = null;
+      righe.push(r);
+    } else if (fase === 'sconti' && p && Math.abs(p.v) >= .005) {
+      /* un importo grande come mezzo subtotale non è uno sconto: è un subtotale o il totale letto sulla riga sbagliata */
+      const s0 = subs[0], parz = s0 != null ? Math.round((s0 + sconti.reduce((a, x) => a + x.imp, 0)) * 100) / 100 : null;
+      if (s0 != null && (Math.abs(p.v) >= s0 * .5 || Math.abs(Math.abs(p.v) - parz) < .005)) continue;
+      sconti.push({ desc: nome, imp: -Math.abs(p.v), dubbio: !!p.dubbio || conf < 60, dopo: subs.length, ...(p.alt ? { alt: p.alt.map(a => -Math.abs(a)) } : {}) });
+    }
+  }
+  const subtot = subs.length ? subs[0] : null;
+  /* totale pagato: il valore che torna con subtotale e sconti, altrimenti quello letto più volte */
+  let totale = null;
+  if (cand.length) {
+    const att = subtot != null ? Math.round((subtot + sconti.reduce((a, x) => a + x.imp, 0)) * 100) / 100 : null;
+    const conta = {}; cand.forEach(v => conta[v] = (conta[v] || 0) + 1);
+    if (att != null && cand.some(v => Math.abs(v - att) < .005)) totale = att;
+    else { const top = Object.entries(conta).sort((a, b) => b[1] - a[1])[0]; totale = top[1] >= 2 ? +top[0] : (cand.find(v => subtot == null || (v <= subtot + .005 && v >= subtot * .5)) ?? null); }
+  }
+  return { righe, sconti, subtot, subs, totale, data: scData(tutto), ...scPuntoVendita(testa, pvElenco || []) };
+}
+/* Letture alternative delle cifre che si confondono: 3/8, 1/7, 5/6 (più virgola persa e cifra in più all'inizio). */
+const SC_SCAMBI = { '3': ['8'], '8': ['3', '9', '6', '0'], '1': ['7'], '7': ['1'], '5': ['6'], '6': ['5', '8'], '9': ['8'], '0': ['8'] };
+function scAlternative(v) {
+  if (v == null) return [];
+  const s = Math.abs(v).toFixed(2), neg = v < 0 ? -1 : 1, out = new Set();
+  for (let i = 0; i < s.length; i++) for (const c of SC_SCAMBI[s[i]] || []) out.add(+(s.slice(0, i) + c + s.slice(i + 1)) * neg);
+  if (s.length >= 5 && s[0] !== '0') out.add(+s.slice(1) * neg);
+  out.delete(v);
+  return [...out];
+}
+/* Se la somma non torna col subtotale, cerca UNA riga la cui lettura alternativa fa tornare i conti. */
+function scQuadra(sc) {
+  const somma = () => Math.round(sc.righe.reduce((a, r) => a + (r.imp || 0), 0) * 100) / 100;
+  if (sc.subtot == null) return { ok: null, diff: null };
+  let diff = Math.round((sc.subtot - somma()) * 100) / 100;
+  if (Math.abs(diff) < .005) return { ok: true, diff: 0 };
+  const vuote = sc.righe.filter(r => r.imp == null);
+  if (vuote.length === 1 && diff > 0) { vuote[0].imp = diff; vuote[0].proposta = 'importo ricavato dal subtotale'; vuote[0].dubbio = true; return { ok: true, diff: 0, corretta: vuote[0] }; }
+  if (vuote.length) return { ok: false, diff };
+  const cand = [];
+  sc.righe.forEach(r => {
+    const alts = [...(r.alt || []), ...scAlternative(r.imp)];
+    for (const a of alts) if (Math.abs(Math.round((a - r.imp) * 100) / 100 - diff) < .005) { cand.push({ r, a, pri: (r.alt || []).includes(a) ? 0 : r.dubbio ? 1 : 2 }); break; }
+  });
+  if (!cand.length) return { ok: false, diff };
+  cand.sort((x, y) => x.pri - y.pri);
+  const migl = cand.filter(c => c.pri === cand[0].pri);
+  if (migl.length !== 1) return { ok: false, diff, possibili: cand.map(c => ({ art: c.r.art, da: c.r.imp, a: c.a })) };
+  const { r, a } = migl[0];
+  r.proposta = `letto ${r.imp.toFixed(2).replace('.', ',')}, corretto per far tornare il subtotale`; r.letto = r.imp; r.imp = a; r.dubbio = true;
+  return { ok: true, diff: 0, corretta: r };
+}
+/* Ricostruisce le righe dalle parole (con il loro riquadro): il lettore a volte separa la colonna dei prezzi dai nomi. */
+function scRigheDaParole(words) {
+  const ws = words.filter(w => w.text && w.text.trim()).map(w => ({ t: w.text.trim(), c: w.conf, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1, ym: (w.y0 + w.y1) / 2, h: w.y1 - w.y0 }));
+  if (!ws.length) return [];
+  const hs = ws.map(w => w.h).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 20;
+  ws.sort((a, b) => a.ym - b.ym);
+  const righe = [];
+  for (const w of ws) {
+    let best = null, bd = 1e9;
+    for (let i = Math.max(0, righe.length - 4); i < righe.length; i++) { const r = righe[i], d = Math.abs(r.ym - w.ym); if (d < bd) { bd = d; best = r; } }
+    if (best && bd < hm * .55) { best.ws.push(w); best.ym = best.ws.reduce((a, x) => a + x.ym, 0) / best.ws.length; }
+    else righe.push({ ym: w.ym, ws: [w] });
+  }
+  return righe.map(r => {
+    r.ws.sort((a, b) => a.x0 - b.x0);
+    let t = ''; let prev = null;
+    for (const w of r.ws) { if (prev) t += w.x0 - prev.x1 > hm * 1.2 ? '   ' : ' '; t += w.t; prev = w; }
+    const conf = r.ws.reduce((a, w) => a + w.c * w.t.length, 0) / Math.max(1, r.ws.reduce((a, w) => a + w.t.length, 0));
+    return { text: t, conf, y: r.ym };
+  });
+}
+
+/* Sconti a valle: subtotale + sconti deve dare il totale pagato (e l'eventuale secondo SUBTOTALE). Prova a correggere UNO sconto. */
+function scQuadraSconti(sc) {
+  if (sc.subtot == null) return { ok: null };
+  const somma = xs => Math.round(xs.reduce((a, x) => a + x.imp, 0) * 100) / 100;
+  const prova = (bersaglio, xs) => {
+    const diff = Math.round((bersaglio - sc.subtot - somma(xs)) * 100) / 100;
+    if (Math.abs(diff) < .005) return true;
+    const c = [];
+    xs.forEach(x => { for (const a of [...(x.alt || []), ...scAlternative(x.imp)]) if (Math.abs(Math.round((a - x.imp) * 100) / 100 - diff) < .005) { c.push({ x, a }); break; } });
+    if (c.length === 1) { const { x, a } = c[0]; x.proposta = `letto ${Math.abs(x.imp).toFixed(2).replace('.', ',')}, corretto per far tornare i conti`; x.letto = x.imp; x.imp = a; x.dubbio = true; return true; }
+    return false;
+  };
+  if (sc.subs && sc.subs[1] != null) prova(sc.subs[1], sc.sconti.filter(x => x.dopo < 2));
+  if (sc.totale != null) return { ok: prova(sc.totale, sc.sconti) };
+  return { ok: null };
+}
+
+/* Prepara la foto di uno scontrino: trova la carta (chiara e senza colore, a blocchi), toglie lo sfondo
+   e trasforma in bianco e nero con soglia locale (regge ombre e luce non uniforme).
+   px = RGBA, w, h. Restituisce { out: Uint8 grigi 0/255 ritagliati, w, h, box, carta: frazione dell'immagine coperta dalla carta }. */
+function scPrepara(px, w, h, modo = 'bn') {
+  const N = w * h, Y = new Uint8Array(N), P = new Uint8Array(N);
+  const ys = new Uint32Array(256);
+  for (let i = 0, j = 0; i < N; i++, j += 4) {
+    const r = px[j], g = px[j + 1], b = px[j + 2];
+    const y = (r * 77 + g * 150 + b * 29) >> 8; Y[i] = y; ys[y]++;
+    P[i] = Math.max(r, g, b) - Math.min(r, g, b) < 85 ? 1 : 0;
+  }
+  /* soglia di "chiaro": 80% del 97° percentile */
+  let acc = 0, p97 = 255; for (let v = 0; v < 256; v++) { acc += ys[v]; if (acc >= N * .97) { p97 = v; break; } }
+  const chiaro = Math.max(110, p97 * .7);
+  /* blocchi */
+  const B = Math.max(12, Math.round(Math.max(w, h) / 110)), bw = Math.ceil(w / B), bh = Math.ceil(h / B);
+  const frac = new Float32Array(bw * bh);
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+    let n = 0, k = 0;
+    for (let y = by * B; y < Math.min(h, by * B + B); y += 2) for (let x = bx * B; x < Math.min(w, bx * B + B); x += 2) { const i = y * w + x; n++; if (P[i] && Y[i] >= chiaro) k++; }
+    frac[by * bw + bx] = n ? k / n : 0;
+  }
+  const M = new Uint8Array(bw * bh);
+  for (let i = 0; i < M.length; i++) M[i] = frac[i] >= .5 ? 1 : 0;
+  /* componente connessa più grande */
+  const lab = new Int32Array(bw * bh).fill(-1); let migl = -1, mn = 0;
+  for (let s = 0; s < M.length; s++) {
+    if (!M[s] || lab[s] >= 0) continue;
+    const st = [s]; lab[s] = s; let n = 0;
+    while (st.length) { const c = st.pop(); n++; const cx = c % bw, cy = (c / bw) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= bw || y >= bh) continue; const q = y * bw + x; if (M[q] && lab[q] < 0) { lab[q] = s; st.push(q); } } }
+    if (n > mn) { mn = n; migl = s; }
+  }
+  const C = new Uint8Array(bw * bh);
+  if (migl >= 0) for (let i = 0; i < C.length; i++) C[i] = lab[i] === migl ? 1 : 0;
+  /* per ogni riga di blocchi: tutto ciò che sta tra il primo e l'ultimo blocco di carta (riempie le righe dense di testo) */
+  const lo = new Int32Array(bh).fill(-1), hi = new Int32Array(bh).fill(-1);
+  for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) if (C[by * bw + bx]) { if (lo[by] < 0) lo[by] = bx; hi[by] = bx; }
+  /* le righe di carta vicine danno i bordi (mediana su 7 righe, poi un blocco di margine) */
+  const L2 = new Int32Array(bh).fill(-1), H2 = new Int32Array(bh).fill(-1);
+  for (let by = 0; by < bh; by++) {
+    const a = [], b = [];
+    for (let k = -3; k <= 3; k++) { const q = by + k; if (q >= 0 && q < bh && lo[q] >= 0) { a.push(lo[q]); b.push(hi[q]); } }
+    if (a.length >= 3 && lo[by] >= 0 || a.length >= 5) { a.sort((x, y) => x - y); b.sort((x, y) => x - y); L2[by] = Math.max(0, Math.min(a[0], a[a.length >> 1]) - 1); H2[by] = Math.min(bw - 1, Math.max(b[b.length - 1], b[b.length >> 1]) + 1); }
+  }
+  let x0 = w, x1 = 0, y0 = h, y1 = 0, area = 0;
+  for (let by = 0; by < bh; by++) if (L2[by] >= 0) { x0 = Math.min(x0, L2[by] * B); x1 = Math.max(x1, Math.min(w, H2[by] * B + B)); y0 = Math.min(y0, by * B); y1 = Math.max(y1, Math.min(h, by * B + B)); area += (H2[by] - L2[by] + 1); }
+  const carta = area / (bw * bh);
+  if (carta < .08) { x0 = 0; y0 = 0; x1 = w; y1 = h; for (let by = 0; by < bh; by++) { L2[by] = 0; H2[by] = bw - 1; } }
+  /* soglia locale con immagine integrale */
+  const W = x1 - x0, H = y1 - y0, I = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let r = 0; for (let x = 0; x < W; x++) { r += Y[(y + y0) * w + x + x0]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + r; } }
+  const R = Math.max(8, Math.round(W / 45)), out = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const by = ((y + y0) / B) | 0, a = L2[by] * B - x0, b = H2[by] * B + B - x0;
+    const ya = Math.max(0, y - R), yb = Math.min(H, y + R + 1);
+    for (let x = 0; x < W; x++) {
+      if (L2[by] < 0 || x < a || x >= b) { out[y * W + x] = 255; continue; }
+      const xa = Math.max(0, x - R), xb = Math.min(W, x + R + 1);
+      const s = I[yb * (W + 1) + xb] - I[ya * (W + 1) + xb] - I[yb * (W + 1) + xa] + I[ya * (W + 1) + xa];
+      const m = s / ((yb - ya) * (xb - xa)), v = Y[(y + y0) * w + x + x0];
+      out[y * W + x] = modo === 'bn' ? (v < m - 14 ? 0 : 255) : Math.max(0, Math.min(255, Math.round(255 - (m - v) * 2.2 - 20 * (v < m - 14))));
+    }
+  }
+  return { out, w: W, h: H, box: [x0, y0, W, H], carta };
+}
+/* Ridimensiona (bilineare) un'immagine in grigi. */
+function scRidimensiona(g, w, h, W) {
+  const s = w / W, H = Math.max(1, Math.round(h / s)), o = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { const fy = Math.min(h - 1, (y + .5) * s - .5), y0 = Math.max(0, fy | 0), y1 = Math.min(h - 1, y0 + 1), dy = Math.max(0, fy - y0);
+    for (let x = 0; x < W; x++) { const fx = Math.min(w - 1, (x + .5) * s - .5), x0 = Math.max(0, fx | 0), x1 = Math.min(w - 1, x0 + 1), dx = Math.max(0, fx - x0);
+      o[y * W + x] = (g[y0 * w + x0] * (1 - dx) + g[y0 * w + x1] * dx) * (1 - dy) + (g[y1 * w + x0] * (1 - dx) + g[y1 * w + x1] * dx) * dy; } }
+  return { g: o, w: W, h: H };
+}
+/* Raddrizza le righe: stima l'inclinazione a fasce (lo scontrino spesso è un po' storto o curvo) e la compensa. */
+function scRaddrizza(g, w, h) {
+  const xs = [], ys = [];
+  for (let y = 0; y < h; y++) for (let x = (y & 1); x < w; x += 2) if (g[y * w + x] < 128) { xs.push(x); ys.push(y); }
+  const band = Math.max(150, Math.min(400, Math.round(h / 10))), cs = [], an = [];
+  const off = Math.ceil(w / 2 * .11) + 2, prof = new Float64Array(band + 2 * off + 2);
+  for (let a = 0; a < h; a += band >> 1) {
+    const idx = []; for (let i = 0; i < ys.length; i++) if (ys[i] >= a && ys[i] < a + band) idx.push(i);
+    if (idx.length < 150) continue;
+    let best = 0, bs = -1;
+    for (let d = -6; d <= 6.001; d += .25) {
+      const t = Math.tan(d * Math.PI / 180); prof.fill(0); let s = 0;
+      for (const i of idx) { const k = Math.round(ys[i] - (xs[i] - w / 2) * t) - a + off; if (k >= 0 && k < prof.length) prof[k]++; }
+      for (let k = 0; k < prof.length; k++) s += prof[k] * prof[k];
+      if (s > bs) { bs = s; best = d; }
+    }
+    cs.push(a + band / 2); an.push(best);
+  }
+  if (!cs.length || an.every(x => x === 0)) return { g, w, h, angoli: an };
+  const ang = y => { if (y <= cs[0]) return an[0]; if (y >= cs[cs.length - 1]) return an[an.length - 1]; let i = 0; while (cs[i + 1] < y) i++; const f = (y - cs[i]) / (cs[i + 1] - cs[i]); return an[i] * (1 - f) + an[i + 1] * f; };
+  const o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) { const t = Math.tan(ang(y) * Math.PI / 180);
+    for (let x = 0; x < w; x++) { const fy = y + (x - w / 2) * t, y0 = Math.floor(fy), dy = fy - y0;
+      const a = y0 >= 0 && y0 < h ? g[y0 * w + x] : 255, b = y0 + 1 >= 0 && y0 + 1 < h ? g[(y0 + 1) * w + x] : 255; o[y * w + x] = a * (1 - dy) + b * dy; } }
+  return { g: o, w, h, angoli: an };
+}
+
+
+/* ---------- scontrini (v1.50) ---------- */
+const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+function caricaXlsx() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = XLSX_URL; s.onload = ok; s.onerror = () => ko(new Error('Non riesco a scaricare il modulo Excel: controlla la connessione.')); document.head.appendChild(s); });
+}
+const scCats = () => (S.scSet.cats && S.scSet.cats.length ? S.scSet.cats : SC_CATS.map(([nome, macro]) => ({ nome, macro })));
+const scCatNomi = () => scCats().map(c => c.nome);
+const scCat = nome => { const c = scCats().find(x => x.nome === nome), d = SC_CATS.find(x => x[0] === nome); return { nome: nome || '', macro: c?.macro || d?.[1] || '', icona: d?.[2] || (nome ? '🏷️' : '❓'), colore: d?.[3] || '#9CA3AF' }; };
+const scPvs = () => (S.scSet.pv && S.scSet.pv.length ? S.scSet.pv : SC_PV);
+const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+const eur2 = v => v == null || !isFinite(v) ? '—' : fmt(Math.round(v * 100));
+const scSpesa = s => r2((s.righe || []).reduce((a, r) => a + (Number(r.imp) || 0), 0));
+const scSconti = s => r2((s.sconti || []).reduce((a, r) => a + (Number(r.imp) || 0), 0));
+const scUscita = s => s.uscita != null ? s.uscita : r2((s.subtot ?? scSpesa(s)) + scSconti(s));
+const labelDataSc = d => d ? labelData(d) : 'Senza data';
+const tutteRigheSc = () => S.scontrini.flatMap(s => (s.righe || []).map(r => ({ ...r, data: s.data })));
+const scIdx = () => scIndice(tutteRigheSc());
+const impTxt = v => v == null || v === '' || !isFinite(v) ? '' : Number(v).toFixed(2).replace('.', ',');
+const slug = s => scChiave(s).replace(/ /g, '-').slice(0, 40) || 'x';
+
+function scFiltrati() {
+  const f = S.scF;
+  return S.scontrini.filter(s => (!f.dal || (s.data || '') >= f.dal) && (!f.al || (s.data || '') <= f.al) && (!f.pv || s.pv === f.pv) && (!f.cat || (s.righe || []).some(r => r.cat === f.cat)))
+    .sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.creato || 0) - (a.creato || 0));
+}
+function viewScontrini() {
+  const xs = scFiltrati(), f = S.scF;
+  const totU = r2(xs.reduce((a, s) => a + scUscita(s), 0)), totS = r2(xs.reduce((a, s) => a + scSpesa(s), 0));
+  const totCat = f.cat ? r2(xs.reduce((a, s) => a + (s.righe || []).filter(r => r.cat === f.cat).reduce((b, r) => b + (Number(r.imp) || 0), 0), 0)) : 0;
+  const nRighe = xs.reduce((a, s) => a + (s.righe || []).filter(r => !f.cat || r.cat === f.cat).length, 0);
+  const filtri = f.dal || f.al || f.pv || f.cat;
+  let h = header('Scontrini', 'La spesa al supermercato, riga per riga.', 'sc-nuovo') +
+    `<button class="btn-imp sc" data-a="sc-nuovo">📷 Nuovo scontrino</button>
+    <div class="card sc-filtri">
+      <div class="sc-f2"><label><small>Dal</small><input type="date" class="in" id="scf-dal" value="${f.dal}"></label><label><small>Al</small><input type="date" class="in" id="scf-al" value="${f.al}"></label></div>
+      <div class="sc-f2"><select class="in" id="scf-pv"><option value="">Tutti i punti vendita</option>${scPvs().map(p => `<option ${f.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <select class="in" id="scf-cat"><option value="">Tutte le categorie</option>${scCatNomi().map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      ${filtri ? '<button class="link" data-a="sc-filtri-via">Togli i filtri</button>' : ''}
+    </div>
+    <div class="card sc-sum"><div><small>${xs.length} scontrin${xs.length === 1 ? 'o' : 'i'}</small><b>${eur2(totU)}</b><small>uscita di cassa</small></div>
+      <div><small>Spesa (somma articoli)</small><b class="sm">${eur2(totS)}</b>${f.cat ? `<small>di cui ${esc(f.cat)}: <b>${eur2(totCat)}</b></small>` : ''}</div></div>
+    <button class="btn-sec full" data-a="sc-export" ${nRighe ? '' : 'disabled'}>⬇️ Esporta in Excel (${nRighe} righ${nRighe === 1 ? 'a' : 'e'})</button>`;
+  if (!S.pronto.scontrini) return h + '<div class="card empty">Caricamento…</div>';
+  if (!xs.length) return h + `<div class="card empty">${S.scontrini.length ? 'Nessuno scontrino con questi filtri.' : 'Nessuno scontrino. Fotografa il primo, oppure carica lo storico da Excel nelle Impostazioni.'}</div>`;
+  let mese = '';
+  for (const s of xs) {
+    const m = (s.data || '').slice(0, 7);
+    if (m !== mese) { if (mese) h += '</div>'; mese = m; h += `<div class="day">${m ? labelMese(m) : 'Senza data'}</div><div class="card list">`; }
+    const n = (s.righe || []).length, nc = (s.righe || []).filter(r => !r.cat).length, sc = scSconti(s);
+    const inCat = f.cat ? (s.righe || []).filter(r => r.cat === f.cat) : null;
+    h += `<button class="row" data-a="sc-apri" data-id="${s.id}"><span class="ic" style="background:${tint('#0EA5E9', .13)}">${s.pv === 'Contadino privato' ? '🧺' : '🧾'}</span><span class="row-main"><b>${esc(s.pv || 'Punto vendita?')}</b><small>${labelDataSc(s.data)} · ${inCat ? `${inCat.length} in ${esc(f.cat)}: ${eur2(r2(inCat.reduce((a, r) => a + r.imp, 0)))}` : `${n} articol${n === 1 ? 'o' : 'i'}${sc ? ' · sconti ' + eur2(sc) : ''}`}${nc ? ` · <i class="tag warn">${nc} da classificare</i>` : ''}</small></span><span class="amt">${eur2(scUscita(s))}</span></button>`;
+  }
+  return h + '</div>';
+}
+
+/* ---- nuovo scontrino: foto, più parti, a mano ---- */
+function sheetNuovoSc() {
+  F = { kind: 'sc-foto', gruppi: [], nFoto: 0 };
+  openSheet(`${shHead('Nuovo scontrino')}
+    <div class="note">Per leggerlo bene: <b>scontrino steso su un fondo scuro e uniforme</b> (un tavolo scuro va benissimo), tutto inquadrato, buona luce, senza ombre. Se è lungo fotografalo <b>in 2–3 pezzi</b>, dall’alto in basso, lasciando qualche riga in comune tra un pezzo e l’altro.</div>
+    <label class="btn-pri file">📷 Fotografa lo scontrino<input type="file" id="sc-cam" accept="image/*" capture="environment"></label>
+    <label class="btn-sec file2">🖼️ Scegli foto già fatte<input type="file" id="sc-gal" accept="image/*" multiple></label>
+    <button class="btn-sec full mt" data-a="sc-mano">✍️ Senza scontrino (a mano, es. contadino)</button>
+    <div id="sc-stato"></div>`);
+}
+async function scImmagine(file) {
+  let img;
+  try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('Immagine non leggibile')); i.src = URL.createObjectURL(file); }); }
+  const sc = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function ruota(c, gradi) {
+  const o = document.createElement('canvas'), dx = gradi % 180 !== 0;
+  o.width = dx ? c.height : c.width; o.height = dx ? c.width : c.height;
+  const g = o.getContext('2d'); g.translate(o.width / 2, o.height / 2); g.rotate(gradi * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2);
+  return o;
+}
+/* foto → canvas in grigi, ritagliato sulla carta, largo 900 px, righe raddrizzate */
+function scPreparaCanvas(c) {
+  const g = c.getContext('2d', { willReadFrequently: true }), d = g.getImageData(0, 0, c.width, c.height);
+  const r = scPrepara(d.data, c.width, c.height, 'norm');
+  const z = scRidimensiona(r.out, r.w, r.h, 900), q = scRaddrizza(z.g, z.w, z.h);
+  const o = document.createElement('canvas'); o.width = q.w; o.height = q.h;
+  const og = o.getContext('2d'), od = og.createImageData(q.w, q.h);
+  for (let i = 0, j = 0; i < q.g.length; i++, j += 4) { od.data[j] = od.data[j + 1] = od.data[j + 2] = q.g[i]; od.data[j + 3] = 255; }
+  og.putImageData(od, 0, 0);
+  return { canvas: o, box: r.box, carta: r.carta };
+}
+async function scOcrCanvas(worker, c) {
+  const dt = (await worker.recognize(c)).data;
+  const words = (dt.words || []).map(w => ({ text: w.text, conf: w.confidence, x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 }));
+  const lines = scRigheDaParole(words);
+  const conf = words.length ? words.reduce((a, w) => a + w.conf, 0) / words.length : 0;
+  const prezzi = lines.filter(l => scPrezzoFinale(l.text)).length;
+  return { lines, conf, prezzi };
+}
+async function scLeggiFoto(worker, file, msg) {
+  let c = await scImmagine(file);
+  let p = scPreparaCanvas(c);
+  if (p.box[2] > p.box[3] * 1.15) { c = ruota(c, 90); p = scPreparaCanvas(c); }     // foto di traverso: lo scontrino è più alto che largo
+  let r = await scOcrCanvas(worker, p.canvas);
+  if (r.conf < 60 || r.prezzi < 3) {                                                 // forse è capovolta (o girata dall'altra parte)
+    msg('Provo a girare la foto…');
+    const r2_ = await scOcrCanvas(worker, ruota(p.canvas, 180));
+    if (r2_.prezzi > r.prezzi || (r2_.prezzi === r.prezzi && r2_.conf > r.conf)) r = r2_;
+  }
+  return r;
+}
+async function scAvviaOcr(files, daFotocamera) {
+  if (!files.length) return;
+  const st = $('#sc-stato'); document.querySelectorAll('#sheet .file, #sheet .file2, #sheet [data-a="sc-mano"], #sheet .sc-dopo').forEach(x => x.hidden = true);
+  const msg = (t, p) => { if (st) st.innerHTML = `<div class="prog-t">${t}</div>${p != null ? `<div class="prog"><i style="width:${Math.round(p * 100)}%"></i></div>` : ''}`; };
+  let worker;
+  try {
+    msg('Preparo il lettore di testo… (la prima volta scarica qualche MB)', 0);
+    await caricaTesseract();
+    let fase = '';
+    worker = await Tesseract.createWorker('ita', 1, { logger: m => { if (m.status === 'recognizing text' && fase) msg(fase, m.progress); else if (!fase && m.progress != null) msg('Preparo il lettore di testo…', m.progress); } });
+    await worker.setParameters({ preserve_interword_spaces: '1' });
+    for (let i = 0; i < files.length; i++) {
+      F.nFoto++;
+      fase = files.length > 1 ? `Leggo la foto ${i + 1} di ${files.length}…` : `Leggo la foto${F.nFoto > 1 ? ' ' + F.nFoto : ''}…`; msg(fase, 0);
+      const r = await scLeggiFoto(worker, files[i], t => msg(t, 0));
+      F.gruppi.push(r.lines); F.qualita = Math.min(F.qualita ?? 100, r.prezzi < 3 ? 0 : r.conf);
+    }
+    if (daFotocamera) {
+      st.innerHTML = `<div class="note ok">✓ Ho letto ${F.nFoto === 1 ? 'la foto' : F.nFoto + ' foto'}. Se lo scontrino continua, fotografa il pezzo successivo (lascia qualche riga in comune).</div>
+        <div class="sc-dopo"><label class="btn-sec file2">📷 Fotografa il pezzo successivo<input type="file" id="sc-cam2" accept="image/*" capture="environment"></label>
+        <button class="btn-pri full" data-a="sc-fine-foto">Ho finito: controlla le righe →</button></div>`;
+    } else scDaFoto();
+  } catch (e) {
+    msg('⚠️ ' + (e.message || e) + '<br><br>Riprova, oppure inserisci lo scontrino a mano.');
+    document.querySelectorAll('#sheet .file, #sheet .file2, #sheet [data-a="sc-mano"]').forEach(x => x.hidden = false);
+  } finally { try { await worker?.terminate(); } catch (e) {} }
+}
+function scDaFoto() {
+  const lines = scUnisciFoto(F.gruppi);
+  const sc = scLeggi(lines, scPvs());
+  const idx = scIdx(), cats = scCatNomi();
+  sc.righe.forEach((r, i) => {
+    if (r.neg) { r.cat = i ? sc.righe[i - 1].cat || null : null; return; }       // offerta 2X1: categoria dell'articolo scontato (quello sopra)
+    const c = scClassifica(r.art, idx, cats);
+    if (c.come === 'simile' && c.art) { r.letto = r.art; r.art = c.art; }
+    r.cat = c.cat; r.auto = c.come;
+  });
+  sc.righe.forEach((r, i) => { if (r.neg && !r.cat && i) r.cat = sc.righe[i - 1].cat || null; });
+  scQuadra(sc); scQuadraSconti(sc);
+  S.bozza = { id: null, data: sc.data || '', dataLetta: !!sc.data, pv: sc.pv || '', pvNuovo: !sc.pv && sc.nuovo ? sc.nuovo : null, righe: sc.righe, sconti: sc.sconti.map(({ desc, imp, proposta, dubbio }) => ({ desc, imp, proposta, dubbio })), subtot: sc.subtot, uscita: sc.totale, fonte: 'foto', foto: F.nFoto, malLetta: (F.qualita ?? 100) < 45 || sc.righe.filter(r => r.imp != null).length < 3 };
+  closeSheet(true); S.view = 'scontrino'; window.scrollTo(0, 0); render();
+}
+function scNuovoAMano() {
+  const pv = scPvs().includes('Contadino privato') ? 'Contadino privato' : '';
+  S.bozza = { id: null, data: oggi(), dataLetta: true, pv, righe: [{ art: 'FRUTTA E VERDURA', cat: scCatNomi().includes('Frutta e verdura') ? 'Frutta e verdura' : '', imp: null }], sconti: [], subtot: null, uscita: null, fonte: 'manuale' };
+  closeSheet(true); S.view = 'scontrino'; window.scrollTo(0, 0); render();
+  setTimeout(() => document.querySelector('[data-sr="0"][data-k="imp"]')?.focus(), 60);
+}
+
+/* ---- anteprima / modifica ---- */
+const optCats = sel => `<option value="" ${sel ? '' : 'selected'}>❓ Da classificare</option>${scCatNomi().map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('')}<option value="__nuova">＋ Nuova categoria…</option>`;
+function rigaSc(r, i) {
+  const nc = !r.cat, c = scCat(r.cat);
+  return `<div class="sc-r ${nc ? 'nc' : ''} ${r.dubbio ? 'dub' : ''} ${r.imp < 0 ? 'meno' : ''}" id="sr${i}">
+    <div class="sc-r1"><input class="in sc-art" data-sr="${i}" data-k="art" value="${esc(r.art)}" placeholder="Articolo"><button class="sc-x" data-a="sc-del-r" data-i="${i}" aria-label="Togli la riga">✕</button></div>
+    <div class="sc-r2"><span class="sc-ic" id="sri${i}" style="background:${tint(c.colore, .16)}">${c.icona}</span><select class="in sc-cat" data-sr="${i}" data-k="cat">${optCats(r.cat)}</select><input class="in sc-imp" data-sr="${i}" data-k="imp" inputmode="decimal" value="${impTxt(r.imp)}" placeholder="0,00"></div>
+    ${r.proposta || r.letto || r.qta ? `<small class="sc-nota">${r.qta ? `${String(r.qta).replace('.', ',')} × ${impTxt(r.pu)} · ` : ''}${r.proposta ? '⚠️ ' + esc(r.proposta) : r.letto ? 'nome corretto dallo storico (letto “' + esc(r.letto) + '”)' : ''}</small>` : ''}
+  </div>`;
+}
+function rigaSconto(x, i) {
+  return `<div class="sc-r meno ${x.dubbio ? 'dub' : ''}"><div class="sc-r2"><input class="in sc-art" data-ss="${i}" data-k="desc" value="${esc(x.desc)}" placeholder="Descrizione sconto"><input class="in sc-imp" data-ss="${i}" data-k="imp" inputmode="decimal" value="${impTxt(x.imp)}" placeholder="-0,00"><button class="sc-x" data-a="sc-del-s" data-i="${i}" aria-label="Togli lo sconto">✕</button></div>${x.proposta ? `<small class="sc-nota">⚠️ ${esc(x.proposta)}</small>` : ''}</div>`;
+}
+function totSc() {
+  const b = S.bozza, spesa = scSpesa(b), sconti = scSconti(b), base = b.subtot ?? spesa, attesa = r2(base + sconti);
+  const vuote = b.righe.filter(r => r.imp == null || !isFinite(r.imp)).length;
+  let chk = '';
+  if (b.subtot != null) {
+    const d = r2(b.subtot - spesa);
+    if (Math.abs(d) < .005) chk = `<div class="sc-ok">✅ La somma delle righe torna con il subtotale</div>`;
+    else {
+      const pr = x => (x.r.alt || []).includes(x.a) ? 0 : x.r.dubbio ? 1 : 2;
+      const poss = vuote ? [] : b.righe.map((r, i) => ({ r, i, a: [...(r.alt || []), ...scAlternative(r.imp)].find(a => Math.abs(r2(a - r.imp) - d) < .005) })).filter(x => x.a != null).sort((x, y) => pr(x) - pr(y)).slice(0, 4);
+      chk = `<div class="sc-ko">❌ La somma delle righe è ${eur2(spesa)}: ${d > 0 ? 'mancano' : 'ci sono in più'} <b>${eur2(Math.abs(d))}</b> rispetto al subtotale${vuote ? ` (${vuote} righ${vuote === 1 ? 'a' : 'e'} senza importo)` : ''}.${poss.length ? `<br>Cifre che potrei aver letto male, controlla sullo scontrino:${poss.map(x => ` <button class="link" data-a="sc-usa-alt" data-i="${x.i}" data-v="${x.a}">${esc(x.r.art.slice(0, 18))} ${impTxt(x.r.imp)} → ${impTxt(x.a)}</button>`).join(' ·')}` : ''}</div>`;
+    }
+  }
+  else if (b.fonte === 'foto') chk = `<div class="sc-ko">Non ho letto il subtotale: scrivilo per controllare la somma.</div>`;
+  let chkU = '';
+  if (b.uscita != null && Math.abs(r2(b.uscita - attesa)) >= .005) { const d = r2(b.uscita - attesa); chkU = `<div class="sc-ko">❌ Subtotale + sconti fa ${eur2(attesa)}, ma il totale pagato è ${eur2(b.uscita)} (differenza ${eur2(d)}).${d < 0 ? ` Controlla il totale sullo scontrino; se manca uno sconto: <button class="link" data-a="sc-diff-sconto" data-v="${d}">＋ aggiungi ${eur2(d)} come sconto</button>` : ''}</div>`; }
+  return `<div class="sc-kv"><span>Spesa (somma articoli)</span><b>${eur2(spesa)}</b></div>
+    <div class="sc-kv"><span>Subtotale sullo scontrino</span><input class="in sc-imp" id="sc-subtot" inputmode="decimal" value="${impTxt(b.subtot)}" placeholder="${b.fonte === 'foto' ? 'da scrivere' : 'facoltativo'}"></div>${chk}
+    <div class="sc-kv"><span>Sconti a valle</span><b>${eur2(sconti)}</b></div>
+    <div class="sc-kv big"><span>Uscita di cassa<small>totale pagato</small></span><input class="in sc-imp" id="sc-uscita" inputmode="decimal" value="${impTxt(b.uscita)}" placeholder="${impTxt(attesa)}"></div>${chkU}`;
+}
+function scDoppio(b) {
+  const sp = scSpesa(b);
+  return S.scontrini.find(s => s.id !== b.id && s.pv === b.pv && sp > 0 && Math.abs(scSpesa(s) - sp) < .005 && (!b.data || !s.data || s.data === b.data));
+}
+function viewScontrino() {
+  const b = S.bozza;
+  if (!b) { S.view = 'scontrini'; return viewScontrini(); }
+  const nc = b.righe.filter(r => !r.cat).length, dub = b.righe.filter(r => r.dubbio).length, dop = scDoppio(b);
+  let h = `<header class="top"><div><h1>${b.id ? 'Scontrino' : 'Controlla lo scontrino'}</h1><p class="sub">${b.id ? (b.fonte === 'storico' ? 'Dallo storico importato' : 'Puoi correggere tutto e salvare') : b.fonte === 'foto' ? `Letto da ${b.foto > 1 ? b.foto + ' foto' : 'una foto'}: correggi quello che serve` : 'Scrivi le righe e salva'}</p></div></header>`;
+  if (b.malLetta) h += `<div class="note warn">📷 La foto si legge male. Se mancano molte righe, rifalla con lo scontrino <b>steso su un fondo scuro</b>, tutto inquadrato e con buona luce.</div>`;
+  if (dop) h += `<div class="note warn">⚠️ Sembra già registrato: ${esc(dop.pv)}, ${labelDataSc(dop.data)}, stessa spesa (${eur2(scSpesa(dop))}).</div>`;
+  h += `<div class="card sc-head">
+      <label class="fl" for="sc-data">Data ${!b.dataLetta && !b.data ? '<i class="tag warn">non letta</i>' : ''}</label>
+      <div class="sc-f2"><input type="date" class="in ${!b.data ? 'manca' : ''}" id="sc-data" value="${b.data}">${!b.data ? `<button class="btn-mini" data-a="sc-oggi">Oggi (${+oggi().slice(8)}/${+oggi().slice(5, 7)})</button>` : ''}</div>
+      <label class="fl" for="sc-pv">Punto vendita</label>
+      <select class="in ${!b.pv ? 'manca' : ''}" id="sc-pv"><option value="" ${b.pv ? '' : 'selected'}>Scegli…</option>${scPvs().map(p => `<option ${b.pv === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__nuovo">＋ Nuovo punto vendita…</option></select>
+      ${b.pvNuovo && !b.pv ? `<button class="link" data-a="sc-pv-nuovo" data-v="${esc(b.pvNuovo)}">Sembra ${esc(b.pvNuovo)}: aggiungilo all’elenco</button>` : ''}
+    </div>
+    <div class="sez"><h2>Articoli (${b.righe.length})</h2>${nc ? `<small class="warn-t">${nc} da classificare</small>` : dub ? `<small class="muted">${dub} da controllare</small>` : ''}</div>
+    <div class="card sc-righe">${b.righe.map(rigaSc).join('') || '<div class="empty small">Nessuna riga.</div>'}
+      <button class="cat-add sc-add" data-a="sc-add-r"><span>+</span>Aggiungi una riga</button></div>
+    <div class="sez"><h2>Sconti dopo il subtotale</h2></div>
+    <div class="card sc-righe">${b.sconti.map(rigaSconto).join('') || '<div class="empty small">Nessuno sconto.</div>'}
+      <button class="cat-add sc-add" data-a="sc-add-s"><span>+</span>Aggiungi uno sconto</button></div>
+    <div class="card sc-tot" id="sc-tot">${totSc()}</div>
+    <div class="sh-actions sc-act">${b.id ? '<button class="btn-del" data-a="sc-del">Elimina</button>' : '<button class="btn-sec" data-a="sc-annulla">Annulla</button>'}<button class="btn-pri" data-a="sc-salva">Salva scontrino</button></div>`;
+  return h;
+}
+function scAggiornaTot() { const el = $('#sc-tot'); if (el) { const ae = document.activeElement, id = ae && ae.id, p = ae && ae.selectionStart; el.innerHTML = totSc(); if (id && (id === 'sc-subtot' || id === 'sc-uscita')) { const n = $('#' + id); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} } } }
+async function scSalva() {
+  const b = S.bozza; if (!b) return;
+  const righe = b.righe.filter(r => r.art.trim() || r.imp != null);
+  if (!b.data) { toast('Manca la data dello scontrino'); $('#sc-data')?.focus(); return; }
+  if (!b.pv) { toast('Scegli il punto vendita'); $('#sc-pv')?.focus(); return; }
+  if (!righe.length) { toast('Aggiungi almeno una riga'); return; }
+  const vuote = righe.findIndex(r => r.imp == null || !isFinite(r.imp));
+  if (vuote >= 0) { toast('C’è una riga senza importo'); document.querySelector(`[data-sr="${b.righe.indexOf(righe[vuote])}"][data-k="imp"]`)?.focus(); return; }
+  const nc = righe.filter(r => !r.cat).length;
+  if (nc && !confirm(`${nc} righ${nc === 1 ? 'a è' : 'e sono'} ancora da classificare. Salvare lo stesso? Restano evidenziate.`)) return;
+  const dop = !b.id && scDoppio(b);
+  if (dop && !confirm(`Sembra già registrato (${dop.pv}, ${labelDataSc(dop.data)}, stessa spesa). Salvare lo stesso?`)) return;
+  const spesa = r2(righe.reduce((a, r) => a + r.imp, 0)), sconti = b.sconti.filter(x => x.imp != null && isFinite(x.imp) && x.imp !== 0).map(x => ({ desc: (x.desc || 'Sconto').trim(), imp: -Math.abs(r2(x.imp)) }));
+  const subtot = b.subtot ?? spesa, uscita = b.uscita ?? r2(subtot + sconti.reduce((a, x) => a + x.imp, 0));
+  const dati = { data: b.data, pv: b.pv, righe: righe.map(r => ({ art: r.art.trim(), cat: r.cat || '', imp: r2(r.imp) })), sconti, subtot: r2(subtot), spesa, uscita: r2(uscita), fonte: b.fonte || 'foto', modificato: Date.now() };
+  if (b.id) scrivi(updateDoc(doc(db, 'scontrini', b.id), dati));
+  else scrivi(setDoc(doc(collection(db, 'scontrini')), { ...dati, creato: Date.now(), da: S.user.uid }));
+  S.bozza = null; S.view = 'scontrini'; window.scrollTo(0, 0); render();
+  toast(`Scontrino salvato: ${eur2(uscita)}`);
+}
+function sheetNuovaCatSc(dopo) {
+  F = { kind: 'sc-cat', macro: 'Alimentari', dopo };
+  openSheet(`${shHead('Nuova categoria')}
+    <label class="fl" for="nc-nome">Nome</label><input id="nc-nome" class="in" placeholder="Es. Prodotti per animali">
+    <label class="fl">Macro-categoria</label><div class="chips wrap" id="nc-macro">${SC_MACRO.map(m => `<button class="chip ${m === F.macro ? 'on' : ''}" data-a="nc-macro" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <div class="sh-actions"><button class="btn-pri" data-a="nc-salva">Aggiungi</button></div>`);
+  setTimeout(() => $('#nc-nome')?.focus(), 250);
+}
+function salvaNuovaCatSc() {
+  const nome = ($('#nc-nome').value || '').trim(); if (!nome) return;
+  if (scCatNomi().some(c => c.toLowerCase() === nome.toLowerCase())) { toast('Questa categoria c’è già'); return; }
+  const cats = [...scCats(), { nome, macro: F.macro }];
+  S.scSet = { ...S.scSet, cats }; scrivi(setDoc(doc(db, 'impostazioni', 'scontrini'), { cats }, { merge: true }));
+  const dopo = F.dopo; closeSheet(); if (dopo) dopo(nome); toast('Categoria aggiunta');
+}
+function nuovoPv(nome0) {
+  const nome = (nome0 ?? prompt('Nome del punto vendita (insegna + città, es. “Conad Cesenatico”):') ?? '').trim(); if (!nome) return null;
+  const pv = scPvs();
+  if (!pv.includes(nome)) { const xs = [...pv, nome]; S.scSet = { ...S.scSet, pv: xs }; scrivi(setDoc(doc(db, 'impostazioni', 'scontrini'), { pv: xs }, { merge: true })); }
+  return nome;
+}
+
+/* ---- export Excel ---- */
+const serialeExcel = d => { const [y, m, g] = d.split('-').map(Number); return (Date.UTC(y, m - 1, g) - Date.UTC(1899, 11, 30)) / 864e5; };
+async function scEsporta() {
+  const f = S.scF, xs = scFiltrati().slice().sort((a, b) => (a.data || '').localeCompare(b.data || '') || (a.creato || 0) - (b.creato || 0));
+  const righe = xs.flatMap(s => (s.righe || []).filter(r => !f.cat || r.cat === f.cat).map(r => ({ ...r, data: s.data, pv: s.pv })));
+  if (!righe.length) return;
+  try {
+    toast('Preparo il file Excel…');
+    await caricaXlsx();
+    const ws = {}; let R = 0;
+    for (const r of righe) {
+      const c = scCat(r.cat);
+      ws[XLSX.utils.encode_cell({ r: R, c: 0 })] = { t: 's', v: r.art };
+      ws[XLSX.utils.encode_cell({ r: R, c: 1 })] = { t: 's', v: r.cat || '' };
+      ws[XLSX.utils.encode_cell({ r: R, c: 2 })] = { t: 's', v: c.macro || '' };
+      ws[XLSX.utils.encode_cell({ r: R, c: 3 })] = r.data ? { t: 'n', v: serialeExcel(r.data), z: 'dd/mm/yyyy' } : { t: 's', v: '' };
+      ws[XLSX.utils.encode_cell({ r: R, c: 4 })] = { t: 's', v: r.pv || '' };
+      ws[XLSX.utils.encode_cell({ r: R, c: 5 })] = { t: 'n', v: r2(r.imp), z: '0.00' };
+      R++;
+    }
+    ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: R - 1, c: 5 } });
+    ws['!cols'] = [{ wch: 26 }, { wch: 24 }, { wch: 20 }, { wch: 11 }, { wch: 22 }, { wch: 10 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Spesa');
+    const d1 = righe[0].data || '', d2 = righe[righe.length - 1].data || '';
+    XLSX.writeFile(wb, `Spesa ${d1 === d2 ? d1 : d1 + ' - ' + d2}.xlsx`);
+    toast(`Esportate ${righe.length} righe`);
+  } catch (e) { toast('⚠️ ' + (e.message || e)); }
+}
+
+/* ---- impostazioni e storico ---- */
+function viewImpSc() {
+  const uso = {}; S.scontrini.forEach(s => (s.righe || []).forEach(r => uso[r.cat] = (uso[r.cat] || 0) + 1));
+  const usoPv = {}; S.scontrini.forEach(s => usoPv[s.pv] = (usoPv[s.pv] || 0) + 1);
+  const nSt = S.scontrini.filter(s => s.fonte === 'storico').length;
+  return header('Impostazioni', 'Punti vendita, categorie e storico.', '') +
+    `<div class="sez"><h2>Punti vendita</h2><button class="link" data-a="scp-nuovo">+ Nuovo</button></div>
+    <div class="card list">${scPvs().map(p => `<div class="row"><span class="ic sm" style="background:${tint('#0EA5E9', .13)}">${p === 'Contadino privato' ? '🧺' : '🏪'}</span><span class="row-main"><b>${esc(p)}</b><small>${usoPv[p] ? usoPv[p] + ' scontrin' + (usoPv[p] === 1 ? 'o' : 'i') : 'Nessuno scontrino'}</small></span><button class="btn-mini ico" data-a="scp-ren" data-v="${esc(p)}" aria-label="Rinomina">✏️</button><button class="btn-mini ico" data-a="scp-del" data-v="${esc(p)}" aria-label="Elimina">🗑️</button></div>`).join('')}</div>
+    <p class="note small">Il punto vendita è insegna + città (es. “Spazio Conad Cesena”): dalla foto lo riconosco dall’intestazione dello scontrino.</p>
+    <div class="sez"><h2>Categorie</h2><button class="link" data-a="scc-nuova">+ Nuova</button></div>
+    <div class="card list">${scCats().map(c => { const x = scCat(c.nome); return `<div class="row"><span class="ic sm" style="background:${tint(x.colore, .16)}">${x.icona}</span><span class="row-main"><b>${esc(c.nome)}</b><small>${esc(c.macro)}${uso[c.nome] ? ' · ' + uso[c.nome] + ' righe' : ''}</small></span>${uso[c.nome] ? '' : `<button class="btn-mini ico" data-a="scc-del" data-v="${esc(c.nome)}" aria-label="Elimina">🗑️</button>`}</div>`; }).join('')}</div>
+    <p class="note small">La macro-categoria segue dalla categoria. Le categorie usate in qualche riga non si possono eliminare.</p>
+    <div class="sez"><h2>Storico</h2></div>
+    <div class="card list"><label class="row file-row"><span class="ic sm" style="background:${tint('#16A34A', .14)}">📥</span><span class="row-main"><b>Carica lo storico da Excel</b><small>${nSt ? nSt + ' scontrini già importati: ricaricando lo stesso file non si duplicano' : 'Il file Spesa.xlsx con le 6 colonne'}</small></span><input type="file" id="sc-storico" accept=".xlsx,.xls"></label></div>
+    <p class="note small">Le righe a 0 € vengono saltate. Le righe con stessa data e stesso punto vendita diventano uno scontrino (spesa = uscita di cassa). Lo storico serve anche a riconoscere in automatico gli articoli abituali: ogni scontrino salvato, con le tue correzioni, insegna per le volte dopo.</p>
+    <div class="sez"><h2>Come fotografare</h2></div>
+    <div class="card note-card">📷 Scontrino <b>steso su un fondo scuro e uniforme</b>, tutto inquadrato, buona luce e niente ombre. Se è lungo, fotografalo in 2–3 pezzi lasciando qualche riga in comune. La foto viene letta sul telefono, senza mandarla a nessuno.</div>`;
+}
+function dataDaCella(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') { const d = XLSX.SSF.parse_date_code(v); return d ? `${d.y}-${pad(d.m)}-${pad(d.d)}` : null; }
+  if (v instanceof Date) { const d = new Date(v.getTime() + 12 * 36e5); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  const m = String(v).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  const i = String(v).match(/(\d{4})-(\d{2})-(\d{2})/); return i ? i[0] : null;
+}
+async function scLeggiStorico(file) {
+  try {
+    toast('Leggo il file…');
+    await caricaXlsx();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, blankrows: false });
+    let tot = 0, zero = 0, scarto = 0; const gr = new Map(), catsF = new Map(), pvF = new Set();
+    for (const r of rows) {
+      if (!r || !r[0]) continue;
+      const imp = typeof r[5] === 'number' ? r[5] : parseImp(r[5]);
+      if (!isFinite(imp)) continue;                              // intestazione
+      tot++;
+      if (Math.abs(imp) < .005) { zero++; continue; }
+      const data = dataDaCella(r[3]), pv = String(r[4] || '').trim();
+      if (!data || !pv) { scarto++; continue; }
+      const cat = String(r[1] || '').trim(), macro = String(r[2] || '').trim();
+      if (cat && cat !== '—') catsF.set(cat, macro); pvF.add(pv);
+      const k = data + '|' + pv; if (!gr.has(k)) gr.set(k, { data, pv, righe: [] });
+      gr.get(k).righe.push({ art: String(r[0]).trim(), cat: cat === '—' ? '' : cat, imp: r2(imp) });
+    }
+    const xs = [...gr.values()].sort((a, b) => a.data.localeCompare(b.data));
+    if (!xs.length) { toast('Nel file non ho trovato righe valide'); return; }
+    const nR = xs.reduce((a, s) => a + s.righe.length, 0), somma = r2(xs.reduce((a, s) => a + scSpesa(s), 0));
+    const catNuove = [...catsF.keys()].filter(c => !scCatNomi().includes(c)), pvNuovi = [...pvF].filter(p => !scPvs().includes(p));
+    F = { kind: 'sc-storico', xs, catsF, catNuove, pvNuovi };
+    openSheet(`${shHead('Carica lo storico')}
+      <div class="card sc-kvs"><div class="sc-kv"><span>Righe nel file</span><b>${tot}</b></div><div class="sc-kv"><span>Righe a 0 € saltate</span><b>${zero}</b></div>${scarto ? `<div class="sc-kv"><span>Righe senza data o punto vendita</span><b>${scarto}</b></div>` : ''}
+      <div class="sc-kv"><span>Righe da caricare</span><b>${nR}</b></div><div class="sc-kv"><span>Scontrini</span><b>${xs.length}</b></div>
+      <div class="sc-kv"><span>Periodo</span><b>${labelDataSc(xs[0].data)} – ${labelDataSc(xs[xs.length - 1].data)}</b></div><div class="sc-kv big"><span>Totale</span><b>${eur2(somma)}</b></div></div>
+      ${catNuove.length ? `<p class="note small">Categorie nuove che aggiungo: ${catNuove.map(esc).join(', ')}</p>` : ''}${pvNuovi.length ? `<p class="note small">Punti vendita nuovi che aggiungo: ${pvNuovi.map(esc).join(', ')}</p>` : ''}
+      <p class="note small">Se carichi di nuovo lo stesso file, gli scontrini dello storico vengono sostituiti, non duplicati.</p>
+      <div class="sh-actions"><button class="btn-pri" data-a="sc-storico-ok">Carica ${nR} righe</button></div>`);
+  } catch (e) { toast('⚠️ ' + (e.message || e)); }
+}
+async function scSalvaStorico() {
+  const { xs, catsF, catNuove, pvNuovi } = F;
+  const ora = Date.now(); let b = writeBatch(db), n = 0;
+  for (const s of xs) {
+    const spesa = scSpesa(s);
+    b.set(doc(db, 'scontrini', `st-${s.data}-${slug(s.pv)}`), { data: s.data, pv: s.pv, righe: s.righe, sconti: [], subtot: spesa, spesa, uscita: spesa, fonte: 'storico', creato: ora, da: S.user.uid });
+    if (++n % 400 === 0) { await scrivi(b.commit()); b = writeBatch(db); }
+  }
+  const imp = {};
+  if (catNuove.length) imp.cats = [...scCats(), ...catNuove.map(c => ({ nome: c, macro: catsF.get(c) || 'Altro/Non alimentare' }))];
+  if (pvNuovi.length) imp.pv = [...scPvs(), ...pvNuovi];
+  if (!S.scSet.cats && !imp.cats) imp.cats = scCats();
+  if (!S.scSet.pv && !imp.pv) imp.pv = scPvs();
+  b.set(doc(db, 'impostazioni', 'scontrini'), imp, { merge: true });
+  await scrivi(b.commit());
+  closeSheet(); toast(`Storico caricato: ${xs.length} scontrini`);
+}
+
+/* ---- eventi della sezione ---- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const d = t.dataset, b = S.bozza;
+  switch (d.a) {
+    case 'sc-nuovo': sheetNuovoSc(); break;
+    case 'sc-mano': scNuovoAMano(); break;
+    case 'sc-fine-foto': scDaFoto(); break;
+    case 'sc-apri': { const s = S.scontrini.find(x => x.id === d.id); if (!s) break; S.bozza = { ...JSON.parse(JSON.stringify(s)), dataLetta: true }; S.view = 'scontrino'; window.scrollTo(0, 0); render(); break; }
+    case 'sc-annulla': if (!b || confirm('Annullare? Lo scontrino non viene salvato.')) { S.bozza = null; S.view = 'scontrini'; render(); } break;
+    case 'sc-salva': scSalva(); break;
+    case 'sc-del': if (b?.id && confirm('Eliminare questo scontrino?')) { scrivi(deleteDoc(doc(db, 'scontrini', b.id))); S.bozza = null; S.view = 'scontrini'; render(); toast('Scontrino eliminato'); } break;
+    case 'sc-oggi': if (b) { b.data = oggi(); render(); } break;
+    case 'sc-pv-nuovo': { const n = nuovoPv(d.v); if (n && b) { b.pv = n; render(); } break; }
+    case 'sc-add-r': if (b) { b.righe.push({ art: '', cat: '', imp: null }); render(); setTimeout(() => document.querySelector(`[data-sr="${b.righe.length - 1}"][data-k="art"]`)?.focus(), 30); } break;
+    case 'sc-del-r': if (b) { b.righe.splice(+d.i, 1); render(); } break;
+    case 'sc-add-s': if (b) { b.sconti.push({ desc: 'Sconto', imp: null }); render(); setTimeout(() => document.querySelector(`[data-ss="${b.sconti.length - 1}"][data-k="imp"]`)?.focus(), 30); } break;
+    case 'sc-del-s': if (b) { b.sconti.splice(+d.i, 1); render(); } break;
+    case 'sc-usa-alt': if (b) { const r = b.righe[+d.i]; if (r) { r.letto = r.letto ?? r.imp; r.imp = +d.v; r.proposta = `letto ${impTxt(r.letto)}, corretto a mano`; render(); } } break;
+    case 'sc-diff-sconto': if (b) { b.sconti.push({ desc: 'Sconto (da descrivere)', imp: r2(+d.v), dubbio: true }); render(); } break;
+    case 'sc-filtri-via': S.scF = { dal: '', al: '', pv: '', cat: '' }; render(); break;
+    case 'sc-export': scEsporta(); break;
+    case 'nc-macro': F.macro = d.v; document.querySelectorAll('#nc-macro .chip').forEach(x => x.classList.toggle('on', x === t)); break;
+    case 'nc-salva': salvaNuovaCatSc(); break;
+    case 'scc-nuova': sheetNuovaCatSc(() => render()); break;
+    case 'scc-del': { if (!confirm(`Eliminare la categoria “${d.v}”?`)) break; const cats = scCats().filter(c => c.nome !== d.v); S.scSet = { ...S.scSet, cats }; scrivi(setDoc(doc(db, 'impostazioni', 'scontrini'), { cats }, { merge: true })); render(); break; }
+    case 'scp-nuovo': if (nuovoPv()) render(); break;
+    case 'scp-ren': {
+      const n = (prompt('Nuovo nome del punto vendita:', d.v) || '').trim(); if (!n || n === d.v) break;
+      const pv = scPvs().map(p => p === d.v ? n : p); S.scSet = { ...S.scSet, pv };
+      const bt = writeBatch(db); bt.set(doc(db, 'impostazioni', 'scontrini'), { pv }, { merge: true });
+      S.scontrini.filter(s => s.pv === d.v).forEach(s => bt.update(doc(db, 'scontrini', s.id), { pv: n }));
+      scrivi(bt.commit()); render(); break;
+    }
+    case 'scp-del': { if (!confirm(`Togliere “${d.v}” dall’elenco? Gli scontrini già salvati restano.`)) break; const pv = scPvs().filter(p => p !== d.v); S.scSet = { ...S.scSet, pv }; scrivi(setDoc(doc(db, 'impostazioni', 'scontrini'), { pv }, { merge: true })); render(); break; }
+    case 'sc-storico-ok': scSalvaStorico(); break;
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target, b = S.bozza; if (!b || S.view !== 'scontrino') return;
+  if (el.dataset.sr !== undefined) {
+    const r = b.righe[+el.dataset.sr]; if (!r) return;
+    if (el.dataset.k === 'art') {
+      r.art = el.value;
+      if (!r.catManuale) { const c = scClassifica(r.art, scIdx(), scCatNomi()); if (c.cat && c.cat !== r.cat) { r.cat = c.cat; const sel = document.querySelector(`select[data-sr="${el.dataset.sr}"]`); if (sel) sel.innerHTML = optCats(r.cat); const x = scCat(r.cat), ic = $('#sri' + el.dataset.sr); if (ic) { ic.textContent = x.icona; ic.style.background = tint(x.colore, .16); } $('#sr' + el.dataset.sr)?.classList.remove('nc'); } }
+    } else if (el.dataset.k === 'imp') { const v = parseImp(el.value); r.imp = el.value.trim() === '' || !isFinite(v) ? null : v; scAggiornaTot(); }
+  } else if (el.dataset.ss !== undefined) {
+    const x = b.sconti[+el.dataset.ss]; if (!x) return;
+    if (el.dataset.k === 'desc') x.desc = el.value; else { const v = parseImp(el.value); x.imp = el.value.trim() === '' || !isFinite(v) ? null : -Math.abs(v); scAggiornaTot(); }
+  } else if (el.id === 'sc-subtot' || el.id === 'sc-uscita') {
+    const v = parseImp(el.value), k = el.id === 'sc-subtot' ? 'subtot' : 'uscita'; b[k] = el.value.trim() === '' || !isFinite(v) ? null : v; scAggiornaTot();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target, id = el.id, b = S.bozza;
+  if (id === 'sc-cam' || id === 'sc-cam2') { scAvviaOcr([...el.files], true); return; }
+  if (id === 'sc-gal') { scAvviaOcr([...el.files], false); return; }
+  if (id === 'sc-storico') { const f = el.files[0]; el.value = ''; if (f) scLeggiStorico(f); return; }
+  if (id && id.startsWith('scf-')) { S.scF = { ...S.scF, [id.slice(4)]: el.value }; render(); return; }
+  if (!b || S.view !== 'scontrino') return;
+  if (id === 'sc-data') { b.data = el.value; render(); }
+  else if (id === 'sc-pv') {
+    if (el.value === '__nuovo') { const n = nuovoPv(); b.pv = n || b.pv; render(); }
+    else { b.pv = el.value; render(); }
+  } else if (el.dataset.sr !== undefined && el.dataset.k === 'cat') {
+    const i = +el.dataset.sr, r = b.righe[i];
+    if (el.value === '__nuova') { sheetNuovaCatSc(nome => { r.cat = nome; r.catManuale = true; render(); }); el.value = r.cat || ''; return; }
+    r.cat = el.value; r.catManuale = true; render();
+  } else if (el.dataset.k === 'imp' || el.dataset.k === 'art' || id === 'sc-subtot' || id === 'sc-uscita') {
+    if (el.dataset.k === 'imp' || id === 'sc-subtot' || id === 'sc-uscita') { const v = parseImp(el.value); if (el.value.trim() && isFinite(v)) el.value = impTxt(el.dataset.ss !== undefined ? -Math.abs(v) : v); }
+    const nc = b.righe.filter(r => !r.cat).length; const w = document.querySelector('.warn-t'); if (w) w.textContent = nc ? nc + ' da classificare' : '';
+  }
+});
 
 /* ---------- eventi ---------- */
 document.addEventListener('click', e => {
