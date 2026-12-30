@@ -447,6 +447,7 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .dov-sc.scad .dov-dt b,.dov-sc.scad .dov-dt small,.dov-scad{color:var(--red)!important}
 .dov-pill{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .dov-sc .chk{flex:none}.dov-prev{font-size:12px;color:var(--muted);font-weight:600;flex:none}
+.dp-sugg{margin-top:6px;max-height:290px;overflow:auto;box-shadow:0 6px 18px rgba(20,16,60,.12)}.dp-sg{min-height:0;padding:9px 14px;gap:10px;width:100%;text-align:left}.dp-sg .row-main b{font-weight:600}.dp-sg-t .row-main b{color:var(--pri);font-weight:700}.dp-sg-vuoto{padding:10px 14px;color:var(--muted);font-size:13px}
 .dp-freq{display:flex;gap:8px}.dp-freq input{width:84px;flex:none;text-align:center}.dp-freq select{flex:1}
 /* doveri (v1.95) */
 .dov-sez h2{display:flex;align-items:center;gap:8px}.dov-dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -475,6 +476,10 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .fascia .chip{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}.fascia .chip.on{background:#fff;color:var(--pri)}
 .fascia .wk,.fascia .card{box-shadow:none}
 .fascia select option{color:var(--ink);background:#fff}
+/* v2.02: niente "elastico" quando si trascina oltre l'inizio/fine: barra e fascia restano ferme, scorre solo il contenuto; la Home non scorre */
+html,body{overscroll-behavior:none}
+html.fermo,html.fermo body{height:100%;overflow:hidden;touch-action:manipulation}
+html.fermo .page.home{height:100%;box-sizing:border-box;overflow:hidden}
 </style>
 </head>
 <body>
@@ -486,7 +491,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v2.00';
+const VERSIONE = 'v2.02';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -778,6 +783,7 @@ function render() {
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
+  document.documentElement.classList.toggle('fermo', S.view === 'home');
   document.documentElement.style.setProperty('--pri', a ? AREE[a].colore : '#7B5CFF');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', S.view === 'home' ? '#F3F2FA' : a ? AREE[a].colore : '#7B5CFF');
   $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
@@ -3167,17 +3173,28 @@ function viewDovProg() {
 }
 function sheetDp(id) {
   const x = id ? dpVoci().find(y => y.id === id) : null;
-  F = { kind: 'dp', id, chi: x?.chi || (S.dovChi !== 'tutti' ? S.dovChi : 'sara'), chiManuale: !!x };
+  F = { kind: 'dp', id, chi: x?.chi || (S.dovChi !== 'tutti' ? S.dovChi : 'sara'), chiManuale: !!x, sgTipo: 'str' };
   const ult = x?.storia?.length ? x.storia[x.storia.length - 1] : null;
   openSheet(`${shHead(x ? 'Modifica attività programmata' : 'Nuova attività programmata')}
-    <label class="fl" for="dp-nome">Attività</label><input id="dp-nome" class="in" list="dp-sugg" value="${esc(x?.nome || '')}" autocomplete="off" placeholder="Es. Pulizia lavastoviglie">
-    <datalist id="dp-sugg">${dovVoci().map(v => `<option value="${esc(v.nome)}"></option>`).join('')}</datalist>
+    <label class="fl" for="dp-nome">Attività</label><div class="dp-nomebox"><input id="dp-nome" class="in" value="${esc(x?.nome || '')}" autocomplete="off" placeholder="Es. Pulizia lavastoviglie"><div id="dp-sugg" class="dp-sugg card list" hidden></div></div>
     <label class="fl">Di chi è</label><div class="seg seg-sm" id="dp-chi">${dpSegChi()}</div>
     <label class="fl" for="dp-ogni">Frequenza</label><div class="dp-freq"><input id="dp-ogni" class="in" type="number" inputmode="numeric" min="1" value="${x?.ogni || 1}"><select id="dp-un" class="in">${DP_UN.map(([k, , pl]) => `<option value="${k}" ${(x?.unita || 'm') === k ? 'selected' : ''}>${pl}</option>`).join('')}</select></div>
     <label class="fl" for="dp-pross">Prossima scadenza</label><input id="dp-pross" class="in" type="date" value="${x?.prossima || oggi()}">
     ${ult ? `<p class="muted small">Ultima volta: scadenza ${dpData(ult.s)}, fatta il ${dpData(ult.f)}.</p>` : ''}
     <div class="sh-actions">${x ? '<button class="btn-del" data-a="dp-del">Elimina</button>' : ''}<button class="btn-pri" data-a="dp-salva">Salva</button></div>`);
   if (!x) setTimeout(() => $('#dp-nome')?.focus(), 250);
+}
+/* proposte per il nome: prima le straordinarie in ordine alfabetico, in fondo "Ordinarie" apre le ordinarie */
+function dpSugg(mostra = true) {
+  const box = $('#dp-sugg'); if (!box) return;
+  if (!mostra) { box.hidden = true; return; }
+  const q = ($('#dp-nome')?.value || '').trim().toLowerCase(), t = F.sgTipo;
+  const xs = dovVoci().filter(v => v.tipo === t && (!q || v.nome.toLowerCase().includes(q))).sort((a, b) => a.nome.localeCompare(b.nome, 'it', { sensitivity: 'base' }));
+  const riga = v => `<button class="row dp-sg" data-a="dp-sg" data-n="${esc(v.nome)}"><span class="row-main"><b>${esc(v.nome)}</b></span>${dovPill(v.chi)}</button>`;
+  box.innerHTML = (t === 'ord' ? '<button class="row dp-sg dp-sg-t" data-a="dp-sg-tipo" data-v="str"><span class="row-main"><b>‹ Straordinarie</b></span></button>' : '')
+    + (xs.length ? xs.map(riga).join('') : '<div class="dp-sg-vuoto">Nessuna proposta</div>')
+    + (t === 'str' ? '<button class="row dp-sg dp-sg-t" data-a="dp-sg-tipo" data-v="ord"><span class="row-main"><b>Ordinarie</b></span><span class="chev-r">›</span></button>' : '');
+  box.hidden = false;
 }
 const dpSegChi = () => DOV_CHI.map(([k, l]) => `<button class="${F.chi === k ? 'on' : ''}" data-a="dp-chi" data-v="${k}">${l}</button>`).join('');
 const dpSalvaTutte = voci => { S.dov.prog = voci; return scrivi(setDoc(dpRef(), { voci })); };
@@ -3210,6 +3227,8 @@ document.addEventListener('click', e => {
     case 'dp-ed': sheetDp(d.id); break;
     case 'dp-chi': F.chi = d.v; F.chiManuale = true; $('#dp-chi').innerHTML = dpSegChi(); break;
     case 'dp-salva': dpSalva(); break;
+    case 'dp-sg': { $('#dp-nome').value = d.n; dpSugg(false); const v = dovVoci().find(y => y.nome === d.n); if (v && !F.chiManuale && v.chi !== F.chi) { F.chi = v.chi; $('#dp-chi').innerHTML = dpSegChi(); } break; }
+    case 'dp-sg-tipo': F.sgTipo = d.v; dpSugg(); break;
     case 'dp-del': { const x = dpVoci().find(y => y.id === F.id); if (x && confirm(`Eliminare “${x.nome}” dalle attività programmate?`)) { dpSalvaTutte(dpVoci().filter(y => y.id !== F.id)); closeSheet(); render(); toast('Attività eliminata'); } break; }
     case 'dp-fatto': dpFatto(d.id); break;
     case 'dp-annulla': if (confirm('Togliere il “fatto” e rimettere questa scadenza da fare?')) dpAnnulla(d.id); break;
@@ -3221,6 +3240,9 @@ document.addEventListener('input', e => {
   const v = dovVoci().find(x => x.nome.toLowerCase() === e.target.value.trim().toLowerCase());
   if (v && v.chi !== F.chi) { F.chi = v.chi; $('#dp-chi').innerHTML = dpSegChi(); }
 });
+document.addEventListener('input', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
+document.addEventListener('focusin', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
+document.addEventListener('click', e => { if (F?.kind === 'dp' && !e.composedPath().some(n => n.classList?.contains('dp-nomebox'))) dpSugg(false); });
 
 /* ---------- eventi ---------- */
 document.addEventListener('click', e => {
