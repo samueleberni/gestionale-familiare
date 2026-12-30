@@ -295,6 +295,24 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .imp-rep{width:30px;text-align:center;font-size:18px;flex:none}
 .row:disabled{opacity:.4}
 
+/* v1.73: barra in alto con sola casina e titolo centrato, pannellini su due righe */
+.topbar{justify-content:flex-start;min-height:34px}
+.home-btn{padding:8px 12px;gap:0}.home-btn svg{width:20px;height:20px}
+.tb-t{position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 140px);text-align:center;font-size:16px}
+.stat{padding:10px 10px 9px;gap:3px}
+.stat-r{display:flex;align-items:center;gap:6px;min-width:0}
+.stat-r .stat-ic{width:24px;height:24px;border-radius:8px;margin:0;flex:none;font-size:13px}
+.stat b{font-size:16px}
+.stat small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{gap:8px;margin-bottom:8px}
+.sav-card{padding:9px 14px;margin-top:4px}
+.sav-card .sav-ic{width:36px;height:36px}.sav-card .sav-ic svg{width:28px;height:28px}
+.page.con-top .mesenav{margin:-6px 0 6px}
+.page.con-top .mesenav+.seg{margin-bottom:10px}
+.donut-wrap{max-width:300px}
+@media(max-height:760px){.donut-wrap{max-width:180px}.donut-c b{font-size:16px}.donut-c small{font-size:11px}.donut-c .link{font-size:12px}.page.con-top .mesenav{margin:-10px 0 2px}.page.con-top .mesenav+.seg{margin-bottom:8px}.page.con-top .mesenav+.seg button{padding:7px 6px}}
+@media(max-width:380px){.stat{padding:9px 8px 8px}.stat-r{gap:5px}.stat-r .stat-ic{width:20px;height:20px;font-size:11px;border-radius:6px}.stat b{font-size:14.5px}.stat small{font-size:11px}}
+
 /* v1.72: home a tutta altezza, senza scorrere */
 .page.home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
 .home-h{margin:2px 2px 14px}.home-h img{width:46px;height:46px;border-radius:13px}.home-h h1{font-size:23px}
@@ -393,7 +411,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v1.72';
+const VERSIONE = 'v1.73';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -694,7 +712,7 @@ const AREE = {
   scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
-const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home">‹ <svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg> Home</button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
+const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
 /* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
 const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'] };
 function navBar(a) {
@@ -703,12 +721,12 @@ function navBar(a) {
 }
 const header = (t, s) => `<header class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div></header>`;
 const meseNav = () => `<div class="mesenav"><button data-a="mese" data-k="-1" aria-label="Mese precedente">‹</button><button class="mese-lbl" data-a="mese-oggi">${labelMese(S.mese)}</button><button data-a="mese" data-k="1" aria-label="Mese successivo">›</button></div>`;
-const stat = (ic, col, val, lbl, act, cls = '') => `<div class="stat ${act ? 'click' : ''}" ${act ? `data-a="${act}"` : ''}><span class="stat-ic" style="background:${tint(col, .14)};color:${col}">${ic}</span><b class="${cls}">${val}</b><small>${lbl}</small></div>`;
-const diffStat = (v, lbl) => stat(v < 0 ? '!' : '✓', v < 0 ? '#E5484D' : '#16A34A', fmt(v), lbl, null, v < 0 ? 'neg' : '');
+const stat = (ic, col, val, lbl, act, cls = '') => `<div class="stat ${act ? 'click' : ''}" ${act ? `data-a="${act}"` : ''}><span class="stat-r"><span class="stat-ic" style="background:${tint(col, .14)};color:${col}">${ic}</span><b class="${cls}">${val}</b></span><small>${lbl}</small></div>`;
+const diffStat = (v, lbl) => stat(v < 0 ? '!' : '✓', v < 0 ? '#E5484D' : '#16A34A', fmt0(v), lbl, null, v < 0 ? 'neg' : '');
 
 function viewBudget(k) {
   const tabs = [['panoramica', 'Panoramica'], ['spese', 'Spese'], ['entrate', 'Entrate']];
-  let h = header('Il nostro budget', 'Le spese della nostra famiglia, mese per mese.') + meseNav() +
+  let h = meseNav() +
     `<div class="seg">${tabs.map(([id, l]) => `<button class="${S.tab === id ? 'on' : ''}" data-a="tab" data-v="${id}">${l}</button>`).join('')}</div>`;
   if (!S.pronto.cats) return h + `<div class="card empty">Caricamento…</div>`;
   return h + (S.tab === 'panoramica' ? panoramica(k) : elencoCategorie(k, S.tab === 'spese' ? 'uscita' : 'entrata'));
@@ -716,17 +734,17 @@ function viewBudget(k) {
 function panoramica(k) {
   const ultimi = movsK(k).slice(0, 6), rr = k.totE - k.totU, ra = k.budE - k.budU;
   return `<div class="card donut-card">${donut(k)}</div>
-    <div class="stats">${stat('↘', '#16A34A', fmt(k.totE), 'Entrate')}${stat('◎', '#0EA5E9', fmt(k.budE), 'Budget entrate', 'apri-budget')}${diffStat(k.totE - k.budE, 'Differenza')}</div>
-    <div class="stats">${stat('↗', '#F97316', fmt(k.totU), 'Speso')}${stat('◎', '#7B5CFF', fmt(k.budU), 'Budget spese', 'apri-budget')}${diffStat(k.budU - k.totU, 'Differenza')}</div>
-    <div class="stats">${stat('€', '#0F766E', fmt(rr), 'Risparmio reale', null, rr < 0 ? 'neg' : '')}${stat('◎', '#A855F7', fmt(ra), 'Risparmio atteso', null, ra < 0 ? 'neg' : '')}${diffStat(rr - ra, 'Differenza')}</div>
+    <div class="stats">${stat('↘', '#16A34A', fmt0(k.totE), 'Entrate')}${stat('◎', '#0EA5E9', fmt0(k.budE), 'Budget entrate', 'apri-budget')}${diffStat(k.totE - k.budE, 'Differenza')}</div>
+    <div class="stats">${stat('↗', '#F97316', fmt0(k.totU), 'Speso')}${stat('◎', '#7B5CFF', fmt0(k.budU), 'Budget spese', 'apri-budget')}${diffStat(k.budU - k.totU, 'Differenza')}</div>
+    <div class="stats">${stat('€', '#0F766E', fmt0(rr), 'Risparmio reale', null, rr < 0 ? 'neg' : '')}${stat('◎', '#A855F7', fmt0(ra), 'Risparmio atteso', null, ra < 0 ? 'neg' : '')}${diffStat(rr - ra, 'Differenza')}</div>
     ${cardRisparmio(k)}
     <div class="sez"><h2>Ultimi movimenti</h2><button class="link" data-a="vai" data-v="movimenti">Vedi tutti</button></div>
     <div class="card list">${!S.pronto.movs ? '<div class="empty">Caricamento…</div>' : ultimi.length ? ultimi.map(rigaMov).join('') : '<div class="empty">Nessun movimento in questo mese.</div>'}</div>`;
 }
 function cardRisparmio(k) {
-  const ml = labelMese(S.mese).split(' ')[0];
-  if (k.sav == null) return `<button class="sav-card" data-a="risparmio"><span class="sav-ic">🐷</span><span class="row-main"><b>Quanto avete messo da parte a ${ml}?</b><small>Indicalo a mese chiuso: le spese non segnate si aggiungono da sole.</small></span><span class="chev-r">›</span></button>`;
-  return `<button class="sav-card ok" data-a="risparmio"><span class="sav-ic">✓</span><span class="row-main"><b>Risparmio già validato</b><small>${k.ecc ? '<span class="warn">Messo da parte più del risparmio dell’app: controlla entrate e spese.</span>' : 'Tocca per modificarlo.'}</small></span><span class="chev-r">›</span></button>`;
+  const ml = labelMese(S.mese).split(' ')[0].toLowerCase();
+  if (k.sav == null) return `<button class="sav-card" data-a="risparmio"><span class="sav-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="15" cy="17.5" rx="11" ry="8.5" fill="#F472B6"/><path d="M8 11.5 6.5 6.8l5 2.8z" fill="#EC4899"/><rect x="8" y="23" width="3.6" height="5" rx="1.4" fill="#EC4899"/><rect x="17.5" y="23" width="3.6" height="5" rx="1.4" fill="#EC4899"/><ellipse cx="26.3" cy="17.5" rx="3" ry="3.4" fill="#F9A8D4"/><circle cx="25.6" cy="16.7" r=".75" fill="#9D174D"/><circle cx="27.1" cy="18.3" r=".75" fill="#9D174D"/><circle cx="20.5" cy="14" r="1.2" fill="#831843"/><rect x="11" y="8.6" width="6.5" height="1.8" rx=".9" fill="#831843"/><path d="M4.2 16.5c-2.2-.3-2.6 2.6-.6 2.8" fill="none" stroke="#EC4899" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="row-main"><b>Messo da parte a ${ml}?</b></span><span class="chev-r">›</span></button>`;
+  return `<button class="sav-card ok" data-a="risparmio"><span class="sav-ic">✓</span><span class="row-main"><b>Risparmio di ${ml} validato</b>${k.ecc ? '<small><span class="warn">Più del risparmio dell’app: controlla entrate e spese.</span></small>' : ''}</span><span class="chev-r">›</span></button>`;
 }
 function donut(k) {
   const segs = S.cats.filter(c => c.tipo === 'uscita' && k.sp[c.id] > 0).map(c => ({ c, v: k.sp[c.id] }));
@@ -754,7 +772,7 @@ function rigaMov(x) {
 }
 function elencoCategorie(k, tipo) {
   const isU = tipo === 'uscita', tot = isU ? k.totU : k.totE, bud = isU ? k.budU : k.budE;
-  let h = `<div class="stats">${stat(isU ? '↗' : '↘', isU ? '#F97316' : '#16A34A', fmt(tot), isU ? 'Speso' : 'Incassato')}${stat('◎', '#7B5CFF', fmt(bud), 'Budget', 'apri-budget')}${diffStat(isU ? bud - tot : tot - bud, 'Differenza')}</div>
+  let h = `<div class="stats">${stat(isU ? '↗' : '↘', isU ? '#F97316' : '#16A34A', fmt0(tot), isU ? 'Speso' : 'Incassato')}${stat('◎', '#7B5CFF', fmt0(bud), 'Budget', 'apri-budget')}${diffStat(isU ? bud - tot : tot - bud, 'Differenza')}</div>
     <button class="btn-sec full" data-a="apri-budget">Modifica budget di ${labelMese(S.mese)}</button>`;
   const list = catsDelMese(tipo, k);
   if (!list.length) h += `<div class="card empty">Nessuna categoria di ${isU ? 'spesa' : 'entrata'}: aggiungila dalle Impostazioni.</div>`;
@@ -782,7 +800,7 @@ function ring(pct, col, over) {
 function viewMovimenti(k) {
   const saldo = k.totE - k.totU;
   return header('Movimenti', 'Tutte le uscite e le entrate del mese.') + meseNav() +
-    `<div class="stats">${stat('↗', '#F97316', fmt(k.totU), 'Uscite')}${stat('↘', '#16A34A', fmt(k.totE), 'Entrate')}${diffStat(saldo, 'Saldo')}</div>
+    `<div class="stats">${stat('↗', '#F97316', fmt0(k.totU), 'Uscite')}${stat('↘', '#16A34A', fmt0(k.totE), 'Entrate')}${diffStat(saldo, 'Saldo')}</div>
     <div class="chips">${[['tutti', 'Tutti'], ['uscita', 'Uscite'], ['entrata', 'Entrate']].map(([v, l]) => `<button class="chip ${S.filtro === v ? 'on' : ''}" data-a="filtro" data-v="${v}">${l}</button>`).join('')}</div>
     <input class="search" id="cerca" type="search" placeholder="Cerca descrizione o categoria…" value="${esc(S.cerca)}" autocomplete="off">
     <div id="movlist">${listaMov()}</div>`;
