@@ -505,6 +505,14 @@ html,body{overscroll-behavior:none}
 .sl-solo{font-style:normal;font-size:11px;font-weight:700;color:#C2410C;background:#FFEDD5;border-radius:6px;padding:1px 6px;margin-left:4px}
 html.fermo,html.fermo body{height:100%;overflow:hidden;touch-action:manipulation}
 html.fermo .page.home{height:100%;box-sizing:border-box;overflow:hidden}
+/* v2.20: occhio per nascondere gli importi - stessa misura della casetta, dalla parte opposta */
+.occhio-btn{display:flex;align-items:center;justify-content:center;margin-left:auto;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;flex:none}
+.occhio-btn svg{width:20px;height:20px}
+.page.home>.occhio-btn{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px;z-index:12;background:#fff;color:var(--pri);box-shadow:var(--sh)}
+.occhio-btn.on{background:#fff;color:var(--pri)}
+.page.home>.occhio-btn.on{background:var(--pri);color:#fff}
+html.occhio input[inputmode=decimal]{-webkit-text-security:disc}
+html.occhio .stat .neg,html.occhio strong.neg{color:inherit}
 </style>
 </head>
 <body>
@@ -516,7 +524,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v2.10';
+const VERSIONE = 'v2.20';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -576,8 +584,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const cents = v => Math.round((Number(v) || 0) * 100);
 const EUR = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 const EUR0 = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
-const fmt = c => EUR.format(c / 100);
-const fmt0 = c => EUR0.format(c / 100);
+/* v2.20: occhio in alto a destra - importi in euro nascosti (tutti a zero), uno solo per Home e sezioni, ricordato sul telefono */
+let NASC = (() => { try { return localStorage.getItem('gf-occhio') === '1'; } catch (e) { return false; } })();
+const fmt = c => EUR.format(NASC ? 0 : c / 100);
+const fmt0 = c => EUR0.format(NASC ? 0 : c / 100);
+const ICO_OCCHIO = () => NASC
+  ? `<svg ${SV}><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.5M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>`
+  : `<svg ${SV}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const occhioBtn = () => `<button class="occhio-btn ${NASC ? 'on' : ''}" data-a="occhio" aria-label="${NASC ? 'Mostra gli importi' : 'Nascondi gli importi'}">${ICO_OCCHIO()}</button>`;
 const pad = n => String(n).padStart(2, '0');
 const oggi = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const meseOggi = () => oggi().slice(0, 7);
@@ -809,6 +823,7 @@ function render() {
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
   document.documentElement.classList.toggle('fermo', S.view === 'home');
+  document.documentElement.classList.toggle('occhio', NASC);
   document.documentElement.style.setProperty('--pri', a ? AREE[a].colore : '#7B5CFF');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', S.view === 'home' ? '#F3F2FA' : a ? AREE[a].colore : '#7B5CFF');
   $('#app').innerHTML = S.view === 'home' ? `<div class="page home">${V.home()}</div>` : `${topBar(a)}<div class="page con-top">${V[S.view]()}</div>${a ? navBar(a) : ''}`;
@@ -825,7 +840,7 @@ const AREE = {
   doveri: { nome: 'Doveri', ic: '🧹', colore: '#0D9488', voci: [['dov-pan', 'Panoramica', ICON.pie], ['dov-prog', 'Programmate', ICON.rep], ['doveri', 'Elenco', ICON.list]] }
 };
 const areaDi = v => Object.keys(AREE).find(k => AREE[k].voci.some(x => x[0] === v) || (AREE[k].altre && AREE[k].altre[v])) || null;
-const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span></div>`;
+const topBar = a => `<div class="topbar"><button class="home-btn" data-a="area" data-v="home" aria-label="Torna alla home"><svg ${SV}><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button><span class="tb-t">${a ? AREE[a].ic + ' ' + AREE[a].nome : '⚙️ Impostazioni generali'}</span>${occhioBtn()}</div>`;
 /* Il + di ogni pagina sta nel menu in basso, nel colore della sezione (AREE[...].colore). */
 const NAV_PIU = { budget: ['nuovo-mov', 'Nuovo movimento'], movimenti: ['nuovo-mov', 'Nuovo movimento'], fisse: ['nuova-ric', 'Nuova spesa fissa'], calendario: ['nuovo-evt', 'Nuova attività'], todo: ['nuovo-todo', 'Nuova cosa da fare'], liste: ['nuova-lista', 'Nuova lista'], lista: ['nuovo-prod', 'Aggiungi un prodotto'], scontrini: ['sc-nuovo', 'Nuovo scontrino'], scontrino: ['sc-nuovo', 'Nuovo scontrino'], 'imp-spese': ['nuovo-mov', 'Nuovo movimento'], 'imp-cal': ['nuovo-evt', 'Nuova attività'], 'imp-sc': ['sc-nuovo', 'Nuovo scontrino'], att: ['att-nuovo', 'Attività di oggi'], 'att-giorni': ['att-nuovo', 'Attività di oggi'], 'att-anag': ['att-nuovo', 'Attività di oggi'], doveri: ['dov-nuovo', 'Nuovo dovere'], 'dov-pan': ['dp-nuovo', 'Nuova attività programmata'], 'dov-prog': ['dp-nuovo', 'Nuova attività programmata'] };
 function navBar(a) {
@@ -982,7 +997,7 @@ function viewHome(k) {
   const nSpesa = S.prodotti.filter(p => !p.fatto && S.liste.some(l => l.id === p.listaId)).length;
   const scM = S.scontrini.filter(s => (s.data || '').startsWith(meseOggi())), scMese = { n: scM.length, u: scM.reduce((a, s) => a + scUscita(s), 0) };
   const [y, m, g] = t.split('-').map(Number);
-  return `<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
+  return `${occhioBtn()}<header class="home-h"><img src="icons/icon-192.png" alt=""><div><h1>${nome ? 'Ciao ' + nome + '!' : 'Gestionale Familiare'}</h1><p class="sub">${GIORNI_LUNGHI[dow(t)]} ${g} ${MESI_MIN[m - 1]} ${y}</p></div></header>
     <div class="tiles t5 t6">
       ${tile('budget', 'spese', 'Gestione spese', S.pronto.movs ? `<strong class="${k.budU && k.totU > k.budU ? 'neg' : ''}">${fmt0(k.totU)}</strong><i>a ${MESI_MIN[+S.mese.slice(5) - 1].slice(0, 3)}</i>` : '')}
       ${tile('calendario', 'tempo', 'Calendario', `<strong>${oggiEv}</strong><i>attività oggi</i>`)}
@@ -2688,7 +2703,7 @@ function rigaSc(r, i) {
   return `<div class="sc-r ${nc ? 'nc' : ''} ${r.dubbio ? 'dub' : ''} ${r.imp < 0 ? 'meno' : ''}" id="sr${i}">
     <div class="sc-r1"><input class="in sc-art" data-sr="${i}" data-k="art" value="${esc(r.art)}" placeholder="Articolo"><button class="sc-x" data-a="sc-del-r" data-i="${i}" aria-label="Togli la riga">✕</button></div>
     <div class="sc-r2"><span class="sc-ic" id="sri${i}" style="background:${tint(c.colore, .16)}">${c.icona}</span><select class="in sc-cat" data-sr="${i}" data-k="cat">${optCats(r.cat)}</select><input class="in sc-imp" data-sr="${i}" data-k="imp" inputmode="decimal" value="${impTxt(r.imp)}" placeholder="0,00"></div>
-    ${r.proposta || r.letto || r.qta ? `<small class="sc-nota">${r.qta ? `${String(r.qta).replace('.', ',')} × ${impTxt(r.pu)} · ` : ''}${r.proposta ? '⚠️ ' + esc(r.proposta) : r.letto ? 'nome corretto dallo storico (letto “' + esc(r.letto) + '”)' : ''}</small>` : ''}
+    ${r.proposta || r.letto || r.qta ? `<small class="sc-nota">${r.qta ? `${String(r.qta).replace('.', ',')} × ${NASC ? '0,00' : impTxt(r.pu)} · ` : ''}${r.proposta ? '⚠️ ' + esc(r.proposta) : r.letto ? 'nome corretto dallo storico (letto “' + esc(r.letto) + '”)' : ''}</small>` : ''}
   </div>`;
 }
 function rigaSconto(x, i) {
@@ -3331,6 +3346,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'esci': signOut(auth); break;
+    case 'occhio': NASC = !NASC; try { localStorage.setItem('gf-occhio', NASC ? '1' : '0'); } catch (e) {} render(); break;
     case 'area': {
       let v = d.v;
       if (v === 'spesa') { const L = listaCorr() || (S.liste.length === 1 ? S.liste[0] : null); if (L) { S.listaId = L.id; v = 'lista'; } else v = 'liste'; }
