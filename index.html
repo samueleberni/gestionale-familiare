@@ -513,6 +513,38 @@ html.fermo .page.home{height:100%;box-sizing:border-box;overflow:hidden}
 .page.home>.occhio-btn.on{background:var(--pri);color:#fff}
 html.occhio input[inputmode=decimal]{-webkit-text-security:disc}
 html.occhio .stat .neg,html.occhio strong.neg{color:inherit}
+/* v2.30: scontrino → Gestione spese */
+.sc-invia{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0 0;box-shadow:var(--sh)}
+.sc-invia .ic{background:rgba(123,92,255,.12)}.sc-invia small{display:block;color:var(--mut,#8A86A0);font-size:12.5px;margin-top:1px}
+.sc-invia.fatto b{color:#16A34A}
+.sc-da{margin:-4px 2px 8px}.dop-mov{margin:0 0 10px}
+.sc-nelle{color:#16A34A;font-weight:650}
+/* v2.40: import estratto conto BPER */
+.bk-apri{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:11px 14px;margin:0 0 10px;box-shadow:var(--sh);cursor:pointer}
+.bk-apri input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.bk-apri .ic{background:rgba(123,92,255,.12)}.bk-apri small{display:block;color:var(--muted);font-size:12.5px}
+.bk-list{padding:4px 0}
+.bk-r{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);align-items:flex-start}
+.bk-r:last-child{border-bottom:0}
+.bk-r.off .bk-main{opacity:.45}.bk-r.gia{display:none}
+.bk-r.da-scegliere{background:#FFF7ED;box-shadow:inset 3px 0 0 #F97316}
+.bk-chk{position:relative;flex:none;width:24px;height:24px;margin-top:6px}
+.bk-chk input{position:absolute;opacity:0;inset:0;margin:0}
+.bk-chk span{display:block;width:24px;height:24px;border-radius:8px;border:2px solid #CFCBE3;background:#fff}
+.bk-chk input:checked+span{background:var(--pri);border-color:var(--pri);box-shadow:inset 0 0 0 3px #fff}
+.bk-pin{flex:none;width:24px;text-align:center;margin-top:6px}
+.bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.bk-l1{display:flex;align-items:center;gap:8px}
+.bk-desc{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:650;font-size:15px;color:var(--ink);padding:4px 0;border-bottom:1px dashed transparent}
+.bk-desc:focus{outline:0;border-bottom-color:var(--pri)}
+.bk-imp{white-space:nowrap;font-size:15px}.bk-imp.pos{color:var(--green)}
+.bk-l2{color:var(--muted);font-size:12.5px}
+.bk-cat{min-height:38px!important;padding:6px 10px;font-size:14px}
+.bk-fissa{font-size:13px;color:#9A3412;line-height:1.35}.bk-fissa .seg{margin-top:6px;background:#FFEDD5}
+.bk-fissa .seg button.on{background:#F97316;color:#fff}
+.bk-dop{font-size:13px;color:#92400E}
+.bk-gia{margin:8px 4px}
+.bk-giro{font-style:normal;font-weight:650;color:#64748B;background:#F1F5F9;border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -524,7 +556,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v2.20';
+const VERSIONE = 'v2.41';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -615,7 +647,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const scrivi = p => p.catch(e => toast('Errore di salvataggio: ' + (e.code || e.message)));
 
 /* ---------- stato ---------- */
-const S = { user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {}, dov: { voci: null, pronto: false, prog: [] }, dovChi: 'tutti', dovTipo: 'tutti', dovMese: meseOggi() };
+const S = { banca: null, bkSet: {}, user: null, profilo: null, cats: [], budget: {}, movs: [], ric: [], utenti: [], eventi: [], calSet: {}, calGiorno: oggi(), calVista: 'giorno', calChi: 'tutti', calScroll: false, liste: [], prodotti: [], spesaSet: {}, listaId: null, scontrini: [], scSet: {}, scF: { dal: oggi().slice(0, 7) + '-01', al: oggi().slice(0, 7) + '-' + pad(giorniMese(oggi().slice(0, 7))), pv: '', cat: '' }, bozza: null, luogoF: 'tutti', addQ: '', mese: meseOggi(), view: 'home', tab: 'panoramica', open: {}, filtro: 'tutti', cerca: '', pronto: { cats: false, movs: false, liste: false, scontrini: false }, att: { cfg: null, anni: {}, pronto: false }, attTab: 'mese', attMese: meseOggi(), attAnno: +oggi().slice(0, 4), attOpen: {}, dov: { voci: null, pronto: false, prog: [] }, dovChi: 'tutti', dovTipo: 'tutti', dovMese: meseOggi() };
 let unsub = {}, pendingNome = '', authTab = 'accedi', F = {};
 const DATA_KEYS = ['cats', 'budget', 'ric', 'movs', 'utenti', 'eventi', 'calset', 'liste', 'prodotti', 'spesaset', 'scontrini', 'scset', 'risparmi', 'attcfg'];
 function stopData() { DATA_KEYS.forEach(k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } }); }
@@ -741,6 +773,7 @@ function startData() {
   unsub.risparmi = onSnapshot(collection(db, 'risparmi'), snap => { S.risparmi = {}; snap.docs.forEach(d => { S.risparmi[d.id] = d.data().importo; }); if (S.view !== 'scontrino') render(); }, errData);
   attSub();
   dovSub();
+  unsub.bkset = onSnapshot(doc(db, 'impostazioni', 'banca'), snap => { S.bkSet = snap.exists() ? snap.data() : {}; }, errData);
   unsub.scset = onSnapshot(doc(db, 'impostazioni', 'scontrini'), snap => { S.scSet = snap.exists() ? snap.data() : {}; if (S.view !== 'scontrino') render(); }, errData);
 }
 function subMovs() {
@@ -818,7 +851,7 @@ const catsDelMese = (tipo, k) => S.cats.filter(c => c.tipo === tipo && (c.attiva
 function render() {
   if (!S.user || !S.profilo || S.profilo.stato !== 'abilitato') return;
   const k = calcolo();
-  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag, doveri: viewDoveri, 'dov-pan': viewDovPan, 'dov-prog': viewDovProg };
+  const V = { home: () => viewHome(k), generali: viewGenerali, budget: () => viewBudget(k), movimenti: () => viewMovimenti(k), fisse: viewFisse, 'imp-spese': viewImpSpese, 'imp-banca': viewImpBanca, calendario: viewCalendario, todo: viewTodo, 'imp-cal': viewImpCal, liste: viewListe, lista: viewLista, 'imp-lista': viewImpLista, scontrini: viewScontrini, scontrino: viewScontrino, 'imp-sc': viewImpSc, att: viewAtt, 'att-giorni': viewAttGiorni, 'att-anag': viewAttAnag, doveri: viewDoveri, 'dov-pan': viewDovPan, 'dov-prog': viewDovProg };
   if (!V[S.view]) S.view = 'home';
   const a = areaDi(S.view);
   const ae = document.activeElement, keep = ae && ae.id && $('#app').contains(ae) && ae.tagName !== 'SELECT' && !/^(date|month|time|file|checkbox|radio)$/.test(ae.type) ? { id: ae.id, v: ae.value, p: ae.selectionStart } : null;
@@ -832,7 +865,7 @@ function render() {
   if (S.view === 'calendario' && S.calScroll) { S.calScroll = false; requestAnimationFrame(() => document.querySelector('.qui')?.scrollIntoView({ block: 'center' })); }
 }
 const AREE = {
-  spese: { nome: 'Gestione spese', ic: '💶', colore: '#7B5CFF', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]] },
+  spese: { nome: 'Gestione spese', ic: '💶', colore: '#7B5CFF', voci: [['budget', 'Budget', ICON.pie], ['movimenti', 'Movimenti', ICON.list], ['fisse', 'Fisse', ICON.rep], ['imp-spese', 'Impostazioni', ICON.gear]], altre: { 'imp-banca': 'movimenti' } },
   tempo: { nome: 'Calendario', ic: '🗓️', colore: '#E5484D', voci: [['calendario', 'Calendario', ICON.cal], ['todo', 'To do', ICON.todo], ['imp-cal', 'Impostazioni', ICON.gear]] },
   spesa: { nome: 'Lista della spesa', ic: '🛍️', colore: '#16A34A', voci: [['liste', 'Liste', ICON.cart], ['imp-lista', 'Impostazioni', ICON.gear]], altre: { lista: 'liste' } },
   scontrini: { nome: 'Scontrini', ic: '🧾', colore: '#0EA5E9', voci: [['scontrini', 'Scontrini', ICON.receipt], ['imp-sc', 'Impostazioni', ICON.gear]], altre: { scontrino: 'scontrini' } },
@@ -926,10 +959,12 @@ function ring(pct, col, over) {
   const R = 44, L = 2 * Math.PI * R, p = pct == null ? 0 : Math.min(pct, 100) / 100;
   return `<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R}" fill="none" stroke="${tint(col, .16)}" stroke-width="10"/>${p > 0 ? `<circle cx="55" cy="55" r="${R}" fill="none" stroke="${over ? '#E5484D' : col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(p * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 55 55)"/>` : ''}</svg><div class="ring-c"><b class="${over ? 'neg' : ''}">${pct == null ? '—' : pct + '%'}</b><small>del budget</small></div></div>`;
 }
+const BK_BTN = () => `<label class="bk-apri"><span class="ic sm">🏦</span><span class="row-main"><b>Importa estratto conto</b><small>PDF della BPER: scegli cosa tenere</small></span><span class="chev-r">›</span><input type="file" id="bk-file" accept="application/pdf,.pdf"></label>`;
 function viewMovimenti(k) {
   const saldo = k.totE - k.totU;
   return fascia(meseNav(), schede([['tutti', 'Tutti'], ['uscita', 'Uscite'], ['entrata', 'Entrate']], 'filtro', S.filtro)) +
     `<div class="stats">${stat('↗', '#F97316', fmt0(k.totU), 'Uscite')}${stat('↘', '#16A34A', fmt0(k.totE), 'Entrate')}${diffStat(saldo, 'Saldo')}</div>
+    ${BK_BTN()}
     <input class="search" id="cerca" type="search" placeholder="Cerca descrizione o categoria…" value="${esc(S.cerca)}" autocomplete="off">
     <div id="movlist">${listaMov()}</div>`;
 }
@@ -939,6 +974,192 @@ function listaMov() {
   const xs = movsK(calcolo()).filter(x => (S.filtro === 'tutti' || x.tipo === S.filtro) && (!q || (x.descrizione || '').toLowerCase().includes(q) || catById(x.catId).nome.toLowerCase().includes(q)));
   if (!xs.length) return `<div class="card empty">Nessun movimento.</div>`;
   return `<div class="card list">${xs.map(rigaMov).join('')}</div>`;
+}
+/* ---------- v2.40: import dell'estratto conto BPER (PDF letto sul telefono con pdf.js, niente costi) ---------- */
+const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+function caricaPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = PDFJS_URL; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; ok(); }; s.onerror = () => ko(new Error('Non riesco a scaricare il lettore PDF: controlla la connessione.')); document.head.appendChild(s); });
+}
+/* Le righe della tabella: colonne trovate dalle intestazioni (Descrizione, Entrate, Uscite, Note, Categorie), una riga per ogni data operazione. */
+function bkRighePdf(items) {
+  const out = [], RD = /^\d{2}\/\d{2}\/\d{4}$/, RN = /^-?\d{1,3}(\.\d{3})*,\d{2}$/;
+  let tot = null;
+  for (const p of [...new Set(items.map(i => i.p))]) {
+    const it = items.filter(i => i.p === p && i.s.trim());
+    const perY = {}; for (const i of it) (perY[Math.round(i.y)] ||= []).push(i);
+    const head = {}; let yTot = null;
+    for (const y in perY) {
+      const xs = perY[y].sort((a, b) => a.x - b.x); let w = null;
+      const chiudi = () => { if (w) { const k = w.s.toLowerCase(); if (['descrizione', 'entrate', 'uscite', 'note', 'categorie'].includes(k)) head[k] = { x: w.x, y: +y }; if (k === 'totale') yTot = +y; } };
+      for (const i of xs) { if (w && i.x - w.fine < 7 && i.s.length <= 2) { w.s += i.s; w.fine = i.x + 5; } else { chiudi(); w = { s: i.s, x: i.x, fine: i.x + 5 }; } }
+      chiudi();
+    }
+    if (!head.descrizione || !head.entrate || !head.note) continue;
+    const xD = head.descrizione.x - 5, xA = head.entrate.x - 20, xN = head.note.x - 3, xC = head.categorie ? head.categorie.x - 5 : 9999, yH = head.descrizione.y;
+    const anc = it.filter(i => RD.test(i.s.trim()) && i.x < xD && i.y < yH - 3);
+    const ys = [...new Set(anc.map(i => Math.round(i.y)))].sort((a, b) => b - a);
+    const fine = yTot != null ? { y: yTot } : it.find(i => /^TOTALE$/i.test(i.s.trim()));
+    if (fine) { const n = it.filter(i => Math.abs(i.y - fine.y) < 3 && RN.test(i.s.trim())).map(i => Number(i.s.trim().replace(/\./g, '').replace(',', '.'))); if (n.length) tot = { e: n.filter(v => v > 0).reduce((a, v) => a + v, 0), u: -n.filter(v => v < 0).reduce((a, v) => a + v, 0) }; }
+    ys.forEach((y0, k) => {
+      const yTop = y0 + 3, yBot = k + 1 < ys.length ? ys[k + 1] + 3 : (fine ? fine.y + 3 : 55);
+      const cella = (a, b) => it.filter(i => i.y <= yTop && i.y > yBot && i.x >= a && i.x < b).sort((u, v) => v.y - u.y || u.x - v.x).map(i => i.s.trim());
+      const date = anc.filter(i => Math.round(i.y) === y0).sort((a, b) => a.x - b.x).map(i => i.s.trim());
+      const imp = cella(xA, xN).find(s => RN.test(s));
+      if (!imp) return;
+      const v = Number(imp.replace(/\./g, '').replace(',', '.'));
+      out.push({ dataOp: date[0], dataVal: date[1] || date[0], raw: cella(xD, xA).join(' ').replace(/\s+/g, ' ').trim(), importo: Math.abs(v), tipo: v < 0 ? 'uscita' : 'entrata', catBanca: cella(xC, 9999).join(' ').trim() });
+    });
+  }
+  return { righe: out, tot };
+}
+const bkTitolo = s => s.split(' ').map((w, k) => w === 'E' && k ? 'e' : /[a-z]/.test(w) || w.length <= 1 ? w : /^[A-Z0-9.&'-]+$/.test(w) ? w.charAt(0) + w.slice(1).toLowerCase() : w).join(' ');
+function bkPulisci(d) {
+  let s = d.replace(/\s+/g, ' ').trim(), m;
+  if ((m = s.match(/^(.*?)\s+Operazione carta/i))) {
+    s = m[1].replace(/\s+[A-Z]{3}$/, '').replace(/\s+\d{4,}\b/g, '').replace(/\bS\.?R\.?L\.?(?=\s|$)|\bS\.?P\.?A\.?(?=\s|$)|\bSNC\b|\bRETAIL GROUP\b/gi, '').replace(/^\d{3,5}\s+/, '');
+    return bkTitolo(s.replace(/\s+/g, ' ').trim().replace(/[,\s-]+$/, ''));
+  }
+  if ((m = s.match(/^ADDEBITO SDD\s+(.*?)\s+N:/i))) {
+    let n = m[1].replace(/\s*\(?Europe\)?.*$/i, '').replace(/\s+(S\.?p\.?A\.?|S\.?a\.?\s?r\.?l\.?|S\.?A\.?)(\s.*)?$/i, '').trim();
+    if (/ricarica dell'app satispay/i.test(s)) n = 'Ricarica Satispay';
+    return bkTitolo(n);
+  }
+  if ((m = s.match(/^EMOLUMENTI o\/c:\s*(.*?)\s+(ABI-CAB|S\.?R\.?L|S\.?P\.?A)/i))) return 'Stipendio ' + bkTitolo(m[1].replace(/\s+ITALIA$/i, ''));
+  if ((m = s.match(/^BONIFICO(?: ISTANTANEO)? o\/c:\s*(.*?)\s+(ABI-CAB|S\.?R\.?L|S\.?P\.?A)/i))) return 'Bonifico da ' + bkTitolo(m[1]);
+  if ((m = s.match(/^BONIFICO(?: ISTANTANEO)?.*?a favore di\s+(.*?)\s+(Num\.|ABI|IBAN)/i))) return 'Bonifico a ' + bkTitolo(m[1]);
+  return bkTitolo(s.slice(0, 50));
+}
+/* Categorie: prima quello che l'app ha imparato dalle tue scelte, poi qualche parola chiave. */
+const bkChiave = s => s.toLowerCase().replace(/[^a-zà-ù ]/g, ' ').replace(/\s+/g, ' ').trim();
+const BK_NO_PAROLA = new Set(['bonifico', 'ricarica', 'stipendio', 'addebito', 'gestione']);
+const bkParola = s => { const w = bkChiave(s).split(' ')[0] || ''; return w.length >= 3 && !BK_NO_PAROLA.has(w) ? w : ''; };
+const BK_PAROLE = [
+  ['cat_spesa', 'uscita', /\b(conad superstore|conad|eurospin|esselunga|lidl|coop|despar|famila|carrefour|penny|pam|iper|extra centro|aldi|todis|md)\b/],
+  ['cat_ristoranti', 'uscita', /\b(pizzeria|ristorante|trattoria|osteria|birreria|pasticceria|gelateria|chiosko|bar|caff[eè]|piadineria|sushi)\b/],
+  ['cat_auto', 'uscita', /\b(aspit|autostrad\w*|parcheggio|telepass|q8|esso|tamoil|carburant\w*|benzina)\b/],
+  ['cat_bollette', 'uscita', /\b(hera|enel|plenitude|iren|a2a|tim|vodafone|iliad|fastweb|windtre|wind)\b/],
+  ['cat_shopping', 'uscita', /\b(zara|bestsecret|h&m|primark|amazon|zalando|ovs|bershka)\b/],
+  ['cat_figli', 'uscita', /\b(prenatal|chicco|toys)\b/],
+  ['cat_svago', 'uscita', /\b(hotel|albergo|cinema|museo|booking)\b/],
+  ['cat_stipendi', 'entrata', /\b(stipendio|emolumenti)\b/]
+];
+function bkCatProposta(r) {
+  const R = S.bkSet.regole || {}, ok = id => { const c = catById(id); return c && c.id === id && c.tipo === r.tipo && c.attiva !== false ? id : null; };
+  const k = r.tipo + ':' + bkChiave(r.desc), w = bkParola(r.desc);
+  if (R[k] && ok(R[k])) return R[k];
+  if (w && R[r.tipo + '~' + w] && ok(R[r.tipo + '~' + w])) return R[r.tipo + '~' + w];
+  const t = bkChiave(r.desc + ' ' + r.raw);
+  for (const [id, tipo, re] of BK_PAROLE) if (tipo === r.tipo && !/gestione carte/.test(t) && re.test(t) && ok(id)) return id;
+  return null;
+}
+/* v2.41: giroconti = addebiti PayPal (il PayPal di Sara gira i soldi a Samuele) e bonifici fra conti vostri (chi manda è anche intestatario di chi riceve) */
+function bkGiroconto(raw) {
+  if (/^ADDEBITO SDD PayPal/i.test(raw)) return true;
+  const m = raw.match(/o\/c:\s*(.*?)\s+ABI-CAB.*?a favore di\s+(.*?)\s+Num\./i);
+  if (!m) return false;
+  const chi = bkChiave(m[1]).split(' ').filter(w => w.length >= 3), dest = bkChiave(m[2]);
+  return chi.length >= 2 && chi.every(w => dest.includes(w));
+}
+const isoDa = s => `${s.slice(6, 10)}-${s.slice(3, 5)}-${s.slice(0, 2)}`;
+const bkHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+async function bkApriFile(f) {
+  if (!f) return;
+  toast('Leggo l’estratto conto…');
+  try {
+    await caricaPdfJs();
+    const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise, items = [];
+    for (let n = 1; n <= pdf.numPages; n++) { const tc = await (await pdf.getPage(n)).getTextContent(); for (const i of tc.items) items.push({ p: n, x: i.transform[4], y: i.transform[5], s: i.str }); }
+    const { righe, tot } = bkRighePdf(items);
+    if (!righe.length) return toast('Non trovo movimenti: è l’estratto conto BPER in PDF?');
+    const visti = {};
+    righe.forEach(r => {
+      r.data = isoDa(r.dataOp); r.desc = bkPulisci(r.raw);
+      const base = `${r.data}|${r.tipo}|${r.importo.toFixed(2)}|${bkChiave(r.raw).slice(0, 60)}`;
+      visti[base] = (visti[base] || 0) + 1; r.key = bkHash(base) + '_' + visti[base];
+    });
+    const dal = righe.reduce((a, r) => r.data < a ? r.data : a, '9999'), al = righe.reduce((a, r) => r.data > a ? r.data : a, '0000');
+    const meno = (d, k) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+    const esist = (await getDocs(query(collection(db, 'movimenti'), where('data', '>=', meno(dal, -15)), where('data', '<=', meno(al, 15))))).docs.map(d => ({ id: d.id, ...d.data() }));
+    const usati = new Set(), chiavi = new Set(esist.filter(m => m.bancaKey).map(m => m.bancaKey));
+    const GENERICHE = new Set(['stipendio', 'bolletta', 'bollette', 'rata', 'spesa', 'spese', 'bonifico', 'addebito', 'mensile', 'canone', 'affitto', 'mutuo', 'pagamento', 'ricarica', 'abbonamento', 'samuele', 'sara']);
+    const parole = s => bkChiave(s).split(' ').filter(w => w.length >= 4 && !GENERICHE.has(w));
+    for (const r of righe) {
+      r.cat = bkCatProposta(r);
+      if (chiavi.has(r.key)) { r.gia = true; r.sel = false; continue; }
+      if (bkGiroconto(r.raw)) { r.giro = true; r.sel = false; continue; } /* v2.41: proposti senza spunta, si possono spuntare */
+      const vicini = esist.filter(m => !usati.has(m.id) && !m.bancaKey && m.tipo === r.tipo);
+      const fissa = vicini.filter(m => m.ricorrenteId && Math.abs(giorniTra(m.data, r.data)) <= 10 && (cents(m.importo) === cents(r.importo) || parole(m.descrizione || '').some(w => bkChiave(r.desc + ' ' + r.raw).includes(w))))
+        .sort((a, b) => Math.abs(giorniTra(a.data, r.data)) - Math.abs(giorniTra(b.data, r.data)))[0];
+      if (fissa) { usati.add(fissa.id); r.fissa = { id: fissa.id, desc: fissa.descrizione, data: fissa.data, importo: fissa.importo, catId: fissa.catId }; r.scelta = null; if (!r.cat) r.cat = fissa.catId; r.sel = true; continue; }
+      const dop = vicini.filter(m => !m.ricorrenteId && cents(m.importo) === cents(r.importo) && Math.abs(giorniTra(m.data, r.data)) <= 15).sort((a, b) => Math.abs(giorniTra(a.data, r.data)) - Math.abs(giorniTra(b.data, r.data)))[0];
+      if (dop) { usati.add(dop.id); r.dop = { desc: dop.descrizione || catById(dop.catId).nome, data: dop.data, sc: !!dop.scontrinoId }; r.sel = false; continue; }
+      r.sel = r.tipo === 'uscita'; /* le entrate le scegli tu una per una */
+    }
+    const sum = t => righe.filter(r => r.tipo === t).reduce((a, r) => a + r.importo, 0);
+    S.banca = { nome: f.name, righe, dal, al, tot, torna: tot ? Math.abs(tot.e - sum('entrata')) < .005 && Math.abs(tot.u - sum('uscita')) < .005 : null, step: 'uscita' };
+    S.view = 'imp-banca'; window.scrollTo(0, 0); render();
+  } catch (e) { console.error(e); toast(e.message || 'Non riesco a leggere il PDF'); }
+}
+const bkLblData = d => { const [y, m, g] = d.split('-').map(Number); return `${g} ${MESI_BREVI[m - 1].toLowerCase()}`; };
+function rigaBk(r, i) {
+  const opts = S.cats.filter(c => c.tipo === r.tipo && (c.attiva !== false || c.id === r.cat)).map(c => `<option value="${c.id}" ${r.cat === c.id ? 'selected' : ''}>${c.icona} ${esc(c.nome)}</option>`).join('');
+  const manca = r.sel && !r.gia && !(r.fissa && r.scelta === 'fissa') && !r.cat;
+  const off = r.gia || (r.fissa ? r.scelta === 'fissa' : !r.sel);
+  return `<div class="bk-r ${off ? 'off' : ''} ${r.gia ? 'gia' : ''} ${r.fissa ? 'fissa' : ''} ${r.fissa && !r.scelta ? 'da-scegliere' : ''}" id="bkr${i}">
+    ${r.fissa || r.gia ? `<span class="bk-pin">${r.gia ? '✓' : '📌'}</span>` : `<label class="bk-chk"><input type="checkbox" data-bk="${i}" ${r.sel ? 'checked' : ''}><span></span></label>`}
+    <div class="bk-main">
+      <div class="bk-l1"><input class="bk-desc" data-bk-d="${i}" value="${esc(r.desc)}" ${r.gia ? 'disabled' : ''}><b class="bk-imp ${r.tipo === 'entrata' ? 'pos' : ''}">${r.tipo === 'uscita' ? '−' : '+'}${fmt(cents(r.importo))}</b></div>
+      <small class="bk-l2">${bkLblData(r.data)}${r.dataVal !== r.dataOp ? ` · spesa del ${bkLblData(isoDa(r.dataVal))}` : ''}${r.catBanca ? ' · ' + esc(bkTitolo(r.catBanca)) : ''}${r.gia ? ' · già importato' : ''}${r.giro ? ' · <i class="bk-giro">↔ giroconto</i>' : ''}</small>
+      ${r.gia ? '' : `<select class="in bk-cat ${manca ? 'manca' : ''}" data-bk-c="${i}"><option value="" ${r.cat ? '' : 'selected'}>Categoria…</option>${opts}</select>`}
+      ${r.fissa ? `<div class="bk-fissa">Corrisponde alla fissa <b>${esc(r.fissa.desc || catById(r.fissa.catId).nome)}</b> del ${bkLblData(r.fissa.data)} (${fmt(cents(r.fissa.importo))}). Cosa tengo?
+        <div class="seg seg-sm">${[['banca', 'La banca'], ['fissa', 'La fissa'], ['entrambe', 'Entrambe']].map(([v, l]) => `<button class="${r.scelta === v ? 'on' : ''}" data-a="bk-scelta" data-i="${i}" data-v="${v}">${l}</button>`).join('')}</div></div>` : ''}
+      ${r.dop ? `<div class="bk-dop">⚠️ Forse c’è già: <b>${esc(r.dop.desc)}</b>, ${bkLblData(r.dop.data)}${r.dop.sc ? ' (dallo scontrino)' : ''}</div>` : ''}
+    </div></div>`;
+}
+function viewImpBanca() {
+  const B = S.banca;
+  if (!B) { S.view = 'movimenti'; return viewMovimenti(calcolo()); }
+  const xs = B.righe.map((r, i) => [r, i]).filter(([r]) => r.tipo === B.step), nuove = xs.filter(([r]) => !r.gia), gia = xs.length - nuove.length;
+  const nSel = t => B.righe.filter(r => r.tipo === t && !r.gia && (r.fissa ? r.scelta && r.scelta !== 'fissa' : r.sel)).length;
+  const h = fascia(schede([['uscita', `Uscite · ${nSel('uscita')}`], ['entrata', `Entrate · ${nSel('entrata')}`]], 'bk-step', B.step));
+  return h + `<header class="top"><div><h1>Estratto conto</h1><p class="sub">BPER · ${bkLblData(B.dal)} – ${bkLblData(B.al)} ${B.al.slice(0, 4)} · ${B.righe.length} movimenti</p></div></header>
+    ${B.torna === true ? `<div class="note ok">✅ Letti tutti: i totali tornano con l’estratto (entrate ${fmt(cents(B.tot.e))}, uscite ${fmt(cents(B.tot.u))}).</div>` : B.torna === false ? `<div class="note warn">⚠️ I totali non tornano con quelli dell’estratto: controlla che non manchi qualche riga.</div>` : ''}
+    <div class="sez"><h2>${B.step === 'uscita' ? 'Uscite da importare' : 'Entrate da importare'}</h2>${nuove.some(([r]) => !r.fissa) ? `<span><button class="link" data-a="bk-tutte" data-v="1">Tutte</button> · <button class="link" data-a="bk-tutte" data-v="0">Nessuna</button></span>` : ''}</div>
+    <div class="card bk-list">${nuove.map(([r, i]) => rigaBk(r, i)).join('') || '<div class="empty small">Niente di nuovo.</div>'}</div>
+    ${gia ? `<p class="muted small bk-gia">${gia} ${gia === 1 ? 'movimento era già stato importato' : 'movimenti erano già stati importati'}: li salto.</p>` : ''}
+    <div class="sh-actions sc-act">${B.step === 'uscita' ? `<button class="btn-sec" data-a="bk-annulla">Annulla</button><button class="btn-pri" data-a="bk-step" data-v="entrata">Avanti: entrate ›</button>` : `<button class="btn-sec" data-a="bk-step" data-v="uscita">‹ Uscite</button><button class="btn-pri" data-a="bk-importa">Importa ${nSel('uscita') + nSel('entrata')}</button>`}</div>`;
+}
+function bkConta() {
+  const B = S.banca; if (!B) return;
+  const n = t => B.righe.filter(z => z.tipo === t && !z.gia && (z.fissa ? z.scelta && z.scelta !== 'fissa' : z.sel)).length;
+  document.querySelectorAll('.fascia [data-a=bk-step]').forEach(x => { x.textContent = (x.dataset.v === 'uscita' ? 'Uscite · ' : 'Entrate · ') + n(x.dataset.v); });
+  const imp = document.querySelector('[data-a=bk-importa]'); if (imp) imp.textContent = 'Importa ' + (n('uscita') + n('entrata'));
+}
+function bkControlla(tipo) {
+  const B = S.banca, xs = B.righe.map((r, i) => [r, i]).filter(([r]) => !r.gia && (!tipo || r.tipo === tipo));
+  const fis = xs.find(([r]) => r.fissa && !r.scelta);
+  if (fis) { if (fis[0].tipo !== B.step) { B.step = fis[0].tipo; render(); } $('#bkr' + fis[1])?.scrollIntoView({ block: 'center' }); toast('Scegli cosa tenere per la spesa fissa evidenziata'); return false; }
+  const nc = xs.find(([r]) => (r.fissa ? r.scelta && r.scelta !== 'fissa' : r.sel) && !r.cat);
+  if (nc) { if (nc[0].tipo !== B.step) { B.step = nc[0].tipo; render(); } $('#bkr' + nc[1])?.scrollIntoView({ block: 'center' }); toast('Completa i campi in rosso'); return false; }
+  return true;
+}
+async function bkImporta() {
+  const B = S.banca; if (!bkControlla()) return;
+  const xs = B.righe.filter(r => !r.gia && (r.fissa ? r.scelta && r.scelta !== 'fissa' : r.sel));
+  if (!xs.length) return toast('Non hai scelto nessun movimento');
+  const regole = {}, b = writeBatch(db);
+  let nDel = 0;
+  for (const r of xs) {
+    b.set(doc(collection(db, 'movimenti')), { data: r.data, descrizione: r.desc.trim() || catById(r.cat).nome, importo: r.importo, tipo: r.tipo, catId: r.cat, bancaKey: r.key, creato: Date.now() });
+    if (r.fissa && r.scelta === 'banca') { b.delete(doc(db, 'movimenti', r.fissa.id)); nDel++; }
+    regole[r.tipo + ':' + bkChiave(r.desc)] = r.cat; const w = bkParola(r.desc); if (w) regole[r.tipo + '~' + w] = r.cat;
+  }
+  b.set(doc(db, 'impostazioni', 'banca'), { regole }, { merge: true });
+  scrivi(b.commit());
+  S.banca = null; S.view = 'movimenti'; window.scrollTo(0, 0); render();
+  toast(`Importat${xs.length === 1 ? 'o 1 movimento' : 'i ' + xs.length + ' movimenti'}${nDel ? `, tolt${nDel === 1 ? 'a 1 fissa' : 'e ' + nDel + ' fisse'}` : ''}`);
 }
 function viewFisse() {
   let h = '';
@@ -1038,16 +1259,27 @@ const gridCats = () => S.cats.filter(c => c.tipo === F.tipo && (c.attiva !== fal
 function sheetMov(id, preset = {}) {
   const x = id ? S.movs.find(m => m.id === id) : null;
   if (id && !x) return;
-  let data = x?.data || oggi();
-  if (!x && data.slice(0, 7) !== S.mese) data = S.mese + '-01';
-  F = { kind: 'mov', id: x?.id || null, tipo: x?.tipo || preset.tipo || 'uscita', catId: x?.catId || preset.cat || null };
-  openSheet(`${shHead(x ? 'Modifica movimento' : 'Nuovo movimento')}${segTipo()}
-    <label class="fl" for="f-imp">Importo</label><div class="imp"><input id="f-imp" inputmode="decimal" placeholder="0,00" value="${x ? impInput(x.importo) : ''}" autocomplete="off"><span>€</span></div>
-    <label class="fl" for="f-desc">Descrizione</label><input id="f-desc" class="in" placeholder="Es. Conad, Luce, Pizzeria…" value="${esc(x?.descrizione || '')}" maxlength="80">
+  let data = x?.data || preset.data || oggi();
+  if (!x && !preset.data && data.slice(0, 7) !== S.mese) data = S.mese + '-01';
+  F = { kind: 'mov', id: x?.id || null, tipo: x?.tipo || preset.tipo || 'uscita', catId: x?.catId || preset.cat || null, scId: preset.scId || null };
+  openSheet(`${shHead(x ? 'Modifica movimento' : preset.scId ? 'Aggiungi alle spese' : 'Nuovo movimento')}${preset.scId ? `<p class="sub sc-da">Dallo scontrino ${esc(preset.desc)} del ${labelData(preset.data)}</p><div id="f-dop"></div>` : ''}${segTipo()}
+    <label class="fl" for="f-imp">Importo</label><div class="imp"><input id="f-imp" inputmode="decimal" placeholder="0,00" value="${x ? impInput(x.importo) : preset.imp ? impInput(preset.imp) : ''}" autocomplete="off"><span>€</span></div>
+    <label class="fl" for="f-desc">Descrizione</label><input id="f-desc" class="in" placeholder="Es. Conad, Luce, Pizzeria…" value="${esc(x?.descrizione || preset.desc || '')}" maxlength="80">
     <label class="fl" for="f-data">Data</label><input id="f-data" class="in" type="date" value="${data}">
     <label class="fl">Categoria</label><div class="catgrid" id="f-cats">${gridCats()}</div>
     <div class="sh-actions">${x ? '<button class="btn-del" data-a="del-mov">Elimina</button>' : ''}<button class="btn-pri" data-a="salva-mov">Salva</button></div>`);
-  if (!x) setTimeout(() => $('#f-imp')?.focus(), 260);
+  if (preset.scId) controllaDoppioMov(preset.imp, data);
+  else if (!x) setTimeout(() => $('#f-imp')?.focus(), 260);
+}
+/* v2.30: scontrino → Gestione spese. Avvisa se c'è già un movimento con lo stesso importo entro 15 giorni (prima o dopo). */
+const giorniTra = (a, b) => Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5);
+async function controllaDoppioMov(imp, data) {
+  const box = $('#f-dop'); if (!box || !(imp > 0)) return;
+  let xs = [];
+  try { xs = (await getDocs(query(collection(db, 'movimenti'), where('importo', '==', imp)))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { return; }
+  xs = xs.filter(m => Math.abs(giorniTra(m.data, data)) <= 15).sort((a, b) => Math.abs(giorniTra(a.data, data)) - Math.abs(giorniTra(b.data, data)));
+  if (!$('#f-dop')) return;
+  box.innerHTML = xs.length ? `<div class="note warn dop-mov">⚠️ C’è già ${xs.length === 1 ? 'un movimento' : xs.length + ' movimenti'} di ${fmt(cents(imp))}: ${xs.slice(0, 3).map(m => `<b>${esc(m.descrizione || catById(m.catId).nome)}</b>, ${labelData(m.data)}`).join('; ')}. Controlla che non sia lo stesso.</div>` : '';
 }
 function salvaMov() {
   const imp = parseImp($('#f-imp').value);
@@ -1057,6 +1289,14 @@ function salvaMov() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return toast('Data non valida');
   const rec = { data, descrizione: $('#f-desc').value.trim() || catById(F.catId).nome, importo: imp, tipo: F.tipo, catId: F.catId };
   if (F.id) scrivi(updateDoc(doc(db, 'movimenti', F.id), rec));
+  else if (F.scId) {
+    const ref = doc(collection(db, 'movimenti'));
+    scrivi(setDoc(ref, { ...rec, scontrinoId: F.scId, creato: Date.now() }));
+    scrivi(updateDoc(doc(db, 'scontrini', F.scId), { movId: ref.id, movData: data }));
+    if (S.bozza && S.bozza.id === F.scId) { S.bozza.movId = ref.id; S.bozza.movData = data; }
+    closeSheet(); render();
+    return toast(`Aggiunto alle spese di ${labelMese(data.slice(0, 7)).toLowerCase()}`);
+  }
   else scrivi(addDoc(collection(db, 'movimenti'), { ...rec, creato: Date.now() }));
   closeSheet();
   toast(data.slice(0, 7) !== S.mese ? `Salvato in ${labelMese(data.slice(0, 7))}` : (F.id ? 'Movimento aggiornato' : 'Movimento salvato'));
@@ -2573,7 +2813,7 @@ function viewScontrini() {
     if (m !== mese) { if (mese) h += '</div>'; mese = m; h += `<div class="day">${m ? labelMese(m) : 'Senza data'}</div><div class="card list">`; }
     const n = (s.righe || []).length, nc = (s.righe || []).filter(r => !r.cat).length, sc = scSconti(s);
     const inCat = f.cat ? (s.righe || []).filter(r => r.cat === f.cat) : null;
-    h += `<button class="row" data-a="sc-apri" data-id="${s.id}"><span class="ic" style="background:${tint('#0EA5E9', .13)}">${s.pv === 'Contadino privato' ? '🧺' : '🧾'}</span><span class="row-main"><b>${esc(s.pv || 'Punto vendita?')}</b><small>${labelDataSc(s.data)} · ${inCat ? `${inCat.length} in ${esc(f.cat)}: ${eur2(r2(inCat.reduce((a, r) => a + r.imp, 0)))}` : `${n} articol${n === 1 ? 'o' : 'i'}${sc ? ' · sconti ' + eur2(sc) : ''}`}${nc ? ` · <i class="tag warn">${nc} da classificare</i>` : ''}</small></span><span class="amt">${eur2(scUscita(s))}</span></button>`;
+    h += `<button class="row" data-a="sc-apri" data-id="${s.id}"><span class="ic" style="background:${tint('#0EA5E9', .13)}">${s.pv === 'Contadino privato' ? '🧺' : '🧾'}</span><span class="row-main"><b>${esc(s.pv || 'Punto vendita?')}</b><small>${labelDataSc(s.data)} · ${inCat ? `${inCat.length} in ${esc(f.cat)}: ${eur2(r2(inCat.reduce((a, r) => a + r.imp, 0)))}` : `${n} articol${n === 1 ? 'o' : 'i'}${sc ? ' · sconti ' + eur2(sc) : ''}`}${nc ? ` · <i class="tag warn">${nc} da classificare</i>` : ''}${s.movId ? ' · <span class="sc-nelle">💶 nelle spese</span>' : ''}</small></span><span class="amt">${eur2(scUscita(s))}</span></button>`;
   }
   return h + '</div>';
 }
@@ -2758,6 +2998,7 @@ function viewScontrino() {
     <div class="card sc-righe">${b.sconti.map(rigaSconto).join('') || '<div class="empty small">Nessuno sconto.</div>'}
       <button class="cat-add sc-add" data-a="sc-add-s"><span>+</span>Aggiungi sconto o buono</button></div>
     <div class="card sc-tot" id="sc-tot">${totSc()}</div>
+    ${b.id ? `<button class="sc-invia ${b.movId ? 'fatto' : ''}" data-a="sc-invia"><span class="ic sm">💶</span><span class="row-main"><b>${b.movId ? 'Già nelle spese' : 'Invia a Gestione spese'}</b><small>${b.movId ? `movimento del ${labelData(b.movData)} · tocca per inviarlo di nuovo` : 'lo aggiunge ai movimenti come uscita'}</small></span><span class="chev-r">›</span></button>` : ''}
     <div class="sh-actions sc-act">${b.id ? '<button class="btn-del" data-a="sc-del">Elimina</button>' : '<button class="btn-sec" data-a="sc-annulla">Annulla</button>'}<button class="btn-pri" data-a="sc-salva">Salva scontrino</button></div>`;
   return h;
 }
@@ -2864,6 +3105,18 @@ document.addEventListener('click', e => {
     case 'sc-apri': { const s = S.scontrini.find(x => x.id === d.id); if (!s) break; S.bozza = { ...JSON.parse(JSON.stringify(s)), dataLetta: true }; S.view = 'scontrino'; window.scrollTo(0, 0); render(); break; }
     case 'sc-annulla': if (!b || confirm('Annullare? Lo scontrino non viene salvato.')) { S.bozza = null; S.view = 'scontrini'; render(); } break;
     case 'sc-salva': scSalva(); break;
+    case 'bk-step': if (S.banca) { if (d.v === 'entrata' && S.banca.step === 'uscita' && !bkControlla('uscita')) break; S.banca.step = d.v; window.scrollTo(0, 0); render(); } break;
+    case 'bk-scelta': { const r = S.banca?.righe[+d.i]; if (r) { r.scelta = d.v; const el = $('#bkr' + d.i); if (el) el.outerHTML = rigaBk(r, +d.i); const B = S.banca; document.querySelectorAll('.fascia [data-a=bk-step]').forEach(x => { x.textContent = (x.dataset.v === 'uscita' ? 'Uscite · ' : 'Entrate · ') + B.righe.filter(z => z.tipo === x.dataset.v && !z.gia && (z.fissa ? z.scelta && z.scelta !== 'fissa' : z.sel)).length; }); bkConta(); } break; }
+    case 'bk-tutte': if (S.banca) { S.banca.righe.forEach(r => { if (r.tipo === S.banca.step && !r.gia && !r.fissa) r.sel = d.v === '1'; }); render(); } break;
+    case 'bk-annulla': if (confirm('Annullare l’import? Non viene salvato niente.')) { S.banca = null; S.view = 'movimenti'; render(); } break;
+    case 'bk-importa': bkImporta(); break;
+    case 'sc-invia': {
+      const s0 = b?.id && S.scontrini.find(x => x.id === b.id); if (!s0) break;
+      if (s0.movId && !confirm('Questo scontrino è già nelle spese. Aggiungerlo di nuovo?')) break;
+      const cat = S.cats.find(c => (c.id === 'cat_spesa' || /^spesa$/i.test(c.nome)) && c.tipo === 'uscita' && c.attiva !== false);
+      sheetMov(null, { tipo: 'uscita', cat: cat ? cat.id : null, imp: scUscita(s0), desc: s0.pv || 'Scontrino', data: s0.data || oggi(), scId: s0.id });
+      break;
+    }
     case 'sc-del': if (b?.id && confirm('Eliminare questo scontrino?')) { scrivi(deleteDoc(doc(db, 'scontrini', b.id))); S.bozza = null; S.view = 'scontrini'; render(); toast('Scontrino eliminato'); } break;
     case 'sc-oggi': if (b) { b.data = oggi(); render(); } break;
     case 'sc-pv-nuovo': { const n = nuovoPv(d.v); if (n && b) { b.pv = n; render(); } break; }
@@ -2918,6 +3171,9 @@ document.addEventListener('change', e => {
   if (id === 'sc-cam' || id === 'sc-cam2') { scAvviaOcr([...el.files], true); return; }
   if ((id === 'sc-cam-ult' || id === 'sc-cam-tutto') && el.files.length) { scTogliFoto(id === 'sc-cam-tutto'); scAvviaOcr([...el.files], true); return; }
   if (id === 'sc-gal') { scAvviaOcr([...el.files], false); return; }
+  if (id === 'bk-file') { const f = el.files[0]; el.value = ''; bkApriFile(f); return; }
+  if (el.dataset.bk !== undefined && S.banca) { const i = +el.dataset.bk, r = S.banca.righe[i]; r.sel = el.checked; const x = $('#bkr' + i); if (x) x.outerHTML = rigaBk(r, i); bkConta(); return; }
+  if (el.dataset.bkC !== undefined && S.banca) { const i = +el.dataset.bkC; S.banca.righe[i].cat = el.value || null; el.classList.toggle('manca', !el.value && !$('#bkr' + i).classList.contains('off')); return; }
   if (id && id.startsWith('scf-')) { S.scF = { ...S.scF, [id.slice(4)]: el.value }; render(); return; }
   if (!b || S.view !== 'scontrino') return;
   if (id === 'sc-data') { b.data = el.value; render(); }
@@ -3328,6 +3584,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
 document.addEventListener('input', e => { if (e.target.id === 'tv-in') { S.tvTesto = e.target.value; S.tvFocus = true; } });
+document.addEventListener('input', e => { const el = e.target; if (el.dataset?.bkD !== undefined && S.banca) S.banca.righe[+el.dataset.bkD].desc = el.value; });
 document.addEventListener('change', e => { if (e.target.id === 'e-dur') e.target.classList.toggle('manca', !e.target.value); });
 document.addEventListener('focusout', e => { if (e.target.id === 'tv-in') setTimeout(() => { if (document.activeElement?.id !== 'tv-in') S.tvFocus = false; }, 0); });
 document.addEventListener('focusin', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
