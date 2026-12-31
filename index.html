@@ -556,7 +556,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v2.41';
+const VERSIONE = 'v2.42';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -2076,7 +2076,7 @@ function viewListe() {
 }
 function rigaProd(p) {
   const r = repById(p.rep), lu = luogoNome(p.luogo);
-  return `<div class="row sp ${p.fatto ? 'fatto' : ''}"><button class="spck" data-a="sp-fatto" data-id="${p.id}" aria-label="${p.fatto ? 'Togli la spunta' : 'Preso'}" style="--rc:${r.colore}">${p.fatto ? '✓' : ''}</button><button class="row-main" data-a="edit-prod" data-id="${p.id}"><b>${esc(p.nome)}</b>${lu || p.note ? `<small>${lu ? '📍 ' + esc(lu) : ''}${lu && p.note ? ' · ' : ''}${p.note ? '📝 ' + esc(p.note.slice(0, 40)) : ''}</small>` : ''}</button>${p.qta != null ? `<span class="qta">${fmtQta(p.qta, p.unita)}</span>` : ''}</div>`;
+  return `<div class="row sp ${p.fatto ? 'fatto' : ''}">${p.qta != null ? `<span class="qta">${fmtQta(p.qta, p.unita)}</span>` : ''}<button class="row-main" data-a="edit-prod" data-id="${p.id}"><b>${esc(p.nome)}</b>${lu || p.note ? `<small>${lu ? '📍 ' + esc(lu) : ''}${lu && p.note ? ' · ' : ''}${p.note ? '📝 ' + esc(p.note.slice(0, 40)) : ''}</small>` : ''}</button><button class="spck" data-a="sp-fatto" data-id="${p.id}" aria-label="${p.fatto ? 'Togli la spunta' : 'Preso'}" style="--rc:${r.colore}">${p.fatto ? '✓' : ''}</button></div>`;
 }
 function viewLista() {
   const L = listaCorr();
