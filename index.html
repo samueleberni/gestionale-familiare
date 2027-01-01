@@ -150,7 +150,7 @@ body.blocca{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .pal button.on{outline:3px solid var(--ink);outline-offset:2px}
 .sw{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:550}
 .sw input{width:20px;height:20px;accent-color:var(--pri)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>*{min-width:0}
 .auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px 30px;gap:20px}
 .auth-brand{text-align:center;max-width:400px}
 .auth-brand img{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 30px rgba(91,75,224,.35)}
@@ -233,6 +233,9 @@ select.in{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 
 .nav{padding:5px}.nav button{font-size:10px;padding:7px 0;letter-spacing:-.01em}.nav svg{width:22px;height:22px}
 .row.todo .row-main small{order:-1}
+.swp{position:relative;overflow:hidden}.swp+.swp{border-top:1px solid var(--line)}
+.sw-del{position:absolute;top:0;right:0;bottom:0;width:96px;background:#E5484D;color:#fff;font-weight:700;font-size:15px;opacity:0;transition:opacity .2s}.swp.on .sw-del{opacity:1}
+.swp>.row{position:relative;background:#fff;touch-action:pan-y;transition:transform .2s ease}.swp>.row.trascina{transition:none}
 .btn-cal{width:38px;height:38px;border-radius:50%;background:#EEE9FF;color:var(--pri);font-size:24px;line-height:1;flex:none}
 .btn-cal.off{background:#FDECEC;color:#E5484D;font-size:19px;font-weight:800}
 .row.todo.inc{box-shadow:inset 0 0 0 2px #E5484D;border-radius:12px;background:#FFF7F7}
@@ -495,6 +498,11 @@ button.rep-h{width:calc(100% - 8px);text-align:left;cursor:pointer}
 .fascia select option{color:var(--ink);background:#fff}
 /* v2.02: niente "elastico" quando si trascina oltre l'inizio/fine: barra e fascia restano ferme, scorre solo il contenuto; la Home non scorre */
 html,body{overscroll-behavior:none}
+/* v2.43: gli elenchi scorrono solo in verticale (niente movimento a destra/sinistra) */
+body{overflow-x:clip}.sheet{overflow-x:hidden}
+.in{min-width:0;max-width:100%}input[type=date].in,input[type=month].in,input[type=time].in{-webkit-appearance:none;appearance:none;display:block}
+input[type=date].in::-webkit-date-and-time-value,input[type=month].in::-webkit-date-and-time-value,input[type=time].in::-webkit-date-and-time-value{text-align:left}
+.chips.wrap .chip{white-space:normal;max-width:100%;text-align:left}
 .sl-giorno{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:12px 14px;border:0;border-radius:14px;background:#FFF1EC;color:inherit;font:inherit;cursor:pointer}
 .sl-giorno>span:first-child{font-size:22px}
 .sl-giorno>span:nth-child(2){flex:1;display:flex;flex-direction:column}
@@ -556,7 +564,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, limit, writeBatch, runTransaction, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const VERSIONE = 'v2.42';
+const VERSIONE = 'v2.43';
 const firebaseConfig = {
   apiKey: "AIzaSyB9Og7tRasX9-hC3FN-FhCRzA9pAf7NVic",
   authDomain: "gestionale-familiare-6d19d.firebaseapp.com",
@@ -1819,7 +1827,7 @@ function viewTodo() {
   return h + `<div class="card list">${xs.map(ev => {
     const inc = todoInc(ev), c = calCat(ev.catId);
     const sub = [ev.durata ? durLbl(ev.durata) : '', ev.perChi && ev.perChi !== 'tutti' ? esc(nomeUtente(ev.perChi)) : '', ev.note ? '📝' : ''].filter(Boolean).join(' · ');
-    return `<div class="row todo ${inc ? 'inc' : ''}"><span class="ic" style="background:${ev.catId ? tint(c.colore, .16) : '#F1F0F5'}">${ev.catId ? c.icona : '✏️'}</span><button class="row-main" data-a="edit-todo" data-id="${ev.id}">${sub ? `<small>${sub}</small>` : ''}<b>${esc(ev.titolo)}</b></button><button class="btn-cal ${inc ? 'off' : ''}" data-a="pianifica" data-id="${ev.id}" aria-label="Metti in calendario">${inc ? '!' : '+'}</button></div>`;
+    return `<div class="swp"><button class="sw-del" data-a="todo-swdel" data-id="${ev.id}" tabindex="-1">Elimina</button><div class="row todo ${inc ? 'inc' : ''}"><span class="ic" style="background:${ev.catId ? tint(c.colore, .16) : '#F1F0F5'}">${ev.catId ? c.icona : '✏️'}</span><button class="row-main" data-a="edit-todo" data-id="${ev.id}">${sub ? `<small>${sub}</small>` : ''}<b>${esc(ev.titolo)}</b></button><button class="btn-cal ${inc ? 'off' : ''}" data-a="pianifica" data-id="${ev.id}" aria-label="Metti in calendario">${inc ? '!' : '+'}</button></div></div>`;
   }).join('')}</div>`;
 }
 function suggerimenti(q) {
@@ -3586,6 +3594,41 @@ document.addEventListener('input', e => { if (e.target.id === 'dp-nome' && F.kin
 document.addEventListener('input', e => { if (e.target.id === 'tv-in') { S.tvTesto = e.target.value; S.tvFocus = true; } });
 document.addEventListener('input', e => { const el = e.target; if (el.dataset?.bkD !== undefined && S.banca) S.banca.righe[+el.dataset.bkD].desc = el.value; });
 document.addEventListener('change', e => { if (e.target.id === 'e-dur') e.target.classList.toggle('manca', !e.target.value); });
+/* Importi in euro: uscendo dal campo, "200" diventa "200,00" (v2.43). */
+document.addEventListener('focusout', e => {
+  const i = e.target;
+  if (!i.matches || !i.matches('.imp input[inputmode=decimal]') || !i.value.trim()) return;
+  const v = parseImp(i.value);
+  if (isFinite(v)) i.value = v.toFixed(2).replace('.', ',');
+});
+/* Scorrimento a sinistra stile WhatsApp sulle voci del to do: compare "Elimina" (v2.43). */
+const SW_W = 96;
+let swT = null, swAperta = null, swFino = 0;
+const swPos = (r, x, anim) => { r.classList.toggle('trascina', !anim); r.style.transform = x ? `translateX(${x}px)` : ''; r.parentElement.classList.toggle('on', !!x); };
+function swChiudi() { if (swAperta && swAperta.isConnected) swPos(swAperta, 0, true); swAperta = null; }
+document.addEventListener('touchstart', e => {
+  const r = e.target.closest('.swp>.row');
+  if (swAperta && swAperta !== r && !e.target.closest('.sw-del')) { swChiudi(); swFino = Date.now() + 400; }
+  if (!r) { swT = null; return; }
+  const t = e.touches[0];
+  swT = { r, x0: t.clientX, y0: t.clientY, da: r === swAperta ? -SW_W : 0, dir: null, x: 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!swT) return;
+  const t = e.touches[0], dx = t.clientX - swT.x0, dy = t.clientY - swT.y0;
+  if (!swT.dir) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) swT.dir = 'x'; else if (Math.abs(dy) > 8) { swT = null; return; } else return; }
+  e.preventDefault();
+  swT.x = Math.max(-SW_W - 30, Math.min(0, swT.da + dx));
+  swPos(swT.r, swT.x, false);
+}, { passive: false });
+document.addEventListener('touchend', () => {
+  if (!swT) return;
+  const { r, dir, x, da } = swT; swT = null;
+  if (dir !== 'x') { if (da) { swChiudi(); swFino = Date.now() + 400; } return; }   // tocco su una voce aperta: la richiude
+  const apri = x < -SW_W / 2;
+  swPos(r, apri ? -SW_W : 0, true); swAperta = apri ? r : null; swFino = Date.now() + 400;
+});
+document.addEventListener('click', e => { if (Date.now() < swFino && !e.target.closest('.sw-del')) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('focusout', e => { if (e.target.id === 'tv-in') setTimeout(() => { if (document.activeElement?.id !== 'tv-in') S.tvFocus = false; }, 0); });
 document.addEventListener('focusin', e => { if (e.target.id === 'dp-nome' && F.kind === 'dp') dpSugg(); });
 document.addEventListener('click', e => { if (F?.kind === 'dp' && !e.composedPath().some(n => n.classList?.contains('dp-nomebox'))) dpSugg(false); });
@@ -3731,6 +3774,7 @@ document.addEventListener('click', e => {
     case 'nuovo-todo': sheetTodo(null); break;
     case 'edit-todo': sheetTodo(d.id); break;
     case 'salva-todo': salvaTodo(d.v === 'cal'); break;
+    case 'todo-swdel': scrivi(deleteDoc(doc(db, 'eventi', d.id))); break;
     case 'del-todo': if (confirm('Eliminare questa voce?')) { scrivi(deleteDoc(doc(db, 'eventi', F.id))); closeSheet(); toast('Voce eliminata'); } break;
     case 'pianifica': pianifica(d.id); break;
     case 'tv-add': addVeloce(); break;
